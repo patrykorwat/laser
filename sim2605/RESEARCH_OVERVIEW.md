@@ -16,7 +16,7 @@ mechanisms that differ in essential elements from the disclosed scheme.
 | [REPORT.md](REPORT.md) | the full audit: thesis-by-thesis verification, corrections, alternatives, caveats |
 | [DEVICE_BUILD.md](DEVICE_BUILD.md) | engineering outline of the alternative (single-2π-pulse) device — see its §9 for open items |
 | `verify.py`, `sim.py`, `wigner.py` | reproduction of the paper's model (scipy; QuTiP cross-check in `crosscheck.py`) |
-| `../w1_w2_w3/workaround.py`, `alt_study*.py`, `../w1_w2_w3/single_pulse.py`, `../w1_w2_w3/separation_sim.py`, `../w1_w2_w3/mol_pipeline.py` | alternative mechanisms W1/W2/W3, noise MC, separation-step and QC molecule pipeline |
+| `../w1/workaround.py`, `alt_study*.py`, `../w1/single_pulse.py`, `../w1/separation_sim.py`, `../w1/mol_pipeline.py` | alternative mechanisms W1/W2/W3, noise MC, separation-step and QC molecule pipeline |
 | `results*.json`, `figs/*.png`, `progress.log` | data, figures, run log |
 | [REPRODUCIBILITY.md](REPRODUCIBILITY.md) | how to rerun everything |
 | [REFERENCES.md](REFERENCES.md) | literature and prior art |

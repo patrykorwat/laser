@@ -4,7 +4,11 @@ Personal collection of experiments, notes and tools.
 Other directories are assorted older experiments and documents; see each folder for details.
 
 - [`sim2605/`](sim2605/README.md) — audit & re-simulation of arXiv:2605.00959 (active)
-- [`w1_w2_w3/`](w1_w2_w3/) — alternative separation mechanisms (W1 single 2π pulse, W2 RF-assisted, W3 cw CPT) with code, results and figures; imports the model from `sim2605/`
+- [`w1/`](w1/README.md) — single broadband 2π pulse (no Ramsey/dark interval)
+- [`w2/`](w2/README.md) — RF-assisted π–RF–π (RF only addresses I>0)
+- [`w3/`](w3/README.md) — cw broadband CPT pumping into dark states
+
+Each variant folder has its own README, code, results and figures and imports the model from `sim2605/`.
 
 ## License
 
