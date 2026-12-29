@@ -7,7 +7,8 @@ No W1 number may migrate into another document as a "confirmed physical fact" un
 |---|---|---|---|
 | Pm(I>0) = 0.43–0.65 (single 2π pulse, W1) | `w1/results_single.json` | — | impulsive limit; (Jg,Jm,I) values; no collisions during ps pulse (λ~2e-5 @3 torr, computed) |
 | xp = 99.36% single pass | `w1/results_single.json` (MC, σ_area=0.01 rad) | — | σ_area ≤ 0.01 rad; ideal separation step; U-model (4,5,7/2) with xf=0.007 |
-| xp = 99.37% with separation step | `w1/results_separation.json` | — | σ_ion = 1e-21 m² (assumed!), τ_m ≥ 1 µs (assumed), k_ion; purity ≠ yield (yield drops to 0.07 at 100 ns delay) |
+| xp = 99.37% with separation step — **HISTORICAL, F-only scalar model** (`separation_sim.py` uses `sim2605.sim.System`) | `w1/results_separation.json` | — | σ_ion = 1e-21 m² (assumed!), τ_m ≥ 1 µs (assumed), k_ion; purity ≠ yield; Pm(I>0)=0.5545 is the F-only value, NOT the full-M one |
+| xp with separation step on the FULL-M model | `w1/results_separation_fullM.json` (`separation_fullM.py`) | — | baseline Pm + MC area jitter σ=0.01 rad, τ=1 µs: best xp = **58.45%** (decay floor Pm(I=0)=1.27e-3 dominates); decay-free unitary variant with jitter: xp = **98.60%** (S=1.0e4) — conditional, no decay |
 | FeH: A_HF(⁵⁷Fe) ≈ −136 MHz | `w1/mol_pipeline.py` (UHF/def2-SVP) | H-atom check 1285 vs 1420 MHz (10% off, no core corr.); S² = 4.72 vs 3.75 (spin contamination) | basis set, no SOC, no core polarization, A_m = A_g assumed |
 | FeH: transition 3.78 eV, f=0.094, d=2.55 D, τ_rad ≈ 17 ns | TDA (12 states) | literature: FeH ground X⁴Δ₇/₂ (Λ=2, S=3/2) — used for Jg=3.5, Jm=4.5 | Jm assumed = Jg+1; single decay channel for τ |
 | FeH Pm(I>0) = 0.4559 at 2π | impulsive model (A_HF-independent by construction); full model shows A_HF entering at finite Ω | — | mapping molecular Λ,S,Ω → effective (Jg,Jm) |
@@ -32,9 +33,12 @@ Single 2π pulse (area normalised on the stretched coupling for σ⁺, on the rm
    The F-only value Pm(I>0)=0.4–0.65 comes from treating each F-channel as one scalar coupling with c_rms
    normalisation and no M structure — it is a property of that reduced model, not of the full physical system.
    The same reduction is harmless for the echo only because the dark interval's H_free is what creates selectivity there.
-2. Selectivity appears only when Ω ≲ 10–30·A_HF (hyperfine acting during the pulse). With A_HF ~ 30 MHz that means
-   pulses of ≳ 10 ns, i.e. hyperfine-resolved excitation (conceptually close to the narrowband fallback W4), with
+2. Selectivity appears only when Ω ≲ 10–30·A_HF (hyperfine acting during the pulse). With area 2π and
+   Ω = 2π·r·A_g the pulse length is t_p = 1/(r·A_g); for A_g = 30 MHz: Ω/A_g = 1 → 33 ns, 3 → 11 ns,
+   10 → 3.3 ns, 30 → 1.1 ns. So the hyperfine-resolved regime spans ~1–33 ns (≳10 ns only for Ω/A_g ≲ 3),
+   i.e. it is a ns narrowband-ish excitation (conceptually close to the narrowband fallback W4), with
    Pm(I>0) ≲ 0.25 and exact Pm(I=0)=0 only for a perfect stretched two-level and perfect area.
+   The original ps broadband variant (pulse ≪ 1/A_HF) has zero selectivity in the full model — see point 1.
 3. Consequently the 99.36% / 99.37% / FeH 99.7% single-pass numbers above are **not supported** by the full model
    for ps pulses; they hold only inside the F-only reduced model. Status of W1 as a "ps broadband" design-around: **refuted at this level of modelling** (not a statement about patent scope).
 
@@ -95,7 +99,9 @@ H_Q = B·[3(J·I)² + 3/2 (J·I) − I(I+1)J(J+1)] / [2I(2I−1)J(2J−1)] added
 | 0.3 | 0.231 | 0.1759 | 0.2489 | 0.0280 | 0.0021 |
 | 1.0 (B = A, extreme) | 0.2392 | 0.1837 | 0.241 | 0.0280 | 0.0021 |
 
-B does not act on I=0 (H_Q ≡ 0), so Pm(I=0) and the decay-limited xp are unchanged. Effect on Pm(I>0) ≤ 7% even at B = A, ≤ 0.2% at the sim.py scale:
+B does not act on I=0 (H_Q ≡ 0), so Pm(I=0) is unchanged, but xp still shifts slightly through the
+numerator (decay-inclusive scan in `results_robust.json` → `quadrupole_with_decay`:
+xp = 58.79 / 58.49 / 57.71% at B/A_g = 0.013 / 0.3 / 1.0). Effect on Pm(I>0) ≤ 7% even at B = A, ≤ 0.2% at the sim.py scale:
 **B is not a driver of the W1 conclusions** (the earlier "may be non-negligible for I=7/2" concern is checked and closed for this model; real B values remain unknown for a real molecule).
 
 ## Robustness budget (`robustness.py` → `results_robust.json`)
@@ -105,21 +111,31 @@ Baseline: Pm(I=0) = 1.25e-3, Pm(I>0) = 0.253, S = 202, **xp = 58.8%**.
 
 | Effect (model input) | Pm(I=0) | Pm(I>0) | xp | Verdict |
 |---|---|---|---|---|
-| Collisions 0.1 / 1 / 3 / 10 torr (dephasing, σ=π(6 Å)², v=190 m/s) | 1.5e-3 / 4.1e-3 / 9.8e-3 / 2.9e-2 | 0.253–0.270 | 53.7 / 30.4 / 15.7 / 6.1% | strong: needs ≲ 0.1 torr |
+| Collisions 0.1 / 1 / 3 / 10 torr (dephasing, σ=π(6 Å)², v=190 m/s, √(2γ)P_m convention) | 1.8e-3 / 7.0e-3 / 1.8e-2 / 5.6e-2 | 0.253 / 0.256 / 0.263 / 0.287 | 49.5 / 20.6 / 9.3 / 3.5% | strong: needs ≲ 0.1 torr |
 | Doppler U-like (500 nm, 377 amu, σ_D = 0.16 GHz), Ω/A=10 | 0.116 | 0.191 | **1.2%** | kills selectivity |
 | Doppler U-like, Ω/A=100 (3 GHz) | 1.9e-4 | 0.0022 | 7.8% | selectivity regained only with ~no hyperfine signal |
 | Doppler FeH-like (328 nm, 57 amu, σ_D = 0.64 GHz), Ω/A=10 / 100 | 0.081 / 0.011 | 0.156 / 0.012 | 1.3 / 0.8% | kills selectivity |
 | Isotope shift Δ (laser centred on I=0; I>0 detuned) 0.03 / 0.1 / 0.3 / 1 GHz | 1.25e-3 (unchanged) | 0.264 / 0.191 / 0.243 / 0.053 | — | only I>0 yield changes; laser on the I>0 line instead gives Pm(I=0) up to 0.46 |
 | Zeeman 0.5 / 5 / 50 G (g_g=1.0, g_m=1.2 assumed) | 1.25e-3 / 1.25e-3 / 8.4e-2 | 0.252 / 0.247 / 0.114 | 58.8 / 58.1 / 0.9% | needs B ≲ 5 G (shielding) |
-| Polarization impurity (π+σ⁻ intensity fraction) 1e-4 / 1e-3 / 1e-2 / 0.1 | 1.3e-3 / 1.7e-3 / 6.0e-3 / 5.0e-2 | 0.253–0.259 | 57.9 / 51.0 / 22.8 / 3.5% | needs ≲ 1e-3 purity |
+| Polarization impurity (π+σ⁻ TOTAL intensity fraction, √(fr/2) amplitude each) 1e-4 / 1e-3 / 1e-2 / 0.1 | 1.3e-3 / 1.5e-3 / 3.6e-3 / 2.6e-2 | 0.253 (all) | 58.4 / 54.6 / 33.0 / 6.5% | needs ≲ 1e-3 purity |
 | Gaussian pulse, same area | 1.35e-3 | 0.296 | 60.8% | harmless (shape-insensitive for I=0 resonance) |
 | Extra dark decay channel η = 0.01 / 0.1 / 0.5 | 1.2e-3 / 1.1e-3 / 6.2e-4 | 0.253 | 59 / 61 / 74% | **metric artefact**: molecules decaying to a dark state stop being driven and are *lost* (see `loss_*` in the JSON), not separated; do not read as an improvement |
 
 **Findings**
 1. The dominant killers are **Doppler broadening** (σ_D ≈ 0.16–0.64 GHz is comparable to or larger than the hyperfine-resolved Rabi frequency Ω/2π ≈ 0.3 GHz needed for any I>0/I=0 contrast) and **collisions**.
-   Doppler is addressed by cooling: `cooling_combined.py` → `results_cooling.json` — σ_D ≤ 16 MHz (few-K molecular beam) restores the baseline xp ≈ 58.8% at Ω/A=10 (300 K gives xp = 1.2%). Zeeman by shielding, polarization by ≥10³ purity.
-2. At the large Ω/A where Doppler is tolerable the hyperfine contrast itself vanishes (Pm(I>0) → 0.002): **there is no operating point in this model with both high contrast and Doppler tolerance.**
-3. The combined budget is worse than any single row (effects add to Pm(I=0)); the 58.8% baseline is therefore an **upper bound** inside the model.
+   Doppler is addressed by an ASSUMED narrower σ_D (molecular-beam-like; cooling itself is not simulated):
+   `cooling_combined.py` → `results_cooling.json` — σ_D ≤ 16 MHz (~2.9 K equivalent) restores xp = 57.5% at Ω/A=10, and σ_D ≤ 5 MHz gives 58.8% = baseline (300 K gives xp = 1.15%). Zeeman by shielding, polarization by ≥10³ purity.
+2. At the large Ω/A where Doppler is tolerable the hyperfine contrast itself vanishes in absolute yield
+   (Ω/A=100, 300 K: S = 11.9 but Pm(I>0) = 0.0022): **there is no operating point in this model with both high contrast and Doppler tolerance.**
+3. `results_cooling.json` → `combined` runs SELECTED perturbations together (Doppler + collisions +
+   Zeeman + polarization + quadrupole + dark branch + Gaussian pulse; isotope shift NOT included):
+   300 K → xp 4.7% (9 GH nodes; converged value at 31 nodes: 5.5%), cooled 10 MHz → xp 46.6%, no Doppler → 46.7%.
+   The collision rate is computed once at 0.1 torr/300 K background gas and reused for the cooled cases
+   (beam-through-background scenario). This is worse than any single row but is NOT a formal upper bound for
+   all combinations. GH quadrature: default 9 nodes; final-xp convergence vs node count
+   (`quadrature_convergence.py` → `results_quad_conv.json`): the cooled case is converged exactly
+   (xp = 46.572% for 5–31 nodes); the 300 K combined case converges as 6.08 / 4.79 / 4.70 / 5.26 / 5.44 / 5.47%
+   for 5/7/9/15/21/31 nodes, i.e. the 9-node value underestimates the converged one by ~0.8 pp.
 
 ## Abstract vs molecular model
 All results above use the abstract (J_g, J_m, I) = (4,5,7/2) model with assumed A_g, A_m, τ. The only molecule-derived numbers are FeH (`mol_pipeline.py`: A_HF, 3.78 eV, f, τ = 17 ns for (3.5,4.5,1/2)); they are **not** transferable to the U-like case. No real carrier molecule is identified;

@@ -1,5 +1,9 @@
 """Item 6 simulated: separation step after the W1 2*pi pulse.
 
+HISTORICAL / F-ONLY: this uses sim2605.sim.System, the scalar F-only reduced model.
+results_separation.json is kept as the F-only reference; the full-M chain is in
+separation_fullM.py -> results_separation_fullM.json. Do not mix the two.
+
 Model: after the single 2*pi pulse, the m-manifold population of I>0 is separated by a
 second broadband pulse that ionizes m (rate k_ion = sigma_ion * I_sep / hbar*w) or
 dissociates it; the I=0 population stays in g. During the delay t_d the m state decays

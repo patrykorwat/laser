@@ -11,7 +11,7 @@
 | 5 | Beam spatial profile matters | **TRUE**: Gaussian TEM00 calibrated on axis — aperture/w0 = 0.05 keeps Pm(I=0)=2.1e-5 but uses only 0.5% of beam power; aperture 0.2 → Pm(I=0)=5e-3, xp 43%. Required amplitude uniformity for 0.01 rad: **0.16%** → top-hat shaper mandatory | `results_msub.json` C |
 | 6 | Rotational distribution | single-J fraction at 300 K: 15% (FeH, B=6.5 cm⁻¹), 0.6% (B=0.01 cm⁻¹) — but per the paper every R is an independent subspace with the same (Jg,Jm,I), so this limits *per-line* rate, not selectivity | `results_msub.json` D + paper §Robustness |
 | 7 | Slow pulse + decay during pulse (Lindblad) | internal checks pass (trace/herm/min-eig ~1e-17); Pm(I=0)=2.3e-32 without decay; with τ_rad = 17.2 ns decay the trapped fraction is reduced — see `results_slow.json`; separation lifetime rule τ_m > 100×delay | `slow_pulse_decay.py`, `results_slow.json` |
-| 8 | Separation step: purity vs yield | purity xp = 99.37% (U-model case) **with yield 0.54 @1 ns delay falling to 0.07 @100 ns**; FeH-model case kept separate (xf = 0.02119); σ_ion = 1e-21 m² is an assumption; collisions during delay included | `results_separation.json` |
+| 8 | Separation step: purity vs yield | xp = 99.37% is **HISTORICAL / F-only** (`separation_sim.py` uses `sim2605.sim.System`, Pm(I>0)=0.5545); **full-M chain** (`separation_fullM.py`, baseline Pm + MC area jitter σ=0.01 rad): best xp = **58.45%** at τ=1 µs (decay floor dominates), **98.60%** in the decay-free unitary variant — `results_separation_fullM.json`; yield 0.54 @1 ns → 0.07 @100 ns (F-only); FeH-model case kept separate (xf = 0.02119); σ_ion = 1e-21 m² is an assumption; collisions during delay included | `results_separation.json` (F-only), `results_separation_fullM.json` |
 | 9 | QC molecule pipeline (FeH) | runs; A_HF(⁵⁷Fe) ≈ −136 MHz (H-atom calibration 1285 vs 1420 MHz — ~10% basis error, no core corr.); S² = 4.72 vs 3.75 (spin contamination); transition 3.78 eV, f=0.094, d=2.55 D, τ_rad ≈ 17 ns; FeH Pm(I>0)=0.4559 at 2π. A_HF enters only at finite Ω (impulsive Pm is A_HF-independent — by design) | `results_mol.json` |
 
 ## Robustness budget and cooling (`robustness.py` → `results_robust.json`, `cooling_combined.py` → `results_cooling.json`)
@@ -20,15 +20,15 @@ Full M-resolved model with decay, reference point (4,5,7/2), Ω/A_g = 10, τ = 1
 
 | Perturbation | xp | Note |
 |---|---|---|
-| collisions 0.1 / 1 / 3 / 10 torr | 53.7 / 30.4 / 15.7 / 6.1 % | need ≲ 0.1 torr |
+| collisions 0.1 / 1 / 3 / 10 torr | 49.5 / 20.6 / 9.3 / 3.5 % | need ≲ 0.1 torr |
 | Doppler 300 K, U-like (500 nm, σ_D = 0.163 GHz), Ω/A=10 | **1.2 %** | σ_D ≫ Ω/2π ≈ 0.3 GHz — kills selectivity |
 | Doppler 300 K, FeH-like (328 nm, σ_D = 0.64 GHz) | 1.3 % | same |
 | Zeeman 0.5 / 5 / 50 G | 58.8 / 58.1 / 0.9 % | shield to ≲ 5 G |
-| polarization impurity 1e-4 / 1e-3 / 1e-2 / 0.1 | 57.9 / 51.0 / 22.8 / 3.5 % | need ≲ 1e-3 |
+| polarization impurity 1e-4 / 1e-3 / 1e-2 / 0.1 | 58.4 / 54.6 / 33.0 / 6.5 % | need ≲ 1e-3 |
 | Gaussian pulse, same area | 60.8 % | harmless |
 | isotope shift, laser on I=0 line | Pm(I=0) unchanged | only I>0 yield changes |
 
-**Does cooling help? YES — decisively** (independently re-verified here, GH quadrature, Ω/A=10): σ_D = 0.163 GHz (300 K) → xp 1.15 %; σ_D = 0.016 GHz (~3 K beam) → **57.5 %**; σ_D = 0.005 GHz (~0.3 K) → **58.8 %** (= baseline). Below σ_D ≈ 16 MHz Doppler is negligible vs Ω/2π ≈ 0.3 GHz. Combined all-perturbations case: 300 K → xp 4.8 %; cooled to 10 MHz → 46.6 %. Caveats (from the audit): perturbations were applied one-at-a-time (combined effect ≥ each, but not formally bounded); collision model is phenomenological (dephasing Lindblad, √γ P_m convention); GH quadrature converges (5→15 nodes: 0.139→0.115); polarization-impurity normalization convention needs documenting; no real molecule spectrum yet.
+**Does an assumed narrower Doppler width help? YES — decisively** (GH quadrature, 9 nodes, Ω/A=10): σ_D = 0.163 GHz (300 K) → xp 1.15 %; σ_D = 0.016 GHz (~2.9 K equivalent) → **57.5 %**; σ_D ≤ 0.005 GHz (~0.3 K) → **58.8 %** (= baseline). Below σ_D ≈ 16 MHz Doppler is negligible vs Ω/2π ≈ 0.3 GHz. "Cooling" here = an ASSUMED σ_D (molecular-beam-like), not a simulated cooling process. Combined SELECTED perturbations (`results_cooling.json` → `combined`; isotope shift not included): 300 K → xp 4.7 %; cooled 10 MHz → 46.6 %; no Doppler → 46.7 %. The collision rate is computed once at 0.1 torr/300 K background and reused for cooled cases. Caveats: robustness rows are one-effect-at-a-time (no formal upper bound; combined case exists only in `results_cooling.json`); collision model is phenomenological (√(2γ)P_m dephasing convention); GH quadrature convergence of the FINAL xp vs node count (`results_quad_conv.json`): cooled case converged exactly (46.572% at 5–31 nodes), 300 K combined case converges to 5.5% at 31 nodes (9-node value 4.7%); no real molecule spectrum yet.
 
 ## Conventions and interpretation corrections (review round 2)
 
@@ -52,5 +52,7 @@ Full M-resolved model with decay, reference point (4,5,7/2), Ω/A_g = 10, τ = 1
   −1.1e-17, Lindblad→unitary 6.4e-10, quadrupole+decay) → `results_test_main.json`.
 
 ## Bottom line for W1
+
+Two variants must be kept separate: the **original ps broadband single 2π pulse has zero selectivity in the full M-resolved model** (impulsive limit: nuclear spin is a spectator, `results_fullM.json` — the F-only Pm(I>0)=0.43–0.65 is an artefact of the reduced model), while the **ns hyperfine-resolved 2π pulse (Ω/A_g ≲ 10–30, t_p ≈ 1–33 ns at A_g = 30 MHz) keeps selectivity but is decay-limited** (xp ≲ 3% at τ=17 ns, 58.8% at τ=1 µs).
 
 The core thesis (2π pulse separates I=0 from I>0 with Pm(I=0)=0) is **validated in the scalar and stretched-state full-M models**, but **conditional**: it requires (i) area control σ ≤ 0.01 rad, (ii) a true two-level (stretched σ⁺) or scalar-F situation — generic polarization gives Pm(I=0) ≈ 0.24, (iii) beam amplitude uniformity ~0.16% (top-hat), (iv) a metastable m state surviving the separation delay, (v) a real carrier molecule (still open). All are in-model statements; none are experimental yet.
