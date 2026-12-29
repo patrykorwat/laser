@@ -16,6 +16,7 @@ public release of device-level uranium-enrichment details (EU 2021/821).
 ## Start here
 
 - [REPORT.md](REPORT.md) — the full audit: thesis-by-thesis verdicts, corrections, alternatives, caveats
+- [MODEL_VALIDITY_AUDIT.md](MODEL_VALIDITY_AUDIT.md) — computed vs literature-confirmed vs assumed
 - [RESEARCH_OVERVIEW.md](RESEARCH_OVERVIEW.md) — scope and headline findings
 - [DEVICE_BUILD.md](DEVICE_BUILD.md) — engineering outline of the alternative device (+ open items, §9)
 - [REPRODUCIBILITY.md](REPRODUCIBILITY.md) — exact commands and environments to rerun everything

@@ -104,24 +104,34 @@ print(f"Einstein A = {A_ein:.3e} /s -> tau = {tau*1e9:.2f} ns (if only this deca
 R["tau_rad_ns"] = tau * 1e9
 
 # ---------- feed into the separation model ----------
-# Hund's case (a): ground 4Delta (S=3/2, Lambda=3) -> approximate Jg = Lambda+S = 4.5
-# working transition DeltaLambda=0.. use Jm = Jg+1 = 5.5; I(57Fe) = 1/2
-
-from sim import System   # system python has numpy/scipy; run pipeline with venvqc? need scipy — installed
+# FeH ground state: X 4Delta -> Lambda = 2 (NOT 3), S = 3/2; lowest rotational level Omega = 7/2
+# (spectroscopy: X 4Delta_7/2, first rotational line J = 9/2 <- 7/2).
+# Use Jg = Lambda + S = 3.5 (case-a approx), Jm = Jg + 1 = 4.5; I(57Fe) = 1/2.
+# NOTE: in the IMPULSIVE limit Pm depends only on (Jg,Jm,I) -- A_HF does not enter V.
+# A_HF enters the FULL model at finite Omega (H_free during pulse), computed below.
+Jg, Jm, I = 3.5, 4.5, 0.5
+A_HF_GHz = abs(A_Fe) / 1e3   # MHz -> GHz
+from sim import System
 from scipy.linalg import expm
-Jg, Jm, I = 4.5, 5.5, 0.5
-s = System(Jg, Jm, I, A_g=abs(A_Fe) / 1e3, A_m=abs(A_Fe) / 1e3)  # A in GHz (A_Fe MHz -> GHz/1000)
-U = expm(-1j * (2 * np.pi / 2) * s.V)
-rho = U @ s.rho0 @ U.conj().T
-Pm_2pi = float(np.real(np.trace(s.P_m @ rho)))
+s = System(Jg, Jm, I)
+U = expm(-1j * np.pi * s.V)   # single 2*pi pulse, impulsive
+Pm_2pi = float(np.real(np.trace(s.P_m @ (U @ s.rho0 @ U.conj().T))))
 s0 = System(Jg, Jm, 0)
 U0 = expm(-1j * np.pi * s0.V)
-rho0f = U0 @ s0.rho0 @ U0.conj().T
-Pm_I0 = float(np.real(np.trace(s0.P_m @ rho0f)))
-print(f"\nW1 single 2pi pulse with QC parameters (Jg={Jg}, Jm={Jm}, I={I}, A_HF={abs(A_Fe)/1e3:.4f} GHz):")
-print(f"  Pm(I>0) = {Pm_2pi:.4f}, Pm(I=0) = {Pm_I0:.2e}")
-R["W1_from_QC"] = dict(Jg=Jg, Jm=Jm, I=I, A_HF_GHz=abs(A_Fe)/1e3, Pm_2pi=Pm_2pi, Pm_I0=Pm_I0,
-                       w0_eV=w0_eV, d_Debye=d_D, tau_rad_ns=tau*1e9)
+Pm_I0 = float(np.real(np.trace(s0.P_m @ (U0 @ s0.rho0 @ U0.conj().T))))
+def Pm_full(Om_GHz, area=2*np.pi):
+    s2 = System(Jg, Jm, I, A_g=A_HF_GHz, A_m=A_HF_GHz)
+    Om = 2*np.pi*Om_GHz; Hf = 2*np.pi*s2.H_free
+    Uf = expm(-1j*(0.5*Om*s2.V + Hf)*(area/Om))
+    return float(np.real(np.trace(s2.P_m @ (Uf @ s2.rho0 @ Uf.conj().T))))
+full = {Om: round(Pm_full(Om),4) for Om in [1,5,10,50,200,1000]}
+print(f"W1 2pi, FeH QC params (Jg={Jg},Jm={Jm},I={I},A_HF={A_HF_GHz:.4f} GHz):")
+print(f"  impulsive Pm(I>0)={Pm_2pi:.4f} (A_HF-independent), Pm(I=0)={Pm_I0:.2e}")
+print(f"  full model Pm(I>0) vs Om/2pi GHz: {full}  <- A_HF enters here")
+R["W1_from_QC"] = dict(Jg=Jg, Jm=Jm, I=I, A_HF_GHz=A_HF_GHz, Pm_2pi_impulsive=Pm_2pi,
+                       Pm_I0=Pm_I0, Pm_full_vs_Om=full, w0_eV=w0_eV, d_Debye=d_D,
+                       tau_rad_ns=tau*1e9,
+                       note="FeH model only; NOT the U-like model case (4,5,7/2) in separation_sim.py")
 
 with open("results_mol.json", "w") as fp:
     json.dump(R, fp, indent=1, default=float)

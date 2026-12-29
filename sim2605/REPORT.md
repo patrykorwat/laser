@@ -62,6 +62,11 @@ So the claim "a few torr → Pcoll ~ 1e-4 → >90%" is off by 2–3 orders of ma
 4. **Dark time τ*:** only up to ~95% of the plateau (~2–3/hyperfine spread), not 8 ns. Since Pcoll ∝ τ, the pressure ceiling scales as P_max ∝ 1/τ* ∝ A_HF — choose molecules with a large hyperfine spread. For a 1 GHz spread: τ* ≈ 2.6 ns, xp > 90% for P ≲ 0.02 torr (σd = kinetic); for a 30 GHz spread: τ* ≈ 0.26 ns, P ≲ 0.19 torr (see [τ scan](figs/tau_scan.png)).
 5. **Practical conclusion:** >90% in a single pass is realistic only at ~0.02–0.2 torr (for σd ~ kinetic) — "a few torr" from the paper would require σd ~ 10–100× below the kinetic cross section, or a cascade. The optimization (θ*, τ*, choice of J, I, large A_HF) raises Pm from 0.44 to ~0.6 and shortens the required τ by ~30×.
 
+## Model validity audit
+
+[MODEL_VALIDITY_AUDIT.md](MODEL_VALIDITY_AUDIT.md) classifies every headline number into:
+computed here / confirmed by experiment or literature / pure model assumption.
+
 ## Molecule & separation pipeline (review items 1 and 6, simulated)
 
 - **`../w1/mol_pipeline.py`** (PySCF 2.5.0 in `.venvqc`, Python 3.12): UHF + TDA on a demo open-shell molecule **FeH** (Fe: I=0 isotopes ⁵⁴,⁵⁶,⁵⁸ vs ⁵⁷Fe I=1/2): ground quartet (S²=4.7, spin contamination noted); Fermi-contact hyperfine at ⁵⁷Fe **A ≈ −136 MHz** (formula calibrated on H atom: 1285 vs 1420 MHz, finite-basis accuracy); working TDA transition **3.78 eV (328 nm), f = 0.094, d = 2.55 D**, radiative lifetime **τ ≈ 17 ns** (single channel). Fed into the separator model (Jg=4.5, Jm=5.5, I=1/2, A_HF=0.136 GHz): **Pm(I>0) = 0.443 at the single 2π pulse, Pm(I=0) = 2.3e-32** (`../w1/../w1/results_mol.json`). For real actinide carriers (UCl₄/UF₅) the same pipeline needs relativistic SOC methods (DIRAC/ORCA) — heavier but standard.
