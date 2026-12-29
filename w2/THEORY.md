@@ -61,8 +61,8 @@ superseded by the corrected `results_w2_fullM.json`):
 
 | Condition | Result | Source |
 |---|---|---|
-| Unitary, Ω/2π = 50 GHz (t_pi = 20 ps) | Pm(I>0) = 0.74–0.95; **Pm(I=0) = 0 exact** — works broadband with I_x | `unitary_scan_Om50GHz` |
-| Unitary, Ω/A_g = 10 (t_pi = 3.3 ns) | Pm(I>0) = 0.81 (4,5,7/2), 0.95 (1,2,1/2), 0.74 (1,2,8.5); Pm(I=0) = 0 exact | `unitary_scan_OmA10` |
+| Unitary, Ω/2π = 50 GHz (t_pi = π/Ω = 10 ps) | Pm(I>0) = 0.74–0.95; **Pm(I=0) = 0 exact** — works broadband with I_x | `unitary_scan_Om50GHz` |
+| Unitary, Ω/A_g = 10 (t_pi = π/Ω = 1.67 ns at A_g = 30 MHz) | Pm(I>0) = 0.81 (4,5,7/2), 0.95 (1,2,1/2), 0.74 (1,2,8.5); Pm(I=0) = 0 exact | `unitary_scan_OmA10` |
 | Doppler 300 K (σ_D = 0.163 GHz), broadband | Pm(I>0) = 0.79, Pm(I=0) = 1.7e-5 (detuning residual ~(δ/Ω)²) → S = 4.7e4, xp = 99.7% in-model — Doppler NOT a killer at broadband | `doppler_300K*` |
 | Decay during RF π (10 MHz → **50 ns**), τ_m = 17.2 ns | Pm(I=0) = **0.98** — selectivity destroyed | `decay_during_RF` |
 | Decay during RF π at 100 MHz (10 ns), τ_m = 17.2 ns | Pm(I=0) = 0.33 — still destroyed | `decay_RF100MHz` |

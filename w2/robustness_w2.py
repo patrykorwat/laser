@@ -74,21 +74,27 @@ class W2:
             Gam = sum((L.conj().T @ L for L in Ls), np.zeros((self.N, self.N), complex))
             Om_rf = 2 * np.pi * _RF["om2pi"]
 
+            Pm = self.Pm
             def f(t, y):
-                r = y.reshape(self.N, self.N)
+                r = y[:-1].reshape(self.N, self.N)
                 H = 0.5 * Om_rf * self.Hrf + self.Hf
                 dr = -1j * (H @ r - r @ H) - 0.5 * (Gam @ r + r @ Gam)
                 for L in Ls:
                     dr += L @ r @ L.conj().T
-                return dr.ravel()
-            sol = solve_ivp(f, [0, t_rf], rho.ravel(), method="DOP853", rtol=1e-9, atol=1e-11)
-            rho = sol.y[:, -1].reshape(self.N, self.N)
+                dn = G * float(np.real(np.trace(Pm @ r)))   # spontaneous-emission events
+                return np.concatenate([dr.ravel(), [dn]])
+            y0 = np.concatenate([rho.ravel(), [0.0]])
+            sol = solve_ivp(f, [0, t_rf], y0, method="DOP853", rtol=1e-9, atol=1e-11)
+            rho = sol.y[:-1, -1].reshape(self.N, self.N)
+            self.last_n_emit = float(sol.y[-1, -1])
         else:
             Om_rf = 2 * np.pi * _RF["om2pi"]
             URF = expm(-1j * (0.5 * Om_rf * self.Hrf + self.Hf) * t_rf)   # same H as decay branch
             rho = URF @ rho @ URF.conj().T
         rho = U1 @ rho @ U1.conj().T
-        return float(np.real(np.trace(rho[self.ng:, self.ng:]))), float(1 - np.real(np.trace(rho)))
+        return (float(np.real(np.trace(rho[self.ng:, self.ng:]))),
+                float(1 - np.real(np.trace(rho))),
+                getattr(self, "last_n_emit", 0.0))
 
 
 def doppler_avg(w2, rf_area, sD, nodes=9, **kw):
@@ -109,7 +115,7 @@ if __name__ == "__main__":
         w2 = W2(Jg, Jm, I, Om_GHz=50.0)
         best = (0.0, 0.2); rows = []
         for ra in np.linspace(0.2, 2 * np.pi, 16):
-            p, l = w2.run(float(ra))
+            p, l, _ = w2.run(float(ra))
             rows.append(dict(rf_area=round(float(ra), 3), Pm=round(p, 6)))
             if p > best[0]:
                 best = (p, float(ra))
@@ -121,7 +127,7 @@ if __name__ == "__main__":
         w2 = W2(Jg, Jm, I, Om_over_A=10.0)
         best = (0.0, 0.2)
         for ra in np.linspace(0.2, 2 * np.pi, 16):
-            p, l = w2.run(float(ra))
+            p, l, _ = w2.run(float(ra))
             if p > best[0]:
                 best = (p, float(ra))
         R["unitary_scan_OmA10"][f"({Jg},{Jm},{I})"] = dict(best_Pm=round(best[0], 5), best_rf_area=round(best[1], 3))
@@ -131,13 +137,13 @@ if __name__ == "__main__":
     ra = R["unitary_scan_Om50GHz"]["(4,5,3.5)"]["best_rf_area"]
     R["decay_during_RF"] = {}
     for tau_ns in [17.2, 1e3, 1e6]:
-        p, l = w2.run(ra, tau=tau_ns, with_decay=True)
-        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6))
-        print(f"(b) tau={tau_ns} ns: Pm(I>0)={p:.4f} loss={l:.2e}")
+        p, l, ne = w2.run(ra, tau=tau_ns, with_decay=True)
+        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6), n_emit=round(ne, 4))
+        print(f"(b) tau={tau_ns} ns: Pm(I>0)={p:.4f} loss={l:.2e} n_emit={ne:.4f}")
     w20 = W2(4, 5, 0, Om_GHz=50.0)
-    p0, l0 = w20.run(ra, tau=17.2, with_decay=True)
-    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6))
-    print(f"(b) I=0 tau=17.2 ns: Pm={p0:.2e} loss={l0:.2e}")
+    p0, l0, ne0 = w20.run(ra, tau=17.2, with_decay=True)
+    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6), n_emit=round(ne0, 4))
+    print(f"(b) I=0 tau=17.2 ns: Pm={p0:.2e} loss={l0:.2e} n_emit={ne0:.4f}")
     # (c) Doppler 300 K at the optimum
     p_d = doppler_avg(W2(4, 5, 3.5, Om_GHz=50.0), ra, 0.163)
     p_d0 = doppler_avg(W2(4, 5, 0, Om_GHz=50.0), ra, 0.163)
@@ -146,12 +152,13 @@ if __name__ == "__main__":
     R["doppler_300K"] = dict(Pm_Igt0=round(p_d, 5), Pm_I0=round(p_d0, 8), S=S and round(S, 2), xp=xp and round(xp, 5))
     print(f"(c) Doppler 300 K: Pm(I>0)={p_d:.4f} Pm(I=0)={p_d0:.2e} S={S and round(S,1)} xp={xp and round(100*xp,2)}%")
     # (b') I=0 with decay at long tau, and faster RF (100 MHz -> 10 ns pi) at tau=17.2 ns
-    R["decay_during_RF"]["I0_tau1e6"] = dict(Pm=round(w20.run(ra, tau=1e6, with_decay=True)[0], 8))
+    _p0, _l0, _ne0 = w20.run(ra, tau=1e6, with_decay=True)
+    R["decay_during_RF"]["I0_tau1e6"] = dict(Pm=round(_p0, 8), n_emit=round(_ne0, 6))
     print(f"(b') I=0 tau=1e6 ns: Pm={R['decay_during_RF']['I0_tau1e6']['Pm']:.2e}")
     _RF["om2pi"] = 0.100   # 100 MHz -> 10 ns RF pi
     for tau_ns in [17.2, 1e3]:
-        p, l = w2.run(ra, tau=tau_ns, with_decay=True)
-        p0, _ = w20.run(ra, tau=tau_ns, with_decay=True)
+        p, _, ne = w2.run(ra, tau=tau_ns, with_decay=True)
+        p0, _, ne0 = w20.run(ra, tau=tau_ns, with_decay=True)
         R["decay_RF100MHz"] = R.get("decay_RF100MHz", {})
         R["decay_RF100MHz"][str(tau_ns)] = dict(Pm_Igt0=round(p, 5), Pm_I0=round(p0, 5))
         print(f"(b'') RF 100 MHz tau={tau_ns}: Pm(I>0)={p:.4f} Pm(I=0)={p0:.4f}")

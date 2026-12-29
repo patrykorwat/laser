@@ -103,7 +103,7 @@ check("Fonly_sequence_unitary", np.max(np.abs(U.conj().T @ U - np.eye(U.shape[0]
 import robustness_w2 as rw
 mxm = 0.0
 for ra in rng.uniform(0.1, 2 * np.pi, 8):
-    p, _ = rw.W2(4, 5, 0, Om_GHz=50.0).run(float(ra))
+    p, _, _ = rw.W2(4, 5, 0, Om_GHz=50.0).run(float(ra))
     mxm = max(mxm, abs(p))
 check("fullM_Pm_I0_zero", mxm < 1e-12, f"max |Pm(I=0)| = {mxm:.2e}")
 w0 = rw.W2(4, 5, 0, Om_GHz=50.0)
@@ -122,7 +122,7 @@ ok = True; det = []
 for key in ["(4,5,3.5)", "(1,2,0.5)", "(1,2,8.5)"]:
     Jg, Jm, I = [float(x) for x in key.strip("()").split(",")]
     ra = ref[key]["best_rf_area"]
-    p, _ = rw.W2(Jg, Jm, I, Om_over_A=10.0).run(ra)
+    p, _, _ = rw.W2(Jg, Jm, I, Om_over_A=10.0).run(ra)
     ref_pm = ref[key]["best_Pm"]
     det.append(f"{key}: {p:.4f} vs ref {ref_pm:.4f} @rf_area {ra:.2f}")
     ok = ok and abs(p - ref_pm) < 0.01

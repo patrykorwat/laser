@@ -33,10 +33,10 @@ not I_x** — so it simulated phase shifts, not Δm_I transitions. With the corr
 I_x = (I₊+I₋)/2 (guarded by test `fullM_RF_operator_is_Ix_not_Iz`), the picture changes completely.
 The unitary and decay branches now use the **same Hamiltonian during RF** (H_hfs included).
 
-- **Broadband optical π (Ω/2π = 50 GHz): Pm(I>0) = 0.74–0.95** (0.794 for (4,5,7/2) @ RF area 4.26;
+- **Broadband optical π (Ω/2π = 50 GHz): Pm(I>0) = 0.74–0.95** (0.794 for (4,5,7/2) @ RF area 4.26 → t_RF = 4.26/(2π·10 MHz) ≈ 67.7 ns;
   0.946 (1,2,1/2); 0.803 (2,3,5/2); 0.740 (1,2,8.5)) and **Pm(I=0) = 0 exactly**. With I_x the
   mechanism works broadband — the earlier "broadband ≈ 0" was an artefact of the I_z bug.
-- Ω/A_g = 10 (t_pi = 3.3 ns): Pm(I>0) = 0.81 / 0.95 / 0.85 / 0.74, Pm(I=0) = 0 exact.
+- Ω/A_g = 10 (t_pi = π/Ω = 1.67 ns at A_g = 30 MHz): Pm(I>0) = 0.81 / 0.95 / 0.85 / 0.74, Pm(I=0) = 0 exact.
 - **Doppler 300 K is NOT a killer for W2 at broadband**: Pm(I>0) = 0.79, Pm(I=0) = 1.7e-5
   (residual from detuning during the optical π, ~(δ/Ω)²) → S = 4.7e4, xp = 99.7% in-model.
   This differs from W1, where Doppler at 300 K killed the hyperfine-resolved operating point.
