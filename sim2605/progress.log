@@ -1,0 +1,6 @@
+[2026-12-29T16:58:46] grid n=396 (+396) | Pm_pi(I>0) range [0.059,0.539] | top: Jg=1,Jm=2,I=8.5:0.614@1.08; Jg=1,Jm=2,I=7.5:0.612@1.08; Jg=1,Jm=2,I=6.5:0.609@1.08; Jg=1,Jm=2,I=5.5:0.605@1.08; Jg=1,Jm=2,I=4.5:0.598@1.08
+[2026-12-29T15:58:55Z] verify.py re-run OK, results.json md5=e1b0ee7e61e0fcceccf6c0d28c72a76f figs: fig2a.png fig2b.png tau_scan.png 
+[2026-12-29T17:00:11] grid n=396 (+-1) | Pm_pi(I>0) range [0.059,0.539] | top: Jg=1,Jm=2,I=8.5:0.614@1.11; Jg=1,Jm=2,I=7.5:0.612@1.10; Jg=1,Jm=2,I=6.5:0.610@1.10; Jg=1,Jm=2,I=5.5:0.605@1.09; Jg=1,Jm=2,I=4.5:0.598@1.08
+[2026-12-29T16:00:24Z] verify.py re-run OK, results.json md5=e1b0ee7e61e0fcceccf6c0d28c72a76f figs: fig2a.png fig2b.png tau_scan.png 
+[2026-12-29T17:30:12] grid n=396 (+-1) | Pm_pi(I>0) range [0.059,0.539] | top: Jg=1,Jm=2,I=8.5:0.614@1.11; Jg=1,Jm=2,I=7.5:0.612@1.10; Jg=1,Jm=2,I=6.5:0.610@1.10; Jg=1,Jm=2,I=5.5:0.605@1.09; Jg=1,Jm=2,I=4.5:0.598@1.08
+[2026-12-29T17:30:28] grid n=396 (+-1) | Pm_pi(I>0) range [0.059,0.539] | max|dPm_max| on 4001-pt grid: 4.87e-05 | top: Jg=1,Jm=2,I=8.5:0.6143@1.111; Jg=1,Jm=2,I=7.5:0.6124@1.107; Jg=1,Jm=2,I=6.5:0.6095@1.102; Jg=1,Jm=2,I=5.5:0.6052@1.094; Jg=1,Jm=2,I=4.5:0.5983@1.082

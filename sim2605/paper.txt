@@ -1,0 +1,255 @@
+                                                               Separation of even-even from even-odd isotopes using ultrafast lasers
+
+                                                                                                            Jacob Levitt1, ∗
+                                                                                    1
+                                                                                        Cortex Fusion Systems, Inc., New York, NY 10177, USA
+                                                                                                         (Dated: May 5, 2026)
+                                                                   We propose a laser isotope separation mechanism in which selectivity arises from nuclear spin
+                                                                rather than isotope shifts, enabling the use of broadband ultrafast lasers. A Ramsey pulse sequence
+                                                                is applied to paramagnetic molecular isotopologues possessing two electronic states coupled by a
+                                                                dipole transition. For even-even isotopologues (nuclear spin I = 0), each electronic state is a single
+                                                                level and the time-reversed sequence returns all population to the ground state exactly. For even-odd
+                                                                isotopologues (I > 0), the hyperfine interaction splits each state into multiple levels with coupling
+
+
+
+
+arXiv:2605.00959v1 [physics.atom-ph] 1 May 2026
+                                                                amplitudes set by Wigner 6j symbols; incommensurate phase evolution during the dark interval
+                                                                prevents the echo from closing, trapping a fraction Pm of the population in the excited manifold.
+                                                                In the impulsive limit (Ω ≫ AHF ), Pm depends only on the angular momentum quantum numbers
+                                                                (Jg , Jm , I) and is independent of laser intensity or bandwidth. Density matrix simulations confirm
+                                                                Pm = 0 for I = 0 and Pm ≈ 0.23–0.47 for I > 0 across representative systems including 235 U, 87 Sr,
+                                                                and 57 Fe. Under realistic collisional conditions, single-pass enrichment exceeding 90% from natural
+                                                                feed is achievable without cascading.
+
+
+                                                     Even-even isotopes (Z ∈ 2Z, N ∈ 2Z; nuclear                      (i.e., ultrafast) lasers with bandwidths exceeding 1 THz
+                                                  spin I = 0) have different applications from the                    can achieve isotope separation even when the laser band-
+                                                  corresponding even-odd isotopes (Z ∈ 2Z, N ∈                        width exceeds the isotope shift by orders of magnitude,
+                                                  2Z + 1; I ̸= 0) of the same element.                         For    by exploiting a selectivity mechanism that is entirely
+                                                  example, 57 Fe/54,56,58 Fe in Mössbauer spectroscopy;              independent of spectral resolution. This opens isotope
+                                                  87
+                                                     Sr/84,86,88 Sr in optical lattice clocks; 91 Zr/90,92,94,96 Zr   separation to the workhorse ultrafast laser platforms
+                                                  in nuclear fuel cladding; 113 Cd/110,112,114,116 Cd in reac-        already deployed at industrial scale (e.g., mode-locked
+                                                  tor control rods; 129,131 Xe/128,130,132,134,136 Xe in anes-        Ti:sapphire, Yb:YAG, and fiber lasers), delivering high
+                                                  thesia; and 235 U/234,236,238 U in nuclear fuel enrichment.         average power at high repetition rates with the reliabil-
+                                                     Traditional laser isotope separation relies on spectro-          ity, cost, and maintenance characteristics of mature com-
+                                                  scopically resolving isotope shifts arising from differences        mercial products.
+                                                  in nuclear mass and charge radius, which rarely exceed                 Mechanism. Consider a paramagnetic molecule pos-
+                                                  a few GHz even for heavy elements. In the most stud-                sessing two electronic states |g, Jg ⟩ and |m, Jm ⟩ separated
+                                                  ied case of uranium, AVLIS selectively photoionizes 235 U           by energy ω0 . When the molecule contains an even-even
+                                                  by tuning dye lasers to the ∼10 GHz field shift between             nucleus (I = 0), each electronic state is a single sublevel
+                                                  235
+                                                      U and 238 U atomic transitions [1], while the molecular         and the two states form an exact two-level system. When
+                                                  schemes MLIS [2], SILEX [3], and CRISLA [4] resolve the             the molecule contains an even-odd nucleus (I > 0), the
+                                                  ∼0.6 cm−1 vibrational isotope shift of the UF6 ν3 mode.             coupling of nuclear spin I to electronic angular momen-
+                                                                                                                      tum J splits each electronic state into hyperfine levels F
+                                                     All four methods have been limited by two struc-
+                                                                                                                      with |J − I| ≤ F ≤ J + I. The two-level system becomes
+                                                  tural tradeoffs that have prevented industrial deploy-
+                                                                                                                      an (ng + nm )-level system threaded by ∆F = 0, ±1 tran-
+                                                  ment. First, selectivity requires that the isotope-specific
+                                                                                                                      sition pathways whose amplitudes are fixed by Wigner 6j
+                                                  excitation survive long enough to be exploited by the sep-
+                                                                                                                      symbols,
+                                                  aration step (photoionization, dissociation, or chemical                                                                      
+                                                  reaction). Because the selectivity resides in an isotope-                          F ′ +Jg +I+1
+                                                                                                                                                  p
+                                                                                                                                                               ′       Jg Jm 1
+                                                                                                                       cF F ′ = (−1)               (2F +1)(2F +1)
+                                                  specific excited-state population, collisional quenching                                                             F′ F I
+                                                  and resonant energy transfer between isotopologues erase                                                                      (1)
+                                                  it on a timescale that decreases with gas density, while               Now consider a broadband pulse coupling these states
+                                                  throughput demands high density. Second, the laser                  with Rabi frequency Ω ≫ AHF . The pulse bandwidth far
+                                                  linewidth must remain below the isotope shift (∼0.5–                exceeds the hyperfine spread, so all F components are
+                                                  10 GHz depending on the scheme), while simultaneously               driven simultaneously. However, the 6j coefficients cF F ′
+                                                  delivering the average power and repetition rate needed             differ across channels, so a pulse calibrated to area π on
+                                                  for industrial throughput. No commercial laser platform             the root-mean-square coupling does not deliver area π on
+                                                  satisfies these requirements simultaneously at the rele-            any individual (F, F ′ ) pair. Each ground level F there-
+                                                  vant wavelengths, and the bespoke systems developed for             fore distributes its population across multiple metastable
+                                                  AVLIS and SILEX have not achieved the reliability or                levels F ′ in unequal proportions set by the 6j algebra.
+                                                  cost targets needed for deployment.                                    Applying the Ramsey sequence π0 –τ –πϕ [5, 6], where
+                                                     In this paper, we show how, conversely, broadband                the second pulse is the time-reverse of the first (U2 = U1† ),
+                                                                                                                                    2
+
+
+
+
+FIG. 1. Bloch-sphere representation of the π0 –τ –πϕ sequence for Jg = 4, Jm = 5. Top row (I = 0), single channel, exact echo.
+Bottom row (I = 7/2), all 21 (F, F ′ ) channels shown as unit Bloch vectors with line width encoding channel population. Color
+indicates the starting ground-state F . Columns show (i) initialization, (ii) after first π pulse, (iii) after dark interval τ = 8 ns,
+(iv) after second π pulse.
+
+
+for I = 0, the echo closes exactly and all population re-            the single Bloch vector executes a closed loop, return-
+turns to the ground state, Pm = 0, regardless of Ω or τ .            ing exactly to |g⟩ after the second pulse. For I = 7/2
+For I > 0, the 6j asymmetry spreads population across                (bottom row), each of the 21 coupled (F, F ′ ) channels
+multiple metastable levels, and during the dark inter-               is plotted as an independent unit Bloch vector with line
+val τ each level evolves at its own hyperfine frequency,             width proportional to the population in that two-level
+scrambling the phase relationships that the second pulse             subspace. After the first pulse, the vectors fan across the
+would need to recombine them. Once τ ≫ 1/AHF , the                   metastable hemisphere with unequal amplitudes reflect-
+cross-channel coherences average to zero and the trapped             ing the 6j coefficients; during τ , each vector precesses at
+population in the excited manifold converges to a nonzero            its own hyperfine frequency; and finally the second pulse
+value Pm (Jg , Jm , I) > 0 that depends only on the angular          cannot simultaneously rephase all 21 channels, and the
+momentum quantum numbers.                                            ensemble retains Pm = 0.444 in the excited manifold.
+   Numerical demonstration.         The Ramsey sequence                 Figure 2 establishes the two invariance properties of
+was simulated
+            P   by  propagating    the thermal density ma-           Pm . In panel (a), Pm is plotted against dark time τ at
+trix ρ0 =      F wF |g, F ⟩⟨g, F | through the full (ng +            fixed Ω/2π = 50 GHz. The I = 0 trace is zero at all τ ,
+nm )-dimensional Hilbert space in the rotating frame.                while the I = 7/2 trace rises from zero as the hyperfine
+The driving Hamiltonian Hdrive was constructed from                  phases develop, overshoots, and rings down to the de-
+the 6j coupling coefficients of Eq. (1) using exact                  phased limit Pm = 0.444 on the timescale τ ∼ 1/AHF . In
+Wigner symbol evaluation, and all propagators U1 =                   panel (b), the τ -averaged Pm is plotted against Rabi fre-
+exp(−iHdrive π/Ω), Uτ = exp(−iHfree τ ), U2 = U1† were               quency Ω. Below Ω/AHF ∼ 10, the impulsive condition
+computed by matrix exponentiation in QuTiP [7]. The                  is violated and the trapping fraction becomes intensity-
+metastable population was extracted as Pm = Tr(P̂m ρf ),             dependent. Above this threshold, Pm is flat across more
+where P̂m projects onto the metastable manifold and                  than two decades of Ω, confirming that the result is in-
+ρf = U2 Uτ U1 ρ0 U1† Uτ† U2† .                                       dependent of laser power, pulse energy, and focusing ge-
+                                                                     ometry.
+  Figure 1 shows the resulting Bloch-sphere trajectories
+for a representative system with Jg = 4, Jm = 5 at                    Table I presents Pm computed from the same density
+Ω/2π = 50 GHz and τ = 8 ns. For I = 0 (top row),                     matrix propagation across a range of angular momen-
+                                                                                                                               3
+
+tum quantum numbers spanning the isotope pairs listed
+in the introduction. In every case, Pm (I = 0) = 0 and
+Pm (I > 0) falls between 0.23 and 0.47. Higher nuclear
+spin generally increases the trapping fraction by opening
+more metastable channels, though the dependence on Jg
+and Jm is non-monotonic due to the oscillatory structure
+of the 6j symbol. The lowest trapping fractions occur for
+I = 1/2, which couples each F to only three metastable
+levels and permits substantial recombination even after
+dephasing.                                                     FIG. 2. Invariance of Pm for Jg = 4, Jm = 5, I = 7/2.
+  Robustness to molecular structure. Three features of         (a) Pm vs dark time τ at Ω/2π = 50 GHz. Red (I = 0) is
+                                                               identically zero. Blue (I = 7/2) rises from zero, oscillates
+molecular dynamics that are absent from the model merit
+                                                               on the timescale 1/AHF , and converges to 0.444 (dashed).
+discussion.                                                    (b) τ -averaged Pm vs Rabi frequency Ω/2π. Shaded region
+   First, real molecules at finite temperature populate        indicates Ω < 10 AHF where the impulsive limit breaks down.
+many rotational levels R. In the impulsive limit, each ro-     Upper axis shows Ω/AHF .
+tational transition forms an independent subspace with
+the same electronic quantum numbers (Jg , Jm , I), so
+                                                               product enrichment in a single pass is
+the trapping fraction is identical for every R and the
+I = 0 echo closes channel by channel. The Rabi fre-                                          S xf
+quency varies across rotational levels only through the                           xp =                                      (2)
+                                                                                         (S − 1) xf + 1
+fractional shift δΩ/Ω ∼ 2BR/∆int , where B is the rota-
+tional constant and ∆int is the intermediate-state detun-      The residual Pm (I = 0) is set by three mechanisms. Ro-
+ing. For heavy paramagnetic molecules (B ∼ 0.01 cm−1 ,         tational and vibrational detuning errors scale as (σ/Ω)2
+∆int ∼ 104 cm−1 ), this ratio is < 10−5 even at R = 100,       and are suppressed in the deeply impulsive regime.
+and the values of Pm in Table I would apply to every           Beam nonuniformity contributes as (δI/I)2 . Collisional
+populated rotational state without correction.                 dephasing during the dark interval sets a pressure-
+   Second, the Ramsey dark interval τ ∼ 1/AHF (typ-            dependent floor that is independent of Ω but decreases
+ically 1–100 ns) must be shorter than the lifetime of          with decreasing gas density. The collisional contribution
+the excited electronic state. For intra-configuration spin-    to Pm (I = 0) is
+orbit transitions (e.g., f –f or d–d), the radiative rate is
+                                                                                     Pcoll = n σd vrel τ                    (3)
+suppressed by the Laporte selection rule and the small en-
+ergy gap, giving natural lifetimes of 10−3 –103 s. Nonra-      where n = P/kB T is the molecular number density, σd
+diative decay is governed by the Franck-Condon overlap         is the dephasing cross sectionp (bounded above by the
+between the two spin-orbit partners, which is extremely        kinetic cross section), vrel = 8kB T /πµ is the mean rel-
+small when the active electrons are core-like and the equi-    ative speed, and τ ∼ 1/AHF is the dark interval. Since
+librium geometry does not change upon excitation. The
+dark interval is therefore shorter than the excited-state
+lifetime by many orders of magnitude for any molecu-           TABLE I. Trapping fraction Pm (Jg , Jm , I) computed by
+lar platform in which the spin-orbit states arise from a       rotating-frame density matrix propagation in the impulsive,
+shielded electron configuration.                               dephased limit. The values of Jg and Jm are representative
+                                                               and depend on the molecular compound; I is fixed by the nu-
+  Third, vibronic decoherence, which limits electronic         cleus. In all cases Pm (I = 0) = 0 exactly.
+coherence lifetimes in most molecular systems to tens
+of femtoseconds [8, 9], is strongly suppressed for spin-       Jg       Jm      I       dim      Pm          Example nuclei
+orbit partner states of the same electron configuration.        1        2     1/2        4     0.368      57
+                                                                                                              Fe, 113 Cd, 129 Xe
+Because the two states share identical orbital occupancy       5/2      7/2    1/2        4     0.270      57
+                                                                                                              Fe, 113 Cd, 129 Xe
+and differ only in the coupling of angular momenta, their      3/2      5/2    3/2        8     0.420              131
+                                                                                                                       Xe
+potential energy surfaces are parallel along all nuclear       7/2      9/2    3/2        8     0.403              131
+                                                                                                                       Xe
+coordinates. The Rossky-Bittner decoherence rate [10],          2        3     5/2       11     0.470               91
+                                                                                                                       Zr
+which scales as the squared difference of gradients be-                                                             235
+                                                                3        4     7/2       15     0.467                   U
+tween surfaces, is therefore expected to be negligible on                                                           235
+                                                                4        5     7/2       16     0.444                   U
+the nanosecond timescale of the dark interval required                                                              235
+                                                               9/2     11/2    7/2       16     0.428                   U
+for hyperfine dephasing.                                                                                            87
+                                                                5        6     9/2       20     0.454                  Sr
+  Discussion. Given a feed fraction xf of the target iso-       6        7     9/2       20     0.431               87
+                                                                                                                       Sr
+tope and a selectivity S = Pm (I > 0)/Pm (I = 0), the
+                                                                                                                            4
+
+Pcoll scales linearly with pressure and linearly with τ , un-
+der realistic conditions (a few torr, room temperature),
+Pcoll ∼ 10−4 , giving S ∼ Pm /Pcoll ∼ 103 and single-pass          The subject matter disclosed herein is covered by U.S.
+enrichment exceeding 90% from natural 235 U feed (0.7%)         Patent Application Nos. 63/974,702 and 63/996,961 and
+via Eq. (2).                                                    related filings, assigned to Cortex Fusion Systems, Inc.
+   The Ramsey sequence deposits the even-odd isotopo-           All commercial rights to the methods and systems de-
+logue into an electronic excited state separated from the       scribed in this work are exclusively held by Cortex Fusion
+ground state by a spin-orbit gap of order 0.1–1 eV. Any         Systems, Inc.
+subsequent separation step inherits the broadband char-
+acter of the excitation, since the only spectral constraint
+is that the separation laser remain below the electronic
+gap. With both steps broadband, the scheme maps onto
+                                                                  ∗
+commercial ultrafast laser platforms. Thin-disk oscilla-             jakelevitt@cortexfusion.systems
+tors now deliver 550 W from a single modelocked cav-             [1] J. A. Paisner, “Atomic vapor laser isotope separation,”
+                                                                     Appl. Phys. B 46, 253–260 (1988).
+ity [11], thin-disk multipass amplifiers built for industrial
+                                                                 [2] R. J. Jensen, O. P. Judd, and J. A. Sullivan, “Sep-
+deployment provide 1.9 kW at 10 mJ pulse energies [12],              arating isotopes with lasers,” Los Alamos Sci. 3, 2–
+and coherently combined fiber systems have surpassed                 33 (1982), https://permalink.lanl.gov/object/tr?
+10 kW [13], and optical parametric amplifiers provid-                what=info:lanl-repo/lareport/LA-UR-82-5176.
+ing carrier-envelope-phase-stable coverage from the UV           [3] R. S. Snyder, “A proliferation assessment of third gener-
+to beyond 40 µm [14, 15]. Because the entire excite-                 ation laser uranium enrichment technology,” Sci. Global
+dephase-separate cycle completes in ∼10–100 ns, colli-               Secur. 24, 68–91 (2016).
+                                                                 [4] J. W. Eerkens, “Separation of isotopes by laser-assisted
+sional quenching can be outrun even at static gas pres-
+                                                                     retardation of condensation (SILARC),” Laser Part.
+sures of a few torr, where the molecular number density              Beams 16, 295–316 (1998).
+is orders of magnitude higher than in the effusive or su-        [5] N. F. Ramsey, “A molecular beam resonance method
+personic beams required by narrowband schemes. The                   with separated oscillating fields,” Phys. Rev. 78, 695–
+combination of single-pass enrichment exceeding 90%,                 699 (1950).
+gas-phase number densities of order 1017 cm−3 , and rep-         [6] R. Wynands and S. Weyers, “Atomic fountain clocks,”
+etition rates above 10 kHz places tonne-scale annual                 Metrologia 42, S64–S79 (2005).
+                                                                 [7] J. R. Johansson, P. D. Nation, and F. Nori, “QuTiP:
+throughput within reach of a single laser system.
+                                                                     An open-source Python framework for the dynamics of
+   We note that a physical implementation requires a                 open quantum systems,” Comput. Phys. Commun. 183,
+volatile paramagnetic compound with a spin-orbit part-               1760–1772 (2012).
+ner state accessible by dipole coupling (∆J = 0, ±1) and         [8] B. Kaufman, P. Marquetand, T. Rozgonyi, and
+a state-selective separation pathway. These conditions               T. Weinacht, “Long-lived electronic coherences in
+are satisfied by many f -block coordination compounds,               molecules,” Phys. Rev. Lett. 131, 263202 (2023).
+where spin-orbit splittings of 0.1–1 eV and volatile molec-      [9] J. Suchan and B. G. Levine, “Long-lived electronic coher-
+                                                                     ences from first principles,” Chem. Phys. Rev. 6, 031401
+ular complexes are documented across the lanthanide and
+                                                                     (2025).
+actinide series.                                                [10] E. R. Bittner and P. J. Rossky, “Quantum decoherence
+   Conclusion. We have shown that broadband ultrafast                in mixed quantum-classical systems: Nonadiabatic pro-
+lasers can separate even-even from even-odd isotopes by              cesses,” J. Chem. Phys. 103, 8130–8143 (1995).
+exploiting the failure of a Ramsey echo in the presence         [11] M. Seidel, L. Lang, C. R. Phillips, and U. Keller, “Ul-
+of molecular hyperfine structure. The trapped fraction               trafast 550-W average-power thin-disk laser oscillator,”
+Pm is determined by the angular momentum quantum                     Optica 11, 1368–1375 (2024).
+                                                                [12] T. Dietz, M. Jenne, D. Bauer, M. Scharun, D. Sutter,
+numbers (Jg , Jm , I) alone and is independent of laser in-
+                                                                     and A. Killi, “Ultrafast thin-disk multi-pass amplifier
+tensity, bandwidth, and interaction time in the impulsive            system providing 1.9 kW of average output power and
+limit. Because selectivity derives from nuclear spin, both           pulse energies in the 10 mJ range at 1 ps of pulse du-
+the excitation and the separation steps are inherently               ration for glass-cleaving applications,” Opt. Express 28,
+broadband, giving access to the high repetition rates                11415–11423 (2020).
+and high average powers of mature commercial ultrafast          [13] M. Müller et al., “10.4 kW coherently combined ultrafast
+laser platforms. The mechanism applies in principle                  fiber laser,” Opt. Lett. 45, 3083–3086 (2020).
+                                                                [14] U. Elu, L. Maidment, L. Vamos, F. Tani, D. Novoa,
+to any even-Z element possessing both spin-zero and
+                                                                     M. H. Frosz, V. Badikov, D. Badikov, V. Petrov,
+spin-nonzero stable isotopes. By replacing spectral                  P. St. J. Russell, and J. Biegert, “Seven-octave
+resolution with angular momentum algebra as the basis                high-brightness and carrier-envelope-phase-stable light
+of selectivity, ultrafast laser isotope separation becomes           source,” Nat. Photon. 15, 277–280 (2021).
+a problem not of precision spectroscopy but of molecular        [15] J. Rothhardt et al., “100-W average-power femtosecond
+quantum control.                                                     laser at 343 nm,” Opt. Lett. 41, 1885–1888 (2016).
+
