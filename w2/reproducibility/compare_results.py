@@ -8,13 +8,28 @@
 
 Usage: compare_results.py REF_DIR NEW_DIR   (exit 0 = PASS)
 """
-import json, os, sys
+import json, math, os, sys
 
-RTOL, ATOL = 1e-6, 1e-12
-DIAG_ATOL = 1e-9
-DIAG_KEYS = ("trace", "loss", "herm", "eig", "dev", "dpe", "dcoh", "dss")
+# Explicit per-observable tolerance schema (issue #18). Default applies to all
+# other numeric leaves (populations, selectivities, xp, areas...).
+OBSERVABLE_TOLERANCES = {
+    # exact key-path suffix -> (rtol, atol); diagnostics get absolute-only tolerance
+    "/max_dpe": (0.0, 1e-9), "/max_dcoh": (0.0, 1e-9), "/max_trace_dev": (0.0, 1e-9),
+    "/trace_dev": (0.0, 1e-9), "/herm": (0.0, 1e-9), "/min_eig": (0.0, 1e-9),
+    "/abs_dev": (0.0, 1e-9), "/max_drho": (0.0, 1e-9),
+    "/loss": (0.0, 1e-9),
+}
+DEFAULT_TOL = (1e-6, 1e-12)   # (rtol, atol) for physical observables
 FILES = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
          "lifetime_validation/benchmark_results.json"]
+
+
+def _reject_const(x):
+    raise ValueError(f"non-standard JSON constant: {x}")   # NaN / Infinity / -Infinity
+
+
+def load_json_strict(path):
+    return json.load(open(path), parse_constant=_reject_const)
 
 
 def is_num(x):
@@ -22,10 +37,10 @@ def is_num(x):
 
 
 def tol_for(path):
-    p = path.lower()
-    if any(k in p for k in DIAG_KEYS):
-        return 0.0, DIAG_ATOL
-    return RTOL, ATOL
+    for suffix, tol in OBSERVABLE_TOLERANCES.items():
+        if path.lower().endswith(suffix):
+            return tol
+    return DEFAULT_TOL
 
 
 def compare(a, b, path, errs):
@@ -40,6 +55,9 @@ def compare(a, b, path, errs):
         for i, (x, y) in enumerate(zip(a, b)):
             compare(x, y, f"{path}[{i}]", errs)
     elif is_num(a) and is_num(b):
+        if not (math.isfinite(a) and math.isfinite(b)):   # issue #17
+            errs.append(f"{path}: non-finite numeric value ({a} vs {b})")
+            return
         rtol, atol = tol_for(path)
         if abs(a - b) > atol + rtol * max(abs(a), abs(b)):
             errs.append(f"{path}: {a} vs {b} (diff {abs(a-b):.2e} > tol)")
@@ -69,7 +87,7 @@ def main():
         pr, pn = os.path.join(ref, f), os.path.join(new, f)
         if not os.path.exists(pn):
             print(f"MISSING regenerated: {f}"); fail = 1; continue
-        a, b = json.load(open(pr)), json.load(open(pn))
+        a, b = load_json_strict(pr), load_json_strict(pn)
         errs = []
         compare(a, b, f, errs)
         if errs:

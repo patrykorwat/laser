@@ -1,0 +1,29 @@
+# W2 VALIDATION BASELINE (stage 0 — frozen state)
+
+**License:** CC BY 4.0. Frozen at commit `9c741d5` (plus infra commit following it).
+
+## What is frozen
+
+- Code: `rf_assisted.py` (F-only, historical), `robustness_w2.py` (full-M, authoritative),
+  `test_w2.py` (12/12 PASS), `lifetime_validation/benchmark_lindblad.py` (3/3 PASS),
+  `reproducibility/` (rerun.sh, compare_results.py, test_compare.py, requirements.txt).
+- Results: `results_w2.json`, `results_w2_fullM.json`, `results_test_w2.json`,
+  `lifetime_validation/benchmark_results.json`, `reproducibility/last_audit_manifest.json`.
+- Environment: Python 3.14.4, numpy==2.4.5, scipy==1.16.3 (darwin-arm64).
+- Reproducibility audit of the frozen SHA: PASS (see `reproducibility/last_audit_manifest.json`).
+
+## Result provenance classes (never mix)
+
+| Class | Files | Meaning |
+|---|---|---|
+| HISTORICAL / F-only | `results_w2.json` | scalar reduced model; known artefacts (c_rms normalization) — kept for history |
+| CURRENT / full-M | `results_w2_fullM.json` | authoritative model outputs on abstract (J_g,J_m,I); all inputs are model assumptions |
+| TESTS | `results_test_w2.json`, `benchmark_results.json` | PASS/FAIL evidence, not physics |
+| UNCONFIRMED | any xp/S beyond the model | conditional in-model numbers; no real molecule, no real τ |
+
+## Known open items (tracked as GitHub issues)
+
+- #3 (P0): spontaneous emission during the optical pulses not yet in the solver (quantified as upper bound Γ·t_pi; ~Γ·t_pi/2 for ideal π).
+- #6 (P1): no literature-confirmed lifetime for the W2 excited state; 17.2 ns = FeH TDA computation, 1 µs = model assumption (`lifetime_validation/LIFETIME_EVIDENCE.md`).
+
+Any published number must cite the commit and the class above.
