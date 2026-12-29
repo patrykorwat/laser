@@ -27,9 +27,13 @@ The reduced F-only model has no M sublevels, polarization or beam profile. Teste
   other levels need their own 2π area ⇒ rotational cooling/state selection required.
 - Pulse energy recomputed: 0.82 µJ peak-on-axis (d=1 D, 1 ps, w0=100 µm) vs 1.7 µJ stated — same order, not verified further.
 
+## Status
+**Read [MODEL_VALIDITY_AUDIT.md](MODEL_VALIDITY_AUDIT.md) first**: the full M-resolved model (`full_M_model.py`) shows no selectivity for ps (impulsive) pulses; the numbers above are valid only within the F-only reduced model.
+
 ## Files
 - `single_pulse.py` — true single-pulse model + area-jitter MC → `results_single.json`
 - `separation_sim.py` — separation-step (ionization sink) model → `results_separation.json`
+- `full_M_model.py` — full |J M_J>|I M_I> model → `results_fullM.json`
 - `m_sublevel.py` — M-sublevel / beam / rotation limits of the W1 claim → `results_msub.json`
 - `mol_pipeline.py` — PySCF molecule→parameters pipeline (`.venvqc`) → `results_mol.json`
 - `figs/` — fig_alt_w1_omega.png, fig_workaround_2pi.png, fig_workaround_enrichment.png
