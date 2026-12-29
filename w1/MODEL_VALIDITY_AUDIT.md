@@ -78,7 +78,7 @@ decay (xp ≲ 3% for allowed transitions, ≲ 59% at τ = 1 µs). The earlier 99
 - Lifetimes 17.2 ns and 1 µs are **input parameters**. 17.2 ns is the FeH TDA value and must not be transferred to the (4,5,7/2) U-like case;
   1 µs is an assumption.
 - Dipole matrix is normalised to the max Clebsch–Gordan; Ω is an abstract Rabi frequency, not tied to a real transition dipole.
-- Not modelled: isotope shifts, Zeeman, polarization errors, pulse shape/bandwidth, collisions/Doppler, other decay channels, real molecule.
+- Items formerly listed as not modelled (collisions, Doppler, isotope shift, Zeeman, polarization, pulse shape, extra decay channel) are now in the robustness budget below. Still not modelled: a real molecule's spectrum, rotational structure/branches, beam profile in the full model (see `m_sublevel.py` for the F-only beam estimate), spatial/optical-thickness effects.
 
 **Reformulated W1 claim:** an idealised selectivity mechanism exists (stretched, decay-free, ns hyperfine-resolved 2π pulse); its robustness to spontaneous emission
 is poor (xp ≲ 3% at 17 ns, ≲ 59% at 1 µs) and its realisability for a real species is open. The negative decay result is itself a publishable limit for the defensive publication.
@@ -97,3 +97,30 @@ H_Q = B·[3(J·I)² + 3/2 (J·I) − I(I+1)J(J+1)] / [2I(2I−1)J(2J−1)] added
 
 B does not act on I=0 (H_Q ≡ 0), so Pm(I=0) and the decay-limited xp are unchanged. Effect on Pm(I>0) ≤ 7% even at B = A, ≤ 0.2% at the sim.py scale:
 **B is not a driver of the W1 conclusions** (the earlier "may be non-negligible for I=7/2" concern is checked and closed for this model; real B values remain unknown for a real molecule).
+
+## Robustness budget (`robustness.py` → `results_robust.json`)
+
+Full M-resolved Lindblad model, stretched σ⁺, (4,5,7/2) vs (4,5,0), 2π, Ω/A_g = 10 (Ω/2π = 300 MHz), τ = 1 µs; **one effect at a time**.
+Baseline: Pm(I=0) = 1.25e-3, Pm(I>0) = 0.253, S = 202, **xp = 58.8%**.
+
+| Effect (model input) | Pm(I=0) | Pm(I>0) | xp | Verdict |
+|---|---|---|---|---|
+| Collisions 0.1 / 1 / 3 / 10 torr (dephasing, σ=π(6 Å)², v=190 m/s) | 1.5e-3 / 4.1e-3 / 9.8e-3 / 2.9e-2 | 0.253–0.270 | 53.7 / 30.4 / 15.7 / 6.1% | strong: needs ≲ 0.1 torr |
+| Doppler U-like (500 nm, 377 amu, σ_D = 0.16 GHz), Ω/A=10 | 0.116 | 0.191 | **1.2%** | kills selectivity |
+| Doppler U-like, Ω/A=100 (3 GHz) | 1.9e-4 | 0.0022 | 7.8% | selectivity regained only with ~no hyperfine signal |
+| Doppler FeH-like (328 nm, 57 amu, σ_D = 0.64 GHz), Ω/A=10 / 100 | 0.081 / 0.011 | 0.156 / 0.012 | 1.3 / 0.8% | kills selectivity |
+| Isotope shift Δ (laser centred on I=0; I>0 detuned) 0.03 / 0.1 / 0.3 / 1 GHz | 1.25e-3 (unchanged) | 0.264 / 0.191 / 0.243 / 0.053 | — | only I>0 yield changes; laser on the I>0 line instead gives Pm(I=0) up to 0.46 |
+| Zeeman 0.5 / 5 / 50 G (g_g=1.0, g_m=1.2 assumed) | 1.25e-3 / 1.25e-3 / 8.4e-2 | 0.252 / 0.247 / 0.114 | 58.8 / 58.1 / 0.9% | needs B ≲ 5 G (shielding) |
+| Polarization impurity (π+σ⁻ intensity fraction) 1e-4 / 1e-3 / 1e-2 / 0.1 | 1.3e-3 / 1.7e-3 / 6.0e-3 / 5.0e-2 | 0.253–0.259 | 57.9 / 51.0 / 22.8 / 3.5% | needs ≲ 1e-3 purity |
+| Gaussian pulse, same area | 1.35e-3 | 0.296 | 60.8% | harmless (shape-insensitive for I=0 resonance) |
+| Extra dark decay channel η = 0.01 / 0.1 / 0.5 | 1.2e-3 / 1.1e-3 / 6.2e-4 | 0.253 | 59 / 61 / 74% | **metric artefact**: molecules decaying to a dark state stop being driven and are *lost* (see `loss_*` in the JSON), not separated; do not read as an improvement |
+
+**Findings**
+1. The dominant killers are **Doppler broadening** (σ_D ≈ 0.16–0.64 GHz is comparable to or larger than the hyperfine-resolved Rabi frequency Ω/2π ≈ 0.3 GHz needed for any I>0/I=0 contrast) and **collisions**.
+   Doppler could be addressed only by a molecular beam/cooling (not modelled), Zeeman by shielding, polarization by ≥10³ purity.
+2. At the large Ω/A where Doppler is tolerable the hyperfine contrast itself vanishes (Pm(I>0) → 0.002): **there is no operating point in this model with both high contrast and Doppler tolerance.**
+3. The combined budget is worse than any single row (effects add to Pm(I=0)); the 58.8% baseline is therefore an **upper bound** inside the model.
+
+## Abstract vs molecular model
+All results above use the abstract (J_g, J_m, I) = (4,5,7/2) model with assumed A_g, A_m, τ. The only molecule-derived numbers are FeH (`mol_pipeline.py`: A_HF, 3.78 eV, f, τ = 17 ns for (3.5,4.5,1/2)); they are **not** transferable to the U-like case. No real carrier molecule is identified;
+real spectra, rotational structure, g-factors, isotope shifts and branching are open and require measurement (item P2). This cannot be closed by simulation in this repository.
