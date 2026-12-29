@@ -1,0 +1,3 @@
+# w2 scripts need only numpy + scipy (Python 3.12+ recommended; developed on 3.14)
+numpy>=1.26,<3
+scipy>=1.13,<2

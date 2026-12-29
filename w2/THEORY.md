@@ -80,9 +80,35 @@ superseded by the corrected `results_w2_fullM.json`):
 | Efficiency | Selectivity S, purity xp, **and yield reported separately** | Partial — yield collapse at Doppler/decay documented |
 | Reproducibility | Code + JSON + pinned env | Code + JSON committed; env pinning open |
 
+## 5a. Parameter semantics (issue #8)
+
+`rf_area` is a **dimensionless abstract control scale**: the RF operator is normalized to
+unit rms, so `rf_area` = Ω_RF·t_RF in those normalized units. It is **not** a physically
+calibrated pulse (no real RF coupling strength is known — no carrier molecule). The same
+applies to Ω, A_g, A_m, σ_D: all model inputs.
+
+## 5b. Initial-state assumptions (issue #9)
+
+The full-M model assumes a **stretched electronic state** (M = +J_g) with **unpolarized
+nuclear spin** (I_mI diagonal). These are model conditions, not experimentally prepared
+states; optical pumping into the stretched state is assumed, not shown.
+
+## 5c. Model observables vs physical metrics (issue #10)
+
+| Symbol | Meaning | Physical status |
+|---|---|---|
+| Pm | final m-manifold population | model observable |
+| n_emit_expected_RF | EXPECTED spontaneous emissions during the RF segment only, ∫ΓTr(P_m ρ)dt | model observable (ensemble average, not a photon counter) |
+| loss | 1 − Tr(ρ) | numerical trace deviation (~1e-16), NOT a physical loss |
+| S = Pm(I>0)/Pm(I=0) | modeled population ratio | model quantity; undefined if Pm(I=0)=0 |
+| xp | S·xf/((S−1)xf+1) | conditional in-model number, ideal separation assumed — never a measured purity/yield |
+
 ## 6. Honest limitations of W2 (it does not inherit W1's strengths)
 
-- W2 does **not** remove the metastable-state requirement: the RF π (50 ns at 10 MHz)
+- W2 does **not** remove the metastable-state requirement: the RF pulse
+  (t_RF = rf_area/(2π·10 MHz) ≈ 67.7 ns at the best scanned area 4.26 — note: 50 ns is the
+  π-area pulse; the scan is a discrete 16-point grid, so 4.26 is a grid maximum, not a proven
+  continuous optimum)
   must be much shorter than τ_m (τ = 17.2 ns fails with Pm(I=0)=0.98; τ ≳ 1 µs needed).
 - With the corrected I_x operator, W2 **is** Doppler-tolerant at broadband Ω (unlike W1):
   no cooling needed in-model; the Pm(I=0) residual 1.7e-5 comes from detuning during the

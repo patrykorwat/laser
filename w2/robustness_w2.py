@@ -12,6 +12,11 @@ Checks:
 
 Model inputs only (abstract systems); no real molecule identified.
 Output: results_w2_fullM.json
+
+`n_emit_expected_RF` = EXPECTED number of spontaneous emissions over the RF segment only,
+N = ∫ Γ·Tr(P_m ρ) dt (ensemble expectation, NOT a per-trajectory photon counter; it equals
+the emission probability during that segment). Decay during the optical pulses is NOT
+modelled (unitary U1) — see lifetime_validation/lindblad_validation.md (issue #3).
 """
 import os, sys, json
 import numpy as np
@@ -61,6 +66,7 @@ class W2:
         return expm(-1j * (0.5 * self.Om * self.H0 + self.Hf) * t_pi)
 
     def run(self, rf_area, tau=1e15, with_decay=False):
+        self.n_emit_expected_RF = 0.0   # reset: no stale state on object reuse
         U1 = self.U_optical_pi()
         rho = U1 @ self.rho0 @ U1.conj().T
         t_rf = rf_area / (2 * np.pi * _RF["om2pi"])   # rf_area = Om_rf * t_rf; pi at 10 MHz = 50 ns
@@ -86,7 +92,7 @@ class W2:
             y0 = np.concatenate([rho.ravel(), [0.0]])
             sol = solve_ivp(f, [0, t_rf], y0, method="DOP853", rtol=1e-9, atol=1e-11)
             rho = sol.y[:-1, -1].reshape(self.N, self.N)
-            self.last_n_emit = float(sol.y[-1, -1])
+            self.n_emit_expected_RF = float(np.real(sol.y[-1, -1]))
         else:
             Om_rf = 2 * np.pi * _RF["om2pi"]
             URF = expm(-1j * (0.5 * Om_rf * self.Hrf + self.Hf) * t_rf)   # same H as decay branch
@@ -94,7 +100,7 @@ class W2:
         rho = U1 @ rho @ U1.conj().T
         return (float(np.real(np.trace(rho[self.ng:, self.ng:]))),
                 float(1 - np.real(np.trace(rho))),
-                getattr(self, "last_n_emit", 0.0))
+                self.n_emit_expected_RF)
 
 
 def doppler_avg(w2, rf_area, sD, nodes=9, **kw):
@@ -138,12 +144,12 @@ if __name__ == "__main__":
     R["decay_during_RF"] = {}
     for tau_ns in [17.2, 1e3, 1e6]:
         p, l, ne = w2.run(ra, tau=tau_ns, with_decay=True)
-        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6), n_emit=round(ne, 4))
-        print(f"(b) tau={tau_ns} ns: Pm(I>0)={p:.4f} loss={l:.2e} n_emit={ne:.4f}")
+        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6), n_emit_expected_RF=round(ne, 4))
+        print(f"(b) tau={tau_ns} ns: Pm(I>0)={p:.4f} loss={l:.2e} n_emit_expected_RF={ne:.4f}")
     w20 = W2(4, 5, 0, Om_GHz=50.0)
     p0, l0, ne0 = w20.run(ra, tau=17.2, with_decay=True)
-    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6), n_emit=round(ne0, 4))
-    print(f"(b) I=0 tau=17.2 ns: Pm={p0:.2e} loss={l0:.2e} n_emit={ne0:.4f}")
+    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6), n_emit_expected_RF=round(ne0, 4))
+    print(f"(b) I=0 tau=17.2 ns: Pm={p0:.2e} loss={l0:.2e} n_emit_expected_RF={ne0:.4f}")
     # (c) Doppler 300 K at the optimum
     p_d = doppler_avg(W2(4, 5, 3.5, Om_GHz=50.0), ra, 0.163)
     p_d0 = doppler_avg(W2(4, 5, 0, Om_GHz=50.0), ra, 0.163)
@@ -153,7 +159,7 @@ if __name__ == "__main__":
     print(f"(c) Doppler 300 K: Pm(I>0)={p_d:.4f} Pm(I=0)={p_d0:.2e} S={S and round(S,1)} xp={xp and round(100*xp,2)}%")
     # (b') I=0 with decay at long tau, and faster RF (100 MHz -> 10 ns pi) at tau=17.2 ns
     _p0, _l0, _ne0 = w20.run(ra, tau=1e6, with_decay=True)
-    R["decay_during_RF"]["I0_tau1e6"] = dict(Pm=round(_p0, 8), n_emit=round(_ne0, 6))
+    R["decay_during_RF"]["I0_tau1e6"] = dict(Pm=round(_p0, 8), n_emit_expected_RF=round(_ne0, 6))
     print(f"(b') I=0 tau=1e6 ns: Pm={R['decay_during_RF']['I0_tau1e6']['Pm']:.2e}")
     _RF["om2pi"] = 0.100   # 100 MHz -> 10 ns RF pi
     for tau_ns in [17.2, 1e3]:

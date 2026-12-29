@@ -26,4 +26,8 @@ max abs deviation < 1e-6.
   known steady state ρ_ee^ss = s/(2(1+s)) for saturation parameter s.
 - Solver-convergence check (rtol 1e-9 vs 1e-11) on the full 160-dim W2 system.
 - Decay during the **optical** pulses is currently neglected in `robustness_w2.py`
-  (unitary U1) — needs justification (t_pi = 10 ps–1.7 ns vs τ) or inclusion.
+  (unitary U1) — issue #3. Quantified neglect: expected emissions during one optical π are
+  ≈ Γ·t_pi = (1/17.2 ns)·10 ps ≈ **5.8e-4** at Ω/2π = 50 GHz, but ≈ (1/17.2 ns)·1.67 ns ≈
+  **0.097** at Ω/A_g = 10 — i.e. at the hyperfine-resolved operating point and τ = 17.2 ns
+  the neglected optical-pulse emission is ~10%, NOT negligible. Conclusions at that point
+  must be read as unitary-optical-pulse results. (To be fixed in issue #3.)

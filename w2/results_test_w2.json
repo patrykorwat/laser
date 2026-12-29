@@ -31,6 +31,14 @@
   "decay_segment_trace_herm_psd": {
    "pass": true,
    "detail": "|tr-1|=2.62e-16, hermit=2.28e-16, min-eig=-2.03e-09"
+  },
+  "lindblad_jump_rate_closure": {
+   "pass": true,
+   "detail": "max |K - Gamma*P_m| = 1.39e-17"
+  },
+  "full_dim_tau_1ms_near_unitary": {
+   "pass": true,
+   "detail": "Pm(tau=1ms, decay)=0.7855 vs unitary 0.7855 (small difference expected: ~Gamma*t_RF=3.9360)"
   }
  },
  "all_pass": true

@@ -377,26 +377,26 @@
   "17.2": {
    "Pm": 0.81779,
    "loss": 0.0,
-   "n_emit": 0.9805
+   "n_emit_expected_RF": 0.9805
   },
   "1000.0": {
    "Pm": 0.78228,
    "loss": 0.0,
-   "n_emit": 0.0655
+   "n_emit_expected_RF": 0.0655
   },
   "1000000.0": {
    "Pm": 0.79442,
    "loss": 0.0,
-   "n_emit": 0.0001
+   "n_emit_expected_RF": 0.0001
   },
   "I0_tau17.2": {
    "Pm": 0.98049792,
    "loss": 0.0,
-   "n_emit": 0.9805
+   "n_emit_expected_RF": 0.9805
   },
   "I0_tau1e6": {
    "Pm": 6.772e-05,
-   "n_emit": 6.8e-05
+   "n_emit_expected_RF": 6.8e-05
   }
  },
  "doppler_300K": {

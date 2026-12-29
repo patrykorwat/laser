@@ -18,6 +18,16 @@
    "herm": 0.0,
    "min_eig": 0.0,
    "pass_": true
+  },
+  "driven_optical_bloch_steady_state": {
+   "s": 550.4,
+   "rho_ee_num": 0.4990931776863671,
+   "rho_ee_ana": 0.4990932172651433,
+   "abs_dev": 3.957877620086592e-08,
+   "trace_dev": 1.1102230246251565e-15,
+   "herm": 0.0,
+   "min_eig": 0.4699009695335923,
+   "pass_": true
   }
  },
  "all_pass": true
