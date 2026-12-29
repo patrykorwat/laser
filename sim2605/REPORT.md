@@ -90,6 +90,16 @@ The paper discloses that the method is patented. The provisionals are unpublishe
 
 **Fallback (W4):** narrowband hyperfine-resolved excitation (cw laser with linewidth ≪ A_HF, tuned to the single I=0 line) — classical prior art (e.g. US5443702A era), not touching the broadband/Ramsey claims, at the cost of giving up ultrafast lasers.
 
+### Detailed study of the alternatives (`alt_study.py`, `alt_study2.py`, `results_alt*.json`)
+
+- **W1 (single 2π pulse), full model with H_free during the pulse:** Pm(I=0) = 2e-32 at *every* Ω (analytic: U = −I); Pm(I>0) = **0.55** (4,5,7/2), **0.59** (2,3,5/2), **0.50** (1,2,8.5), already flat for Ω/2π ≳ 5–10 GHz — the finite-pulse hyperfine evolution adds scrambling, so trapping is *stronger* than in the idealized dephased limit (0.46). Area tolerance: Pm(I=0) = sin²(δ/2) ≈ 6e-4 at δ = 0.05 rad, so the 2π area must be held to ~±0.01 rad for a <1e-5 I=0 residual.
+- **W2 (RF-assisted π–RF–π, same phase):** optimizing RF area / band / small τ gives Pm(I>0) up to **0.65** (1,2,1/2), 0.59 (2,3,5/2), 0.55 (4,5,7/2); Pm(I=0) = 0 exactly for all RF parameters (U_RF = 0 for I=0, and two same-phase π pulses give U1² = −I).
+- **W3 (cw broadband optical pumping + spontaneous decay, CPT):** Lindblad steady state — for systems with ng > nm (Jg > Jm, e.g. (5,4,9/2), (3,2,5/2)) dark states exist and the I>0 population is pumped entirely into them: Pm(I>0) → ~1e-10 while Pm(I=0) = 0.5 (saturated two-level), i.e. **S_ss ~ 10⁹–10¹¹** — essentially perfect selectivity in steady state with *no pulses at all* (cw broadband drive). For ng = nm (no dark states) S_ss = 1 — CPT needs ng > nm. Practical note: needs a decay channel fast enough to pump (Γ ≳ kHz–MHz), i.e. a non-metastable transition, and the separation step must act within the m-state lifetime.
+
+![W1 vs Rabi frequency](figs/fig_alt_w1_omega.png)
+
+![W3 CPT steady-state selectivity](figs/fig_alt_w3_cpt.png)
+
 *Caveat:* claim language of the provisionals is not public (non-provisionals typically publish ~18 months after filing); the table above is a design-around against the *disclosed* invention. A formal freedom-to-operate review is recommended once the published claims are available. W1/W2/W3 differ in essential elements (no Ramsey sequence / no dark interval / no time-reversed second pulse / RF selectivity element), which is the standard basis for arguing non-infringement or a narrow reading of the claims.
 
 ## Cron loops (active during the session)
