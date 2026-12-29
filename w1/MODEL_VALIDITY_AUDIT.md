@@ -41,3 +41,30 @@ Single 2π pulse (area normalised on the stretched coupling for σ⁺, on the rm
 **Open:** include spontaneous decay/collisions in the slow-pulse regime, quadrupole B, and optical pumping into the stretched state.
 
 Reproduce: `python3 w1/full_M_model.py` (from repo root, ~1 s).
+
+## Slow-pulse regime with spontaneous decay (`slow_pulse_decay.py` → `results_slow.json`)
+
+Full M model + Lindblad decay m→g (CG branching) during the pulse; stretched σ⁺, area 2π, A_g = 30 MHz, A_m = 25 MHz,
+xf = 0.007. Pm at the end of the pulse.
+
+| System | τ_rad | Ω/A_g | t_p (ns) | Pm(I=0) | Pm(I>0) | S | xp |
+|---|---|---|---|---|---|---|---|
+| (4,5,7/2) | ∞ | 10 | 3.3 | 5e-8 | 0.252 | 4.7e6 | 100% (ideal, no decay) |
+| (4,5,7/2) | 17.2 ns (FeH-like) | 10 | 3.3 | 0.068 | 0.286 | 4.2 | **2.9%** |
+| (4,5,7/2) | 17.2 ns | 1–100 | 0.3–33 | 0.007–0.37 | 0.01–0.29 | 0.5–4.2 | ≤ 2.9% |
+| (4,5,7/2) | 1 µs | 10 (best) | 3.3 | 1.3e-3 | 0.253 | 202 | **58.8%** |
+| (1,2,1/2) | 17.2 ns | 3 (best) | 11 | 0.19 | 0.27 | 1.4 | 1.0% |
+| (1,2,1/2) | 1 µs | 3 (best) | 11 | 4e-3 | 0.13 | 31 | 17.8% |
+
+**Findings**
+1. Without decay the slow-pulse regime is perfectly selective (Pm(I=0) ≈ 1e-8, residual from numerical tolerance/hfs), but only because the m-state is
+   assumed immortal.
+2. Decay during the pulse breaks the I=0 closed two-level: Pm(I=0) ≈ Γ·t_p-limited (0.07–0.37 at τ = 17 ns). For an allowed
+   transition (FeH-like, 17 ns) selectivity is S ≈ 1–4, xp ≤ 3%.
+3. Even with τ_rad = 1 µs (metastable-like, which in turn needs a weak, hence high-power, transition) the best case is xp ≈ 59% for the
+   (4,5,7/2) model, far from the 99.36% of the F-only reduced model. Optimum is at Ω/A_g ≈ 10 (trade-off between hyperfine acting and decay).
+4. Not included: collisions (add ≈ n σ v t_p, ~1e-3–1e-2 at 3 torr for ns pulses — comparable to Pm(I=0) above), quadrupole B,
+   realistic stretched-state purity, beam profile. All of these can only lower xp.
+
+**Net status of W1 (current best model):** ps broadband single 2π pulse — no selectivity; ns hyperfine-resolved 2π pulse — selectivity limited by
+decay (xp ≲ 3% for allowed transitions, ≲ 59% at τ = 1 µs). The earlier 99.36% claim is an artefact of the F-only reduced model.

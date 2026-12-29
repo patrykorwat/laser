@@ -54,5 +54,5 @@ python3 ../w1/single_pulse.py  # alternative W1: single 2π pulse, Pm(I=0)=0 exa
 
 Simulation-level results are verified in-model (machine precision); device-level claims
 are hypotheses pending a real carrier molecule and measured separation cross-sections
-(../w1/DEVICE_BUILD.md §9). The 99.4% single-pass number is a conditional simulation result
+(../w1/DEVICE_BUILD.md §9). The former 99.4% single-pass W1 number holds only in the F-only reduced model (superseded by `../w1/MODEL_VALIDITY_AUDIT.md`); it was a conditional simulation result
 (σ_area ≤ 0.01 rad), not an experiment.

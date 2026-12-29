@@ -25,7 +25,7 @@ mechanisms that differ in essential elements from the disclosed scheme.
 
 - Table I of the paper reproduced to ≤0.005 with the rms-coupling normalization; Pm(I=0)=0 exactly; QuTiP cross-check max diff 5.6e-17.
 - Two claims of the paper do not hold: ">90% single-pass at a few torr" (needs P·τ ≤ 0.05 torr·ns) and "2BR/∆int < 1e-5" (actually 2e-4).
-- Alternative single-2π-pulse mechanism (W1): Pm(I=0)=0 exact, Pm(I>0)=0.43–0.65, no dark interval; conditional in-model xp = 99.36% at σ_area ≤ 0.01 rad — **a simulation result, not an experiment**.
+- Alternative single-2π-pulse mechanism (W1): Pm(I=0)=0 exact, no dark interval. F-only reduced model gave Pm(I>0)=0.43–0.65 and xp = 99.36% (σ_area ≤ 0.01 rad), but the **full M-resolved model shows no selectivity for ps pulses and xp ≲ 3% (τ_rad = 17 ns) / ≲ 59% (τ = 1 µs) for ns pulses** (`../w1/MODEL_VALIDITY_AUDIT.md`) — **simulation results, not experiments**.
 
 ## Publication policy
 
