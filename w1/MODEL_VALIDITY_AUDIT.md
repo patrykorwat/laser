@@ -78,7 +78,22 @@ decay (xp ≲ 3% for allowed transitions, ≲ 59% at τ = 1 µs). The earlier 99
 - Lifetimes 17.2 ns and 1 µs are **input parameters**. 17.2 ns is the FeH TDA value and must not be transferred to the (4,5,7/2) U-like case;
   1 µs is an assumption.
 - Dipole matrix is normalised to the max Clebsch–Gordan; Ω is an abstract Rabi frequency, not tied to a real transition dipole.
-- Not modelled: quadrupole B (non-negligible for I=7/2), isotope shifts, Zeeman, polarization errors, pulse shape/bandwidth, collisions/Doppler, other decay channels, real molecule.
+- Not modelled: isotope shifts, Zeeman, polarization errors, pulse shape/bandwidth, collisions/Doppler, other decay channels, real molecule.
 
 **Reformulated W1 claim:** an idealised selectivity mechanism exists (stretched, decay-free, ns hyperfine-resolved 2π pulse); its robustness to spontaneous emission
 is poor (xp ≲ 3% at 17 ns, ≲ 59% at 1 µs) and its realisability for a real species is open. The negative decay result is itself a publishable limit for the defensive publication.
+
+## Quadrupole hyperfine B (`quadrupole.py` → `results_quad.json`)
+
+H_Q = B·[3(J·I)² + 3/2 (J·I) − I(I+1)J(J+1)] / [2I(2I−1)J(2J−1)] added to g and m (B_m = 1.5·B_g), stretched σ⁺, 2π, unitary.
+(4,5,7/2), Pm(I>0) at Ω/A_g = 1 / 3 / 10 / 30 / 100:
+
+| B/A_g | 1 | 3 | 10 | 30 | 100 |
+|---|---|---|---|---|---|
+| 0 | 0.2235 | 0.173 | 0.2521 | 0.0281 | 0.0021 |
+| 0.013 (sim.py scale) | 0.2238 | 0.1731 | 0.2520 | 0.0281 | 0.0021 |
+| 0.3 | 0.231 | 0.1759 | 0.2489 | 0.0280 | 0.0021 |
+| 1.0 (B = A, extreme) | 0.2392 | 0.1837 | 0.241 | 0.0280 | 0.0021 |
+
+B does not act on I=0 (H_Q ≡ 0), so Pm(I=0) and the decay-limited xp are unchanged. Effect on Pm(I>0) ≤ 7% even at B = A, ≤ 0.2% at the sim.py scale:
+**B is not a driver of the W1 conclusions** (the earlier "may be non-negligible for I=7/2" concern is checked and closed for this model; real B values remain unknown for a real molecule).
