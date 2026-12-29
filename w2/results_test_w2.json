@@ -20,9 +20,17 @@
    "pass": true,
    "detail": "max |URF - I| = 0.00e+00"
   },
+  "fullM_RF_operator_is_Ix_not_Iz": {
+   "pass": true,
+   "detail": "max off-diagonal |Hrf| = 8.188 (diagonal would be the Iz bug)"
+  },
   "regression_vs_results_w2_fullM": {
    "pass": true,
-   "detail": "(4,5,3.5): 0.2900 vs ref 0.2896; (1,2,0.5): 0.0210 vs ref 0.0210; (1,2,8.5): 0.8230 vs ref 0.8230"
+   "detail": "(4,5,3.5): 0.8109 vs ref 0.8109 @rf_area 3.85; (1,2,0.5): 0.9460 vs ref 0.9460 @rf_area 5.47; (1,2,8.5): 0.7435 vs ref 0.7435 @rf_area 1.82"
+  },
+  "decay_segment_trace_herm_psd": {
+   "pass": true,
+   "detail": "|tr-1|=2.62e-16, hermit=2.28e-16, min-eig=-2.03e-09"
   }
  },
  "all_pass": true

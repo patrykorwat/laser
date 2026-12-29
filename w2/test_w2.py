@@ -62,7 +62,8 @@ def fullM_W2(Jg, Jm, I, rf_area, Om_over_A=10.0):
     Om = 2 * np.pi * Om_over_A * Ag
     t_pi = np.pi / Om
     U1 = expm(-1j * (0.5 * Om * H0 + Hf) * t_pi)
-    Ix = spin_ops(I)[0] if I > 0 else np.zeros((1, 1))
+    _jz, _jp, _jm, _m = spin_ops(I)
+    Ix = 0.5 * (_jp + _jm) if I > 0 else np.zeros((1, 1))   # Ix = (I+ + I-)/2; spin_ops[0] is Jz, NOT Ix
     Hrf = np.zeros((N, N), complex)
     if I > 0:
         Hrf[ng:, ng:] = np.kron(np.eye(int(2 * Jm + 1)), Ix)
@@ -99,25 +100,63 @@ check("Fonly_sequence_unitary", np.max(np.abs(U.conj().T @ U - np.eye(U.shape[0]
       f"max |U†U - I| = {np.max(np.abs(U.conj().T @ U - np.eye(U.shape[0]))):.2e}, Pm(I>0)={p:.4f}")
 
 # 4. full-M: Pm(I=0)=0 exact for random RF areas; U_RF = identity for I=0 (dark channel)
-mxm = 0.0; mxrf = 0.0
+import robustness_w2 as rw
+mxm = 0.0
 for ra in rng.uniform(0.1, 2 * np.pi, 8):
-    p, U, URF = fullM_W2(4, 5, 0, float(ra))
+    p, _ = rw.W2(4, 5, 0, Om_GHz=50.0).run(float(ra))
     mxm = max(mxm, abs(p))
-    mxrf = max(mxrf, np.max(np.abs(URF - np.eye(URF.shape[0]))))
 check("fullM_Pm_I0_zero", mxm < 1e-12, f"max |Pm(I=0)| = {mxm:.2e}")
-check("fullM_URF_identity_I0", mxrf < 1e-12, f"max |URF - I| = {mxrf:.2e}")
+w0 = rw.W2(4, 5, 0, Om_GHz=50.0)
+import scipy.linalg as sla
+URF0 = sla.expm(-1j * (0.5 * 2 * np.pi * 0.010 * w0.Hrf + w0.Hf) * (1.234 / (2 * np.pi * 0.010)))
+check("fullM_URF_identity_I0", np.max(np.abs(URF0 - np.eye(URF0.shape[0]))) < 1e-12,
+      f"max |URF - I| = {np.max(np.abs(URF0 - np.eye(URF0.shape[0]))):.2e}")
+# RF operator sanity: Hrf must be off-diagonal (Ix drives Delta mI = +-1), not diagonal (Iz bug)
+w1 = rw.W2(4, 5, 3.5, Om_GHz=50.0)
+offdiag = np.max(np.abs(w1.Hrf - np.diag(np.diag(w1.Hrf))))
+check("fullM_RF_operator_is_Ix_not_Iz", offdiag > 0.1, f"max off-diagonal |Hrf| = {offdiag:.3f} (diagonal would be the Iz bug)")
 
 # 5. regression vs committed full-M results (results_w2_fullM.json, unitary_scan_OmA10)
 ref = json.load(open(os.path.join(HERE, "results_w2_fullM.json")))["unitary_scan_OmA10"]
 ok = True; det = []
-for key, ra in [("(4,5,3.5)", 5.88), ("(1,2,0.5)", 3.85), ("(1,2,8.5)", 0.20)]:
+for key in ["(4,5,3.5)", "(1,2,0.5)", "(1,2,8.5)"]:
     Jg, Jm, I = [float(x) for x in key.strip("()").split(",")]
-    p, _, _ = fullM_W2(Jg, Jm, I, ra, Om_over_A=10.0)
+    ra = ref[key]["best_rf_area"]
+    p, _ = rw.W2(Jg, Jm, I, Om_over_A=10.0).run(ra)
     ref_pm = ref[key]["best_Pm"]
-    # ref best may be at slightly different area; compare within scan tolerance
-    det.append(f"{key}: {p:.4f} vs ref {ref_pm:.4f}")
-    ok = ok and abs(p - ref_pm) < 0.02
+    det.append(f"{key}: {p:.4f} vs ref {ref_pm:.4f} @rf_area {ra:.2f}")
+    ok = ok and abs(p - ref_pm) < 0.01
 check("regression_vs_results_w2_fullM", ok, "; ".join(det))
+
+# 6. decay segment (Lindblad during RF): trace, Hermiticity, PSD — reviewer item 3
+import robustness_w2 as rw
+w2 = rw.W2(4, 5, 3.5, Om_GHz=50.0)
+U1 = w2.U_optical_pi()
+rho = U1 @ w2.rho0 @ U1.conj().T
+# propagate RF segment with decay via rw internals: reuse run() with_decay and re-derive rho is
+# internal; instead check the Lindblad step directly here:
+from scipy.integrate import solve_ivp
+G = 1.0 / 17.2
+Ls = []
+for q in (-1, 0, 1):
+    L = np.zeros((w2.N, w2.N), complex)
+    L[:w2.ng, w2.ng:] = np.sqrt(G) * np.kron(dipole(w2.Jg, w2.Jm, w2.I, q).T, np.eye(w2.nI))
+    Ls.append(L)
+Gam = sum((L.conj().T @ L for L in Ls), np.zeros((w2.N, w2.N), complex))
+Om_rf = 2 * np.pi * 0.010
+def f(t, y):
+    r = y.reshape(w2.N, w2.N)
+    H = 0.5 * Om_rf * w2.Hrf + w2.Hf
+    dr = -1j * (H @ r - r @ H) - 0.5 * (Gam @ r + r @ Gam)
+    for L in Ls:
+        dr += L @ r @ L.conj().T
+    return dr.ravel()
+sol = solve_ivp(f, [0, 50.0], rho.ravel(), method="DOP853", rtol=1e-9, atol=1e-11)
+r = sol.y[:, -1].reshape(w2.N, w2.N)
+tr = abs(np.trace(r) - 1.0); hm = np.max(np.abs(r - r.conj().T))
+ev = np.min(np.linalg.eigvalsh((r + r.conj().T) / 2))
+check("decay_segment_trace_herm_psd", tr < 1e-8 and hm < 1e-10 and ev > -1e-8,
+      f"|tr-1|={tr:.2e}, hermit={hm:.2e}, min-eig={ev:.2e}")
 
 R["all_pass"] = all(v["pass"] for v in R["tests"].values())
 json.dump(R, open(OUT, "w"), indent=1)

@@ -46,7 +46,8 @@ class W2:
         self.Pm = np.zeros((self.N, self.N)); self.Pm[self.ng:, self.ng:] = np.eye(self.nm)
         self.Hf = Hf - 2 * np.pi * delta * self.Pm
         self.Om = 2 * np.pi * (Om_over_A * Ag if Om_over_A is not None else Om_GHz)
-        Ix = spin_ops(I)[0]
+        _jz, _jp, _jm, _m = spin_ops(I)
+        Ix = 0.5 * (_jp + _jm)   # spin_ops returns (Jz, J+, J-, m): index 0 is Jz, NOT Ix
         Hrf = np.zeros((self.N, self.N), complex)
         Hrf[self.ng:, self.ng:] = np.kron(np.eye(int(2 * Jm + 1)), Ix)
         rms = np.sqrt(np.mean(np.abs(Hrf[self.ng:, self.ng:]) ** 2))
@@ -62,7 +63,7 @@ class W2:
     def run(self, rf_area, tau=1e15, with_decay=False):
         U1 = self.U_optical_pi()
         rho = U1 @ self.rho0 @ U1.conj().T
-        t_rf = (rf_area / np.pi) * (np.pi / (2 * np.pi * _RF["om2pi"]))   # scale by area/pi
+        t_rf = rf_area / (2 * np.pi * _RF["om2pi"])   # rf_area = Om_rf * t_rf; pi at 10 MHz = 50 ns
         if with_decay and self.I >= 0:
             G = 1.0 / tau
             Ls = []
@@ -83,7 +84,8 @@ class W2:
             sol = solve_ivp(f, [0, t_rf], rho.ravel(), method="DOP853", rtol=1e-9, atol=1e-11)
             rho = sol.y[:, -1].reshape(self.N, self.N)
         else:
-            URF = expm(-1j * 0.5 * rf_area * self.Hrf)
+            Om_rf = 2 * np.pi * _RF["om2pi"]
+            URF = expm(-1j * (0.5 * Om_rf * self.Hrf + self.Hf) * t_rf)   # same H as decay branch
             rho = URF @ rho @ URF.conj().T
         rho = U1 @ rho @ U1.conj().T
         return float(np.real(np.trace(rho[self.ng:, self.ng:]))), float(1 - np.real(np.trace(rho)))

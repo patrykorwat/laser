@@ -55,12 +55,18 @@ justification** of W2. It is independent of W1's 2π-pulse argument.
 
 | Condition | Result | Source |
 |---|---|---|
-| Unitary, Ω/2π = 50 GHz (t_pi = 20 ps) | Pm(I>0) ≈ 0.0000–0.0001 — sequence rephases; no selectivity | `unitary_scan_Om50GHz` |
-| Unitary, Ω/A_g = 10 (t_pi = 3.3 ns) | Pm(I>0) = 0.29 (4,5,7/2), 0.82 (1,2,8.5), 0.23 (2,3,5/2); **Pm(I=0) = 0 exact** | `unitary_scan_OmA10` |
-| Decay during RF π (10 MHz → 100 ns), τ_m = 17.2 ns | Pm(I=0) = **0.997** — selectivity destroyed | `decay_during_RF` |
-| Decay during RF π at 100 MHz (10 ns), τ_m = 17.2 ns | Pm(I=0) = 0.44 — still destroyed | `decay_RF100MHz` |
-| Decay, τ_m = 1 µs | Pm(I=0) ≤ 1e-2, Pm(I>0) ≈ 0.02–0.09 | `decay_during_RF`, `decay_RF100MHz` |
-| Doppler 300 K (σ_D = 0.163 GHz) | Pm(I>0) → ~1e-4 (yield killed); S ~ 1e5 there is a 0-denominator artefact | `doppler_300K*` |
+**Corrected after the RF-operator bug fix** (`spin_ops(I)[0]` is J_z, not I_x; the first
+full-M run simulated phase shifts instead of Δm_I transitions — commit 253f6bf results are
+superseded by the corrected `results_w2_fullM.json`):
+
+| Condition | Result | Source |
+|---|---|---|
+| Unitary, Ω/2π = 50 GHz (t_pi = 20 ps) | Pm(I>0) = 0.74–0.95; **Pm(I=0) = 0 exact** — works broadband with I_x | `unitary_scan_Om50GHz` |
+| Unitary, Ω/A_g = 10 (t_pi = 3.3 ns) | Pm(I>0) = 0.81 (4,5,7/2), 0.95 (1,2,1/2), 0.74 (1,2,8.5); Pm(I=0) = 0 exact | `unitary_scan_OmA10` |
+| Doppler 300 K (σ_D = 0.163 GHz), broadband | Pm(I>0) = 0.79, Pm(I=0) = 1.7e-5 (detuning residual ~(δ/Ω)²) → S = 4.7e4, xp = 99.7% in-model — Doppler NOT a killer at broadband | `doppler_300K*` |
+| Decay during RF π (10 MHz → **50 ns**), τ_m = 17.2 ns | Pm(I=0) = **0.98** — selectivity destroyed | `decay_during_RF` |
+| Decay during RF π at 100 MHz (10 ns), τ_m = 17.2 ns | Pm(I=0) = 0.33 — still destroyed | `decay_RF100MHz` |
+| Decay, τ_m = 1 µs | Pm(I=0) = 6.8e-5, Pm(I>0) = 0.79 (10 MHz) / 0.62 (100 MHz) | `decay_during_RF`, `decay_RF100MHz` |
 
 ## 5. Validation criteria for W2 (agreed before judging simulations)
 
@@ -76,9 +82,11 @@ justification** of W2. It is independent of W1's 2π-pulse argument.
 
 ## 6. Honest limitations of W2 (it does not inherit W1's strengths)
 
-- W2 does **not** remove the metastable-state requirement: the RF π must be shorter
-  than τ_m (100 ns at 10 MHz vs τ = 17 ns fails; τ ≳ 1 µs needed).
-- W2 does **not** remove the cooling requirement: σ_D ≲ 16 MHz needed (same as W1).
+- W2 does **not** remove the metastable-state requirement: the RF π (50 ns at 10 MHz)
+  must be much shorter than τ_m (τ = 17.2 ns fails with Pm(I=0)=0.98; τ ≳ 1 µs needed).
+- With the corrected I_x operator, W2 **is** Doppler-tolerant at broadband Ω (unlike W1):
+  no cooling needed in-model; the Pm(I=0) residual 1.7e-5 comes from detuning during the
+  optical π and scales as (σ_D/Ω)².
 - W2's own new knob is RF power/phase: RF area scan is done; **RF phase scan and
   off-resonance RF are not yet done**.
 - Combined-perturbation budget for W2 is **not yet computed**.
