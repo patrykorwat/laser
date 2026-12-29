@@ -1,6 +1,6 @@
 {
- "commit_audited": "9c741d5f454547a22c646c16f63017fa6dc5ed0a",
- "utc": "2026-12-29T23:33:03.213514+00:00",
+ "commit_audited": "4b7b5cf0e837324be73c311d14ee5fd6c6ab8937",
+ "utc": "2026-12-29T23:43:43.026917+00:00",
  "python": "3.14.4",
  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
  "packages": {
@@ -11,7 +11,8 @@
   "rf_assisted.py": "ok",
   "robustness_w2.py": "ok",
   "test_w2.py": "ok",
-  "lifetime_validation/benchmark_lindblad.py": "ok"
+  "lifetime_validation/benchmark_lindblad.py": "ok",
+  "reproducibility/test_compare.py": "ok"
  },
  "json_sha256": {
   "results_w2.json": {
