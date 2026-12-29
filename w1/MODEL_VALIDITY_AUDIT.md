@@ -16,15 +16,15 @@ No W1 number may migrate into another document as a "confirmed physical fact" un
 ## Full M-resolved model (`full_M_model.py` → `results_fullM.json`) — **supersedes the F-only Pm(I>0) numbers**
 
 Uncoupled basis |J M_J⟩|I M_I⟩, H = (Ω/2)·D_q + A_J (J·I), CG dipole matrix elements, nuclear spin unpolarised.
-Single 2π pulse (area normalised on the stretched coupling for σ⁺, on the rms coupling for linear polarization).
+Single 2π pulse (area normalised on the stretched coupling for σ⁺, on the rms coupling for π polarization (q=0)).
 
 | Case | Ω/A_g | Pm(I=0) | Pm(I>0) |
 |---|---|---|---|
 | (1,2,1/2) σ⁺ from stretched M | impulsive (≥1000) | 0 | **0** (→1e-5) |
 | (1,2,1/2) σ⁺ stretched | 3 / 10 / 30 | 0 | 0.124 / 0.021 / 0.002 |
 | (4,5,7/2) σ⁺ stretched | 1 / 10 / 100 | 0 | 0.22 / 0.25 / 0.002 |
-| (1,2,1/2) linear | impulsive | 0.046 | 0.046 (no selectivity) |
-| (4,5,7/2) linear | impulsive | 0.236 | 0.236 (no selectivity) |
+| (1,2,1/2) π-polarization q=0 | impulsive | 0.046 | 0.046 (no selectivity) |
+| (4,5,7/2) π-polarization q=0 | impulsive | 0.236 | 0.236 (no selectivity) |
 
 **Findings**
 1. Electric dipole acts only on the electronic part. In the impulsive limit (pulse ≪ 1/A_HF) the nuclear spin is a
@@ -49,7 +49,7 @@ xf = 0.007. Pm at the end of the pulse.
 
 | System | τ_rad | Ω/A_g | t_p (ns) | Pm(I=0) | Pm(I>0) | S | xp |
 |---|---|---|---|---|---|---|---|
-| (4,5,7/2) | ∞ | 10 | 3.3 | 5e-8 | 0.252 | 4.7e6 | 100% (ideal, no decay) |
+| (4,5,7/2) | ∞ (exact unitary) | 10 | 3.3 | 0 (analytic, 2e-32) | 0.252 | undefined (ratio 0-denominator) | **no finite value** — earlier "100%/99.9966%" was an artefact, see below |
 | (4,5,7/2) | 17.2 ns (FeH-like) | 10 | 3.3 | 0.068 | 0.286 | 4.2 | **2.9%** |
 | (4,5,7/2) | 17.2 ns | 1–100 | 0.3–33 | 0.007–0.37 | 0.01–0.29 | 0.5–4.2 | ≤ 2.9% |
 | (4,5,7/2) | 1 µs | 10 (best) | 3.3 | 1.3e-3 | 0.253 | 202 | **58.8%** |
@@ -57,8 +57,8 @@ xf = 0.007. Pm at the end of the pulse.
 | (1,2,1/2) | 1 µs | 3 (best) | 11 | 4e-3 | 0.13 | 31 | 17.8% |
 
 **Findings**
-1. Without decay the slow-pulse regime is perfectly selective (Pm(I=0) ≈ 1e-8, residual from numerical tolerance/hfs), but only because the m-state is
-   assumed immortal.
+1. Without decay Pm(I=0) = 0 analytically, so S and xp are **undefined**, not "~1e6 / 99.9966%". The earlier value Pm(I=0) = 5e-8 was ODE-integration error
+   (`solve_ivp`, rtol 1e-8) in the denominator of S; fixed by exact `expm` for τ=∞ and DOP853 rtol 1e-11 (floor now 7e-13, tested). Decay rows are unchanged to 3 digits.
 2. Decay during the pulse breaks the I=0 closed two-level: Pm(I=0) ≈ Γ·t_p-limited (0.07–0.37 at τ = 17 ns). For an allowed
    transition (FeH-like, 17 ns) selectivity is S ≈ 1–4, xp ≤ 3%.
 3. Even with τ_rad = 1 µs (metastable-like, which in turn needs a weak, hence high-power, transition) the best case is xp ≈ 59% for the
@@ -68,3 +68,17 @@ xf = 0.007. Pm at the end of the pulse.
 
 **Net status of W1 (current best model):** ps broadband single 2π pulse — no selectivity; ns hyperfine-resolved 2π pulse — selectivity limited by
 decay (xp ≲ 3% for allowed transitions, ≲ 59% at τ = 1 µs). The earlier 99.36% claim is an artefact of the F-only reduced model.
+
+## Numerical validation and provenance (added after external review)
+
+- `test_w1.py` (run `python3 w1/test_w1.py`): Lindblad(τ=10¹⁵) = unitary to 1e-8; I=0 floor ≤ 1e-9; tolerance convergence; Tr ρ = 1, ρ = ρ†, ρ ≥ 0
+  (checks stored per row in `results_slow.json`); analytic sin²(δ/2) for I=0; impulsive limit I>0 → I=0. All pass.
+- Case names: `pi_q0` = π polarization (q=0) with uniform M_J population — *not* generic π polarization (q=0). `stretched` = σ⁺ from M_J=+J_g only
+  (assumes ideal optical pumping; a different experimental condition, not a cosmetic variant).
+- Lifetimes 17.2 ns and 1 µs are **input parameters**. 17.2 ns is the FeH TDA value and must not be transferred to the (4,5,7/2) U-like case;
+  1 µs is an assumption.
+- Dipole matrix is normalised to the max Clebsch–Gordan; Ω is an abstract Rabi frequency, not tied to a real transition dipole.
+- Not modelled: quadrupole B (non-negligible for I=7/2), isotope shifts, Zeeman, polarization errors, pulse shape/bandwidth, collisions/Doppler, other decay channels, real molecule.
+
+**Reformulated W1 claim:** an idealised selectivity mechanism exists (stretched, decay-free, ns hyperfine-resolved 2π pulse); its robustness to spontaneous emission
+is poor (xp ≲ 3% at 17 ns, ≲ 59% at 1 µs) and its realisability for a real species is open. The negative decay result is itself a publishable limit for the defensive publication.

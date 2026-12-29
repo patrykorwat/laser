@@ -36,6 +36,7 @@ The reduced F-only model has no M sublevels, polarization or beam profile. Teste
 ## Files
 - `single_pulse.py` — true single-pulse model + area-jitter MC → `results_single.json`
 - `separation_sim.py` — separation-step (ionization sink) model → `results_separation.json`
+- `test_w1.py` — regression tests (Lindblad vs unitary, convergence, positivity, analytics)
 - `slow_pulse_decay.py` — full M model + Lindblad decay → `results_slow.json` (~2 min)
 - `full_M_model.py` — full |J M_J>|I M_I> model → `results_fullM.json`
 - `m_sublevel.py` — M-sublevel / beam / rotation limits of the W1 claim → `results_msub.json`

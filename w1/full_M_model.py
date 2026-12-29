@@ -7,7 +7,7 @@ Single pulse of area `area` (in units of Om*t), H_hfs ON during the pulse (finit
 
 Cases:
   stretched : rho_e = |Jg, M=+Jg><..|, sigma+ (q=+1)  -> closed two-level in the electronic space
-  linear    : rho_e = uniform over M_J, q=0, area calibrated on rms coupling
+  pi_q0     : (pi polarization q=0, NOT generic linear) rho_e = uniform over M_J, q=0, area calibrated on rms coupling
 Prints Pm(I=0) and Pm(I>0) versus Om/A_HF  ->  results_fullM.json
 """
 import os, json
@@ -72,7 +72,7 @@ def run(Jg, Jm, I, case, Om_over_A, Ag=0.03, Am=0.025, area=2 * np.pi, hfs_on=Tr
 if __name__ == "__main__":
     R = {}
     for (Jg, Jm, I) in [(1, 2, 0.5), (4, 5, 3.5)]:
-        for case in ["stretched", "linear"]:
+        for case in ["stretched", "pi_q0"]:
             rows = {}
             for r in [1, 3, 10, 30, 100, 1000, 1e5]:
                 rows[str(r)] = dict(Pm_I0=run(Jg, Jm, 0, case, r), Pm_Igt0=run(Jg, Jm, I, case, r),
