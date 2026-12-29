@@ -1,0 +1,100 @@
+# W2 — theoretical definition and validation criteria
+
+**License:** CC BY 4.0 ([../LICENSES.md](../LICENSES.md)). This document defines W2 as an
+independent hypothesis. It deliberately does **not** import quantum numbers, lifetimes,
+transition strengths or purity targets from W1; where a number is shared it is listed
+as a model input, not as a result.
+
+## 1. Mechanism (definition)
+
+Sequence on an abstract atom/molecule with electronic angular momenta J_g (ground) and
+J_m (excited) and nuclear spin I:
+
+1. **Optical π pulse**, broadband or hyperfine-resolved, coupling g ↔ m (σ⁺, stretched
+   scheme in the full-M model).
+2. **RF pulse** acting **only inside the excited manifold m**, on the nuclear-spin operator
+   (Δm_I = ±1, i.e. ΔF = ±1 hyperfine transitions within m). For I = 0 the operator is
+   identically zero: **U_RF = 1 exactly, for any RF area, frequency or phase.**
+3. **Second optical π pulse with the SAME phase** as the first (no time reversal, no
+   dark interval between the optical pulses).
+
+Hamiltonian during the sequence (GHz units):
+
+```
+H(t) = ½·Ω_opt(t)·D + H_hfs + Ω_RF(t)·I_x^(m)
+```
+
+where D is the electronic dipole operator (q = +1), H_hfs = 2π[A_g J_g·I (g-block) +
+A_m J_m·I (m-block)] and I_x^(m) is I_x projected onto the m-block.
+
+## 2. Analytic anchor (model-independent)
+
+For **I = 0**: H_hfs = 0 and I_x^(m) = 0, so the RF step is the identity and the two
+optical pulses are the same unitary U₁. A π pulse on a two-level channel satisfies
+U₁² = −1, hence the final m-population is **Pm(I=0) = 0 exactly**, independent of all
+RF parameters. This is an algebraic identity, not a numerical result; it holds in the
+scalar model and in the full M-resolved stretched model (verified numerically to
+machine precision, see `test_w2.py` and `results_w2_fullM.json`).
+
+For **I > 0** the RF pulse rotates the hyperfine substructure inside m, so the second
+optical π does not return the population to g: Pm(I>0) > 0 at suitable RF area.
+
+This — the exact dark channel of the RF step for I = 0 — is the **entire physical
+justification** of W2. It is independent of W1's 2π-pulse argument.
+
+## 3. Model hierarchy (which number to trust)
+
+| Model | Code | Status |
+|---|---|---|
+| Scalar F-only (`sim2605.sim.System`, c_rms normalization) | `rf_assisted.py` → `results_w2.json` | **Historical / reduced.** Gives Pm(I>0) up to 0.65, but at broadband Ω the full-M model gives Pm(I>0) ≈ 0 — the F-only value is a normalization artefact there. |
+| Full M-resolved, unitary (stretched σ⁺) | `robustness_w2.py` (a) → `results_w2_fullM.json` | Authoritative for the mechanism. |
+| Full M-resolved + Lindblad decay during RF | `robustness_w2.py` (b) | Authoritative for lifetimes. |
+| Full M + Doppler average (GH quadrature) | `robustness_w2.py` (c) | Authoritative for beam temperature. |
+
+## 4. Current full-M results (all model inputs, abstract systems — no real molecule)
+
+| Condition | Result | Source |
+|---|---|---|
+| Unitary, Ω/2π = 50 GHz (t_pi = 20 ps) | Pm(I>0) ≈ 0.0000–0.0001 — sequence rephases; no selectivity | `unitary_scan_Om50GHz` |
+| Unitary, Ω/A_g = 10 (t_pi = 3.3 ns) | Pm(I>0) = 0.29 (4,5,7/2), 0.82 (1,2,8.5), 0.23 (2,3,5/2); **Pm(I=0) = 0 exact** | `unitary_scan_OmA10` |
+| Decay during RF π (10 MHz → 100 ns), τ_m = 17.2 ns | Pm(I=0) = **0.997** — selectivity destroyed | `decay_during_RF` |
+| Decay during RF π at 100 MHz (10 ns), τ_m = 17.2 ns | Pm(I=0) = 0.44 — still destroyed | `decay_RF100MHz` |
+| Decay, τ_m = 1 µs | Pm(I=0) ≤ 1e-2, Pm(I>0) ≈ 0.02–0.09 | `decay_during_RF`, `decay_RF100MHz` |
+| Doppler 300 K (σ_D = 0.163 GHz) | Pm(I>0) → ~1e-4 (yield killed); S ~ 1e5 there is a 0-denominator artefact | `doppler_300K*` |
+
+## 5. Validation criteria for W2 (agreed before judging simulations)
+
+| Area | Criterion | Status |
+|---|---|---|
+| Physical mechanism | Exact dark RF channel for I=0 (algebraic identity) | **Met** (analytic + numeric) |
+| Mathematical model | Full Hamiltonian above; F-only demoted to historical | Met in `robustness_w2.py` |
+| Implementation | Analytic tests + unitarity/trace tests | `test_w2.py` (this commit) |
+| Material data | Real molecule, spectrum, A constants, τ_m | **Open (P2)** — no carrier identified; UF₆ excluded (closed-shell) |
+| Perturbations | Combined (not one-at-a-time) run incl. isotope shift | **Open** — W2 has Doppler + decay-during-RF only |
+| Efficiency | Selectivity S, purity xp, **and yield reported separately** | Partial — yield collapse at Doppler/decay documented |
+| Reproducibility | Code + JSON + pinned env | Code + JSON committed; env pinning open |
+
+## 6. Honest limitations of W2 (it does not inherit W1's strengths)
+
+- W2 does **not** remove the metastable-state requirement: the RF π must be shorter
+  than τ_m (100 ns at 10 MHz vs τ = 17 ns fails; τ ≳ 1 µs needed).
+- W2 does **not** remove the cooling requirement: σ_D ≲ 16 MHz needed (same as W1).
+- W2's own new knob is RF power/phase: RF area scan is done; **RF phase scan and
+  off-resonance RF are not yet done**.
+- Combined-perturbation budget for W2 is **not yet computed**.
+- No real molecule realizes the assumed (J_g, J_m, I, A_g, A_m, τ_m).
+
+## 7. Next steps (in order)
+
+1. `test_w2.py` — analytic anchors (this commit).
+2. Combined-perturbation W2 run (Doppler + decay-during-RF + Zeeman + polarization),
+   including isotope shift — mirroring W1's `cooling_combined.py`.
+3. RF phase / off-resonance scan at the Ω/A=10 optimum.
+4. Carrier-molecule search with measured A, τ (P2, shared with W1/W3).
+
+## Files
+
+- `rf_assisted.py` — F-only sequence scan (historical) → `results_w2.json`
+- `robustness_w2.py` — full-M unitary + decay-during-RF + Doppler → `results_w2_fullM.json`
+- `test_w2.py` — analytic/unit test anchors → `results_test_w2.json`
+- `README.md` — overview and corrected numbers

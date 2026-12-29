@@ -2,6 +2,8 @@
 
 **License:** code Apache-2.0, docs/data CC BY 4.0 — see [../LICENSES.md](../LICENSES.md). Full analysis: [../sim2605/REPORT.md](../sim2605/REPORT.md).
 
+**Theory & validation criteria:** [THEORY.md](THEORY.md) — W2 is defined independently of W1; the only physical anchor is the exact dark RF channel for I=0 (U_RF = 1 ⇒ Pm(I=0) = 0 algebraically).
+
 **Idea:** optical broadband π pulse → RF π pulse on a hyperfine ΔF′=±1 transition inside
 the excited manifold m (exists only for I>0; U_RF = 0 for I=0) → second optical π pulse
 with the **same phase** (not time-reversed). For I=0, U1² = −I → Pm(I=0) = 0 exactly for
@@ -13,12 +15,15 @@ all RF parameters. No dark interval.
 ## Files
 - `rf_assisted.py` — W2 sequence model (F-only scalar `sim.System`) + RF-area/τ scan → `results_w2.json`
 - `robustness_w2.py` — **full M-resolved model** (stretched σ⁺, reusing `w1/full_M_model.py`) → `results_w2_fullM.json`
+- `test_w2.py` — analytic anchors + regression tests (6/6 PASS) → `results_test_w2.json`
+- `THEORY.md` — independent definition, model hierarchy, validation criteria, open items
 - `figs/fig_workaround_compare.png` — W1 vs W2 vs patented baseline comparison
 
 ## Run (from repo root)
 ```bash
 python3 w2/rf_assisted.py
 python3 w2/robustness_w2.py
+python3 w2/test_w2.py
 ```
 
 ## Full-M results (`results_w2_fullM.json`) — important corrections to the F-only numbers
