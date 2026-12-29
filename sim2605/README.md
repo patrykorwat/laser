@@ -9,7 +9,7 @@ alternative mechanisms (single 2π pulse, RF-assisted, cw CPT) that drop the ess
 elements of the disclosed scheme.
 
 **Licensing (open science / defensive publication):** documents, figures and data under
-**CC BY 4.0**, code under **Apache-2.0** — see [LICENSES.md](LICENSES.md). No patent
+**CC BY 4.0**, code under **Apache-2.0** — see [LICENSES.md (root)](../LICENSES.md) + [LICENSES.md](LICENSES.md). No patent
 filings by the authors of this repository. Export-control review required before
 public release of device-level uranium-enrichment details (EU 2021/821).
 
@@ -18,7 +18,7 @@ public release of device-level uranium-enrichment details (EU 2021/821).
 - [REPORT.md](REPORT.md) — the full audit: thesis-by-thesis verdicts, corrections, alternatives, caveats
 - [MODEL_VALIDITY_AUDIT.md](MODEL_VALIDITY_AUDIT.md) — computed vs literature-confirmed vs assumed
 - [RESEARCH_OVERVIEW.md](RESEARCH_OVERVIEW.md) — scope and headline findings
-- [DEVICE_BUILD.md](DEVICE_BUILD.md) — engineering outline of the alternative device (+ open items, §9)
+- [DEVICE_BUILD.md](../w1/DEVICE_BUILD.md) — engineering outline of the alternative device (+ open items, §9)
 - [REPRODUCIBILITY.md](REPRODUCIBILITY.md) — exact commands and environments to rerun everything
 - [REFERENCES.md](REFERENCES.md) — literature and prior art
 
@@ -54,5 +54,5 @@ python3 ../w1/single_pulse.py  # alternative W1: single 2π pulse, Pm(I=0)=0 exa
 
 Simulation-level results are verified in-model (machine precision); device-level claims
 are hypotheses pending a real carrier molecule and measured separation cross-sections
-(DEVICE_BUILD.md §9). The 99.4% single-pass number is a conditional simulation result
+(../w1/DEVICE_BUILD.md §9). The 99.4% single-pass number is a conditional simulation result
 (σ_area ≤ 0.01 rad), not an experiment.

@@ -1,0 +1,120 @@
+{
+ "A_linear_pol_M_spread": [
+  {
+   "J": 3.5,
+   "calibration": "rms",
+   "Pm_I0_mean": 0.21961863338869828,
+   "S": 2.5248313016254973,
+   "xp": 0.017487164283050242
+  },
+  {
+   "J": 3.5,
+   "calibration": "max",
+   "Pm_I0_mean": 0.27584504285036704,
+   "S": 2.010186568046431,
+   "xp": 0.013972502138449187
+  },
+  {
+   "J": 3.5,
+   "calibration": "best scale 0.963",
+   "Pm_I0_mean": 0.21000125952513082,
+   "S": 2.6404603536848934,
+   "xp": 0.01827338512897239
+  },
+  {
+   "J": 4.0,
+   "calibration": "rms",
+   "Pm_I0_mean": 0.2356795022311413,
+   "S": 2.3527714321807136,
+   "xp": 0.016314907638461155
+  },
+  {
+   "J": 4.0,
+   "calibration": "max",
+   "Pm_I0_mean": 0.2936108745232805,
+   "S": 1.8885540288666438,
+   "xp": 0.013138160444303729
+  },
+  {
+   "J": 4.0,
+   "calibration": "best scale 0.957",
+   "Pm_I0_mean": 0.22300876201528952,
+   "S": 2.4864493887553323,
+   "xp": 0.017225907642089942
+  }
+ ],
+ "B_stretched_circular": {
+  "note": "exact two-level, Pm(I=0)=sin^2(delta/2) (see results_single.json); requires optical pumping into M=+-J, hyperfine I>0 then differs from F-only model"
+ },
+ "C_gaussian_beam_aperture": [
+  {
+   "aperture_over_w0": 0.05,
+   "area_err_edge_rad": 0.015688344666104588,
+   "Pm_I0_mean": 2.052342711711486e-05,
+   "S": 27017.904799028052,
+   "xp": 0.9947769371778484,
+   "fraction_of_beam_power_used": 0.00498752080731768
+  },
+  {
+   "aperture_over_w0": 0.1,
+   "area_err_edge_rad": 0.06251873839122114,
+   "Pm_I0_mean": 0.00032647512209470084,
+   "S": 1698.4448813197957,
+   "xp": 0.9229163794890747,
+   "fraction_of_beam_power_used": 0.019801326693244747
+  },
+  {
+   "aperture_over_w0": 0.2,
+   "area_err_edge_rad": 0.24636721980439416,
+   "Pm_I0_mean": 0.005093370458664856,
+   "S": 108.86700751497136,
+   "xp": 0.4342102958705635,
+   "fraction_of_beam_power_used": 0.07688365361336424
+  },
+  {
+   "aperture_over_w0": 0.5,
+   "area_err_edge_rad": 1.3898356697653789,
+   "Pm_I0_mean": 0.15506646855909373,
+   "S": 3.5758859097812468,
+   "xp": 0.024587852842644725,
+   "fraction_of_beam_power_used": 0.3934693402873666
+  },
+  {
+   "aperture_over_w0": 1.0,
+   "area_err_edge_rad": 3.9717306075977428,
+   "Pm_I0_mean": 0.6831893400829541,
+   "S": 0.8116344437292766,
+   "xp": 0.005688942311586735,
+   "fraction_of_beam_power_used": 0.8646647167633873
+  },
+  {
+   "aperture_over_w0": 2.0,
+   "area_err_edge_rad": 6.168104754022284,
+   "Pm_I0_mean": 0.304277910790031,
+   "S": 1.82234720410788,
+   "xp": 0.012683419208482793,
+   "fraction_of_beam_power_used": 0.9996645373720975
+  }
+ ],
+ "C_required_amplitude_uniformity_for_0p01rad": 0.0015915494309189536,
+ "D_rotational_single_J_fraction": [
+  {
+   "molecule": "FeH B=6.5 cm-1",
+   "T": 300.0,
+   "max_single_J_fraction": 0.1488472756722978,
+   "J_at_max": 4
+  },
+  {
+   "molecule": "UF5-like heavy B=0.05 cm-1",
+   "T": 300.0,
+   "max_single_J_fraction": 0.013282339548416473,
+   "J_at_max": 45
+  },
+  {
+   "molecule": "paper heavy B=0.01 cm-1",
+   "T": 300.0,
+   "max_single_J_fraction": 0.005940124947896019,
+   "J_at_max": 102
+  }
+ ]
+}

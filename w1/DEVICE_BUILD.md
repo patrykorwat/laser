@@ -1,14 +1,14 @@
 # Build outline: broadband-laser isotope separator (even-even vs even-odd), non-patented W1 design
 
-**License:** CC BY 4.0 — see [LICENSES.md](LICENSES.md) and [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt) (relicensed from CC BY-SA 4.0 per the current open-science policy). © 2026 the authors of this repository.
+**License:** CC BY 4.0 — see [LICENSES.md](../LICENSES.md) and [LICENSE-CC-BY-4.0.txt](../LICENSE-CC-BY-4.0.txt) (relicensed from CC BY-SA 4.0 per the current open-science policy). © 2026 the authors of this repository.
 
-**IP notice:** The Ramsey π–τ–π† hyperfine-echo method of arXiv:2605.00959 is covered by U.S. applications 63/974,702, 63/996,961 (and related filings) assigned to Cortex Fusion Systems, Inc. **This document deliberately describes only the design-around mechanisms W1/W2/W3** (single 2π pulse; RF-assisted; cw CPT pumping) verified in [REPORT.md](REPORT.md), which drop the essential elements of the disclosed invention (no Ramsey sequence, no dark interval, no time-reversed second pulse). A formal freedom-to-operate review is still recommended before any commercial use.
+**IP notice:** The Ramsey π–τ–π† hyperfine-echo method of arXiv:2605.00959 is covered by U.S. applications 63/974,702, 63/996,961 (and related filings) assigned to Cortex Fusion Systems, Inc. **This document deliberately describes only the design-around mechanisms W1/W2/W3** (single 2π pulse; RF-assisted; cw CPT pumping) verified in [REPORT.md](../sim2605/REPORT.md), which drop the essential elements of the disclosed invention (no Ramsey sequence, no dark interval, no time-reversed second pulse). A formal freedom-to-operate review is still recommended before any commercial use.
 
 **Regulatory notice:** Enrichment of fissile isotopes (e.g. uranium) is strictly regulated (IAEA safeguards, national NRC/export-control regimes). This outline is for licensed, safeguarded facilities only.
 
 **STATUS (post-review, 2026-12-29): RESEARCH CONCEPT — not yet a credible engineering project.** The quantum mechanism and its simulations are verified and cross-checked (§1, §6, §9), but the *device* remains a hypothesis until (a) a real carrier molecule is spectroscopically validated against the model's assumptions and (b) the separation step and metastable survival are measured on that molecule — see §9 items 1 and 6. Do not fund a build before those two measurements exist.
 
-All numbers below are from the verified simulation in this repo (`sim.py`, `verify.py`, `../w1/workaround.py`, `alt_study*.py`, `mc_sim.py`; results in `results*.json`).
+All numbers below are from the verified simulation in this repo (`../sim2605/sim.py`, `../sim2605/verify.py`, `alt_study*.py`, `mc_sim.py`; results in `results*.json`).
 
 ---
 
@@ -19,7 +19,7 @@ A volatile paramagnetic molecule has two electronic states |g,Jg⟩ and |m,Jm⟩
 **One broadband pulse of area exactly 2π** (calibrated on the rms coupling c_rms = √(Σc²/n_channels)):
 
 - **I = 0 (even-even):** single channel with c = 1 → U = e^{−iπσx} = −I → all population returns to |g⟩. **Pm(I=0) = 0 exactly** at any laser intensity (verified to 2e-32 in simulation, all Ω).
-- **I > 0 (even-odd):** the 6j coefficients spread the effective pulse area across the (F,F′) channels, so 2π does not close → population is trapped in the excited manifold m: **Pm(I>0) = 0.43–0.65** depending on (Jg,Jm,I) (true single-pulse values, `../w1/single_pulse.py` / `../w1/results_single.json`; e.g. (1,2,1/2) → 0.649, ²³⁵U-like (4,5,7/2) → **0.5545**, flat for Ω/2π ≳ 5 GHz in the full model).
+- **I > 0 (even-odd):** the 6j coefficients spread the effective pulse area across the (F,F′) channels, so 2π does not close → population is trapped in the excited manifold m: **Pm(I>0) = 0.43–0.65** depending on (Jg,Jm,I) (true single-pulse values, `single_pulse.py` / `results_single.json`; e.g. (1,2,1/2) → 0.649, ²³⁵U-like (4,5,7/2) → **0.5545**, flat for Ω/2π ≳ 5 GHz in the full model).
 
 Key advantage over the patented scheme: **there is no dark interval**, so the collisional floor is set by the pulse duration t_p = 2π/Ω (ps), not by τ (ns).
 
@@ -51,7 +51,7 @@ Choose a volatile compound of an even-Z element with a dipole-allowed spin-orbit
 1. Vaporize the carrier compound in a gas cell at **1–10 torr** (for UF₆-class molar mass at 300 K: v_rel = 190 m/s).
 2. Fire **one broadband 2π pulse** (section 3). Even-odd isotopologues end up in metastable m with Pm ≈ 0.5; even-even stay in g (Pm = 0).
 3. **Separation step** (broadband, below the electronic gap): photoionize or dissociate the m-state population, or react it chemically; collect product. Both steps broadband → maps onto commercial ultrafast platforms (thin-disk oscillators 550 W, multi-pass amplifiers kW-class, fiber systems >10 kW).
-4. Single-pass enrichment from natural ²³⁵U feed (0.7%): for W1 the residual Pm(I=0) = sin²(δ/2) from the pulse-area error δ — with area held to **σ_area ≤ 0.01 rad → Pm(I=0) = 2.5e-5 → S ≈ 2.2e4 → xp = 99.36%** (`../w1/single_pulse.py`, MC over 20000 shots). Collisions during the 1 ps pulse are negligible (λ ≈ 2e-5 at 3 torr). Less strict area control degrades gracefully: σ = 0.02 rad → xp = 97.5%; σ = 0.05 rad → xp = 86.4%.
+4. Single-pass enrichment from natural ²³⁵U feed (0.7%): for W1 the residual Pm(I=0) = sin²(δ/2) from the pulse-area error δ — with area held to **σ_area ≤ 0.01 rad → Pm(I=0) = 2.5e-5 → S ≈ 2.2e4 → xp = 99.36%** (`single_pulse.py`, MC over 20000 shots). Collisions during the 1 ps pulse are negligible (λ ≈ 2e-5 at 3 torr). Less strict area control degrades gracefully: σ = 0.02 rad → xp = 97.5%; σ = 0.05 rad → xp = 86.4%.
 
 Cycle time is one pulse — the whole excite–separate cycle completes in ~ps–ns, orders of magnitude faster than the patented 10–100 ns dark-interval scheme.
 
@@ -65,7 +65,7 @@ Cycle time is one pulse — the whole excite–separate cycle completes in ~ps�
 
 ```
 python3 verify.py        # Table I, I=0 exactness, Fig 2a/2b, enrichment (results.json)
-python3 ../w1/workaround.py    # W1/W2/W3 trapping fractions (../w2/results_w2.json)
+python3 ../w2/rf_assisted.py   # W2 trapping fractions (../w2/results_w2.json)
 python3 ../w2/rf_assisted.py    # W1 vs Omega full model (../w3/results_w3.json, fig_alt_w1_omega.png)
 .venv/bin/python crosscheck.py   # QuTiP 5.4.0 cross-check: max diff 5.6e-17
 python3 mc_sim.py        # Monte-Carlo noise study (auto-uses torch/CUDA on a GPU box)
@@ -76,7 +76,7 @@ Expected headline numbers (corrected, true single pulse): Pm(I=0) = 0 exactly at
 ## 7. Engineering checklist
 
 - [ ] molecule selection: volatile, paramagnetic, dipole pair, ΔJ = 0/±1, gap 0.1–1 eV, m-state lifetime ≫ cycle
-- [ ] hyperfine spread A_HF known (sets minimum Ω and the 2π calibration via 6j coefficients, `wigner.py`)
+- [ ] hyperfine spread A_HF known (sets minimum Ω and the 2π calibration via 6j coefficients, `../sim2605/wigner.py`)
 - [ ] laser: broadband ultrafast, Ω/2π ≥ 50 GHz, area stabilization to ±0.01 rad (2π), beam top-hat δI/I ≤ 1%
 - [ ] gas cell: 1–10 torr, temperature control, flow/collection
 - [ ] separation stage: broadband photoionization/dissociation below the gap
@@ -88,7 +88,7 @@ Expected headline numbers (corrected, true single pulse): Pm(I=0) = 0 exactly at
 
 ### 8.1 Assembly drawing — optical-table layout (DWG SIM2605-D1, scale 1:10, top view, dimensioned, title block)
 
-![Device layout drawing](figs/device_schematic.png)
+![Device layout drawing](../sim2605/figs/device_schematic.png)
 
 ```
 ULTRAFAST LASER ──► AREA CONTROL ──► BEAM SHAPING ──► [GAS CELL] ──► SEP. LASER ──► TOF/plates ──► COLLECTOR A (I>0 product)
@@ -101,9 +101,9 @@ GAS HANDLING (vaporizer, MFC, feed) ──► cell ──► turbopumps + cold t
 
 ### 8.2 Part drawing — gas cell (DWG SIM2605-D2, scale 1:2, front view + section A-A, hatched, dimensioned, title block) and timing (DWG SIM2605-D3)
 
-![Gas cell part drawing](figs/device_cell.png)
+![Gas cell part drawing](../sim2605/figs/device_cell.png)
 
-![Timing diagram](figs/device_timing.png)
+![Timing diagram](../sim2605/figs/device_timing.png)
 
 ```
         feed gas 1-10 torr ──►┌───────────────┐
@@ -123,7 +123,7 @@ TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions t
 | Subsystem | Specification |
 |---|---|
 | Excitation laser | mode-locked Ti:sapphire / Yb:YAG / fiber; bandwidth ≥ 1 THz (Ω/2π ≥ 50 GHz suffices, sim flat from ~5 GHz over 1 GHz hyperfine spread); rep rate 1 kHz–1 MHz; pulse energy ≈ **1.7 µJ (1 ps, w0 = 100 µm, d = 1 D)** — E = ℏΩ/d ≈ 2e8 V/m, I ≈ 5.2e9 W/cm²; ~17 µJ at 100 fs (E ≈ 2e9 V/m, near gas breakdown — prefer ~1 ps); average power µW–mW class at 1 kHz–1 MHz |
-| Area stabilization | calibrate 2π on c_rms = √(Σc²/n_ch) via 6j coefficients (`wigner.py`); hold 2π ± 0.01 rad (Pm(I=0) = sin²(δ/2) ≤ 1e-5) |
+| Area stabilization | calibrate 2π on c_rms = √(Σc²/n_ch) via 6j coefficients (`../sim2605/wigner.py`); hold 2π ± 0.01 rad (Pm(I=0) = sin²(δ/2) ≤ 1e-5) |
 | Beam shaping | top-hat, w0 = 100 µm, δI/I ≤ 1 % (MC: residual Pm(I=0) ≈ 4.9e-4 at 1 %) |
 | Gas cell | stainless steel, L = 10 cm, CaF2/BaF2 Brewster windows, P = 1–10 torr, 300 K, differential pumping to turbopumps, base < 1e-6 torr |
 | Feed | volatile **paramagnetic** compound of the target even-Z element — candidates: UCl₄/UF₅ vapor (U), FeCl₃ vapor (⁵⁷Fe); UF₆ is diamagnetic and only marks the isotope pair; vaporizer + mass-flow control |
@@ -135,7 +135,7 @@ TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions t
 
 ### 8.4 Laser subsystem — detailed requirements and commercial examples
 
-**Requirements derived from the simulation** (`fig_alt_w1_omega.png`, `../w1/workaround.py`):
+**Requirements derived from the simulation** (`fig_alt_w1_omega.png`, `single_pulse.py`):
 
 | Parameter | Requirement | Why |
 |---|---|---|
@@ -176,12 +176,12 @@ TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions t
 
 A critical review of this document raised six points. Current status of each:
 
-1. **Carrier molecule not yet identified.** Correct. UF₆ is diamagnetic (U(VI), 5f⁰6d⁰; cf. Dau et al., J. Chem. Phys. 2012) and was used only as the isotope-pair example. Candidates with an open f-shell and vapor pressure: **UCl₄, UF₅ (U), FeCl₃ vapor (⁵⁷Fe)**. Acceptance criteria before this counts as solved (all must be *measured*, not assumed): (a) gas-phase absorption/emission spectrum showing a dipole-allowed |g,Jg⟩→|m,Jm⟩ pair with ΔJ = 0,±1 and gap 0.1–1 eV; (b) open valence shell (paramagnetic ground state, e.g. U(IV) 5f²/U(V) 5f¹ — not U(VI) 5f⁰); (c) measured hyperfine constants A,B for both states (sets c_rms and the 2π calibration); (d) m-state lifetime ≫ 10 ns (Laporte-suppressed intra-configuration f–f preferred); (e) vapor pressure ≥ ~1 torr at ≤ 400 K; (f) ionization potential / dissociation threshold below the separation photon energy. **Partially simulated** (`../w1/mol_pipeline.py`, PySCF UHF+TDA, `../w1/results_mol.json`): demo molecule FeH gives A_HF(⁵⁷Fe) ≈ −136 MHz, working transition 3.78 eV / f = 0.094 / d = 2.55 D, τ_rad ≈ 17 ns, and Pm(I>0) = 0.443 at the single 2π pulse — the pipeline molecule→parameters→Pm works. For UCl₄/UF₅ it must be rerun with relativistic SOC (DIRAC/ORCA). **Experimental validation still open — first task; until then (Jg,Jm,I) = (4,5,7/2) is a model case, not a prediction for a real molecule.**
-2. **W1 was earlier computed with the dephased-echo formula (mislabeled).** Fixed: `../w1/single_pulse.py` / `../w1/results_single.json` compute the true single pulse, U = exp(−iπV) only — Pm(I>0) = 0.43–0.65 (0.5545 for 4,5,7/2), Pm(I=0) = 2.3e-32 at 2π.
-3. **Noise MC (`mc_sim.py`) modeled the two-pulse echo sequence, not W1.** Correct — that MC quantifies the *patented* scheme. For W1 the residual is analytic: Pm(I=0) = sin²(δ/2) from area jitter (MC in `../w1/single_pulse.py`: σ_area = 0.01 rad → 2.5e-5 → xp = 99.36%; 0.02 → 97.5%; 0.05 → 86.4%), and collisions during a 1 ps pulse are ~2e-5 at 3 torr — negligible.
+1. **Carrier molecule not yet identified.** Correct. UF₆ is diamagnetic (U(VI), 5f⁰6d⁰; cf. Dau et al., J. Chem. Phys. 2012) and was used only as the isotope-pair example. Candidates with an open f-shell and vapor pressure: **UCl₄, UF₅ (U), FeCl₃ vapor (⁵⁷Fe)**. Acceptance criteria before this counts as solved (all must be *measured*, not assumed): (a) gas-phase absorption/emission spectrum showing a dipole-allowed |g,Jg⟩→|m,Jm⟩ pair with ΔJ = 0,±1 and gap 0.1–1 eV; (b) open valence shell (paramagnetic ground state, e.g. U(IV) 5f²/U(V) 5f¹ — not U(VI) 5f⁰); (c) measured hyperfine constants A,B for both states (sets c_rms and the 2π calibration); (d) m-state lifetime ≫ 10 ns (Laporte-suppressed intra-configuration f–f preferred); (e) vapor pressure ≥ ~1 torr at ≤ 400 K; (f) ionization potential / dissociation threshold below the separation photon energy. **Partially simulated** (`mol_pipeline.py`, PySCF UHF+TDA, `results_mol.json`): demo molecule FeH gives A_HF(⁵⁷Fe) ≈ −136 MHz, working transition 3.78 eV / f = 0.094 / d = 2.55 D, τ_rad ≈ 17 ns, and Pm(I>0) = 0.443 at the single 2π pulse — the pipeline molecule→parameters→Pm works. For UCl₄/UF₅ it must be rerun with relativistic SOC (DIRAC/ORCA). **Experimental validation still open — first task; until then (Jg,Jm,I) = (4,5,7/2) is a model case, not a prediction for a real molecule.**
+2. **W1 was earlier computed with the dephased-echo formula (mislabeled).** Fixed: `single_pulse.py` / `results_single.json` compute the true single pulse, U = exp(−iπV) only — Pm(I>0) = 0.43–0.65 (0.5545 for 4,5,7/2), Pm(I=0) = 2.3e-32 at 2π.
+3. **Noise MC (`mc_sim.py`) modeled the two-pulse echo sequence, not W1.** Correct — that MC quantifies the *patented* scheme. For W1 the residual is analytic: Pm(I=0) = sin²(δ/2) from area jitter (MC in `single_pulse.py`: σ_area = 0.01 rad → 2.5e-5 → xp = 99.36%; 0.02 → 97.5%; 0.05 → 86.4%), and collisions during a 1 ps pulse are ~2e-5 at 3 torr — negligible.
 4. **"99.4%" claim.** Now consistent, with the caveat spelled out: xp = 99.36% holds **iff σ_area ≤ 0.01 rad**; the earlier 87–89% figure mixed the echo-sequence MC residual (4.9e-4 at 1% intensity noise) into the single-pulse spec.
 5. **Energy budget was wrong (16 nJ).** Fixed: at w0 = 100 µm, d = 1 D, 2π in 1 ps: E ≈ 2.0e8 V/m, I ≈ 5.2e9 W/cm², **U ≈ 1.7 µJ/pulse** (~17 µJ at 100 fs; E ≈ 2e9 V/m approaches gas breakdown, so ~1 ps is preferred). Still 3–4 orders below commercial oscillator pulse energies.
-6. **Separation step and metastable survival — now simulated** (`../w1/separation_sim.py`, `../w1/results_separation.json`): with σ_ion = 1e-21 m² at 1e9 W/cm² (k_ion ≈ 40/ns), a 1 ns separation pulse collects the trapped m population; **xp = 99.37%** even for τ_m = 1 µs and 100 ns delay. Lifetime requirement: τ_m > 100× the delay for <1% loss (10 ns delay ⇒ τ_m > 1 µs). Caveat from the QC pipeline: a *bright* state (FeH demo, τ_rad = 17 ns) would NOT survive the delay — the transition must be dark/metastable (Laporte-suppressed f–f, 1e-3–1e3 s). **Cross-sections/lifetimes still to be measured for the chosen molecule — second experimental task.**
+6. **Separation step and metastable survival — now simulated** (`separation_sim.py`, `results_separation.json`): with σ_ion = 1e-21 m² at 1e9 W/cm² (k_ion ≈ 40/ns), a 1 ns separation pulse collects the trapped m population; **xp = 99.37%** even for τ_m = 1 µs and 100 ns delay. Lifetime requirement: τ_m > 100× the delay for <1% loss (10 ns delay ⇒ τ_m > 1 µs). Caveat from the QC pipeline: a *bright* state (FeH demo, τ_rad = 17 ns) would NOT survive the delay — the transition must be dark/metastable (Laporte-suppressed f–f, 1e-3–1e3 s). **Cross-sections/lifetimes still to be measured for the chosen molecule — second experimental task.**
 
 **Bottom line:** the quantum mechanism and its simulation are solid and cross-checked (QuTiP, 5.6e-17); the *device* is a hypothesis until items 1 and 6 are measured on a real molecule. No industrial build should be funded before that.
 

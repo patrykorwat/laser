@@ -30,8 +30,8 @@
 
 ## Licensing / defensive publication framework
 
-- CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ (text: [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt))
-- Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0 (text: [LICENSE-APACHE-2.0.txt](LICENSE-APACHE-2.0.txt))
+- CC BY 4.0: https://creativecommons.org/licenses/by/4.0/ (text: [LICENSE-CC-BY-4.0.txt](../LICENSE-CC-BY-4.0.txt))
+- Apache-2.0: https://www.apache.org/licenses/LICENSE-2.0 (text: [LICENSE-APACHE-2.0.txt](../LICENSE-APACHE-2.0.txt))
 - EPO Guidelines, Novelty / enabling disclosure (state of the art); Art. 115 EPC third-party observations.
 - USPTO, Provisional Application for Patent; third-party pre-issuance submissions.
 - EU Regulation 2021/821 (dual-use export control) — gate before publishing device-level enrichment details.

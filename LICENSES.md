@@ -5,9 +5,9 @@
 | Documentation, reports, figures, research data | **CC BY 4.0** |
 | Source code (`*.py`, `*.sh`) | **Apache License 2.0** (includes an explicit patent-license grant from contributors for their own contributions) |
 
-Full license texts live in [`sim2605/`](sim2605/LICENSES.md):
-[`sim2605/LICENSE-CC-BY-4.0.txt`](sim2605/LICENSE-CC-BY-4.0.txt),
-[`sim2605/LICENSE-APACHE-2.0.txt`](sim2605/LICENSE-APACHE-2.0.txt),
+Policy details for the `sim2605/` subproject: [`sim2605/LICENSES.md`](sim2605/LICENSES.md). Full license texts at repo root:
+[`LICENSE-CC-BY-4.0.txt`](LICENSE-CC-BY-4.0.txt),
+[`LICENSE-APACHE-2.0.txt`](LICENSE-APACHE-2.0.txt),
 policy details: [`sim2605/LICENSES.md`](sim2605/LICENSES.md).
 
 Notes:
@@ -20,4 +20,4 @@ Notes:
   this repository; public releases get archived with a DOI (Zenodo).
 - Export-control gate: laser isotope separation of uranium is dual-use
   (EU 2021/821) — device-level enrichment details require an export-control review
-  before public release (see `sim2605/LICENSES.md`).
+  before public release (see `sim2605/LICENSES.md` for the subproject note).

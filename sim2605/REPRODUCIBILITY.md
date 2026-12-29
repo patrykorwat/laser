@@ -1,6 +1,6 @@
 # Reproducibility
 
-**Licenses:** code Apache-2.0, docs/data CC BY 4.0 ([LICENSES.md](LICENSES.md)).
+**Licenses:** code Apache-2.0, docs/data CC BY 4.0 ([LICENSES.md (root)](../LICENSES.md) + [LICENSES.md](LICENSES.md)).
 
 ## Environment
 
@@ -16,12 +16,12 @@ python3 wigner.py          # 6j self-test vs sympy (max err ~1e-17)
 python3 verify.py          # Table I, I=0 exactness, Fig 2a/2b, enrichment -> results.json, figs/
 python3 optimize.py        # pulse area / tau / grid scans        -> results_opt*.json
 python3 optimize2.py / optimize3.py
-python3 ../w1/workaround.py      # W1/W2/W3 candidates                  -> ../w2/results_w2.json
+python3 ../w2/rf_assisted.py     # W2 candidates                        -> ../w2/results_w2.json
 python3 ../w1/single_pulse.py    # TRUE single 2pi pulse + area-jitter MC -> ../w1/results_single.json
 python3 ../w1/separation_sim.py  # separation-step model                -> ../w1/results_separation.json
 python3 ../w3/cpt_steady.py / ../w2/rf_assisted.py                            -> results_alt*.json
 python3 mc_sim.py          # Monte-Carlo noise (echo sequence)    -> results_mc.json, fig_mc.png
-python3 figures2.py / ../w1/figures_workaround.py / make_drawings.py  # figures
+python3 figures2.py / make_drawings.py  # figures
 .venv/bin/python crosscheck.py    # QuTiP 5.4.0 vs scipy: max diff 5.6e-17
 .venvqc/bin/python ../w1/mol_pipeline.py  # FeH QC pipeline -> ../w1/results_mol.json
 python3 extend_scan.py     # grid scan / polish (cron worker)     -> results_ext.json, progress.log

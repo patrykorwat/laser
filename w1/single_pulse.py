@@ -1,11 +1,11 @@
 """CORRECT W1: true single broadband 2*pi pulse (no echo, no dark interval).
 
-Fixes the mislabeling in workaround.py (which used the dephased *echo* formula).
+Fixes the mislabeling in the (since removed) workaround.py (which used the dephased *echo* formula).
 Computes:
   - impulsive single-pulse Pm = Tr(P_m U rho0 U^dag), U = exp(-i area/2 V), at 2*pi
   - full model (H_free during pulse) vs Omega
   - I=0 residual vs area error: Pm(I=0) = sin^2(delta/2) exactly
-  - Monte-Carlo single pulse with area jitter (collisions during 1 ps are ~2e-8, negligible)
+  - Monte-Carlo single pulse with area jitter (collisions during 1 ps are ~2e-5 at 3 torr, negligible)
   - resulting S and single-pass xp
 """
 import os, sys
