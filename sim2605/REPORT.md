@@ -55,6 +55,20 @@ So the claim "a few torr → Pcoll ~ 1e-4 → >90%" is off by 2–3 orders of ma
 4. **Dark time τ*:** only up to ~95% of the plateau (~2–3/hyperfine spread), not 8 ns. Since Pcoll ∝ τ, the pressure ceiling scales as P_max ∝ 1/τ* ∝ A_HF — choose molecules with a large hyperfine spread. For a 1 GHz spread: τ* ≈ 2.6 ns, xp > 90% for P ≲ 0.02 torr (σd = kinetic); for a 30 GHz spread: τ* ≈ 0.26 ns, P ≲ 0.19 torr (see [τ scan](figs/tau_scan.png)).
 5. **Practical conclusion:** >90% in a single pass is realistic only at ~0.02–0.2 torr (for σd ~ kinetic) — "a few torr" from the paper would require σd ~ 10–100× below the kinetic cross section, or a cascade. The optimization (θ*, τ*, choice of J, I, large A_HF) raises Pm from 0.44 to ~0.6 and shortens the required τ by ~30×.
 
+## Numerical-verification evidence (`crosscheck.py`, `mc_sim.py`)
+
+Yes — this is real numerical simulation, cross-checked at machine precision:
+
+- **QuTiP vs this code** (the paper says it used QuTiP; `crosscheck.py` runs the identical propagation in QuTiP 5.4.0 inside `.venv`): max |ΔPm| = **5.6e-17** over a 4×4 (Ω, τ) grid.
+- Internal consistency: unitarity ‖U†U−I‖ = 6.7e-16, Tr ρ = 1.000000000000000, Hermiticity 1.4e-17, `expm` vs eigendecomposition 1.8e-15.
+- Closed-form dephased limit 0.444271 vs average over 200 random τ ∈ [20,400] ns of full propagation: 0.4344 ± 0.004 (converges; single long τ oscillates).
+- **Monte-Carlo with realistic noise** (`mc_sim.py`, 4000 trajectories per point, batched — auto-uses torch/CUDA when available, so it can run on a 2×GB10 DGX Spark with larger N): intensity noise δI/I = 1%, detuning noise σ = 50 MHz, Poisson collision kicks during τ = 8 ns:
+  - Pm(I=7/2) = **0.454 ± 0.001** (std 0.056), almost pressure-independent for P ≤ 10 torr (noise averages the phases toward the dephased limit);
+  - Pm(I=0) = **4.9e-4 ± 2e-5**, dominated by the (δI/I)² intensity-noise term, not by collisions at τ = 8 ns (λ_coll ≤ 0.06 at 10 torr);
+  - ⇒ S ≈ 930, xp ≈ 87% from 0.7% feed at ≤ 10 torr with 1% beam noise — confirming the >90% claim needs δI/I ≲ 0.5% (or shorter τ / lower P), consistent with the P·τ budget above.
+
+![Monte-Carlo Pm vs pressure with error bars](figs/fig_mc.png)
+
 ## Figures
 
 ![Fig. 2a reproduction: Pm vs dark time](figs/fig2a.png)
