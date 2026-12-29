@@ -1,6 +1,6 @@
 # Build outline: broadband-laser isotope separator (even-even vs even-odd), non-patented W1 design
 
-**License:** This document and all files added alongside it in `sim2605/` are licensed under **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)** — see [LICENSE-CC-BY-SA-4.0.txt](LICENSE-CC-BY-SA-4.0.txt). © 2026 the authors of this repository. You may share and adapt, provided attribution and ShareAlike.
+**License:** CC BY 4.0 — see [LICENSES.md](LICENSES.md) and [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt) (relicensed from CC BY-SA 4.0 per the current open-science policy). © 2026 the authors of this repository.
 
 **IP notice:** The Ramsey π–τ–π† hyperfine-echo method of arXiv:2605.00959 is covered by U.S. applications 63/974,702, 63/996,961 (and related filings) assigned to Cortex Fusion Systems, Inc. **This document deliberately describes only the design-around mechanisms W1/W2/W3** (single 2π pulse; RF-assisted; cw CPT pumping) verified in [REPORT.md](REPORT.md), which drop the essential elements of the disclosed invention (no Ramsey sequence, no dark interval, no time-reversed second pulse). A formal freedom-to-operate review is still recommended before any commercial use.
 
@@ -186,4 +186,4 @@ A critical review of this document raised six points. Current status of each:
 **Bottom line:** the quantum mechanism and its simulation are solid and cross-checked (QuTiP, 5.6e-17); the *device* is a hypothesis until items 1 and 6 are measured on a real molecule. No industrial build should be funded before that.
 
 ---
-*CC BY-SA 4.0 — share and adapt with attribution; derivatives under the same license.*
+*CC BY 4.0 — share and adapt with attribution. See LICENSES.md for the full licensing policy (docs/data CC BY 4.0, code Apache-2.0).*
