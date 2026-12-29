@@ -22,9 +22,30 @@ Broadband pulse: H_drive = (Ω/2)·C/c_rms, where **c_rms² = (1/n_channels)·Σ
 | Pm(τ) rises, overshoots, converges on ~1/A_HF | **TRUE** — max 0.569 at τ ≈ 10.8 ns, converging to 0.4443 (see [Fig. 2a reproduction](figs/fig2a.png)) |
 | Pm independent of Ω above Ω/A_HF ~ 10 (two decades) | **TRUE qualitatively** in the full model (H_free also during the pulse): plateau 0.447 for Ω/A_HF ≳ 50, drop below ~10 (see [Fig. 2b reproduction](figs/fig2b.png)). **Caveat: in the paper's own split propagators (U1 = exp(−iH_drive π/Ω)) Pm is exactly Ω-independent for ALL Ω** — Fig. 2b requires H_free during the pulse; an internal inconsistency of the paper |
 | Pm(I>0) ∈ [0.23, 0.47], lowest for I = 1/2, grows with I | **TRUE for the Table I rows** (0.27–0.47; the I=1/2 rows are lowest). Over the full grid (396 systems): range [0.06, 0.54]; the mean grows with I (0.33→0.38), the minimum is non-monotonic |
-| Single-pass enrichment > 90% from 0.7% feed "at a few torr" | **FALSE as stated**: Eq. (2) gives xp > 0.9 ⇔ S > 1277 ⇔ Pcoll < 3.5e-4. From Eq. (3) (σd = kinetic ≈ 1.1e-18 m², UF6, 300 K, v_rel = 190 m/s): at 3 torr with τ = 8 ns, Pcoll ≈ 0.17 → S ≈ 2.7, xp ≈ 1.9%. >90% requires P ≲ 0.006 torr (τ = 8 ns), or ≲ 0.02–0.2 torr with τ* ~ 1/hyperfine-spread. "A few torr → Pcoll ~ 1e-4" is overestimated by ~2–3 orders of magnitude (unless σd ≪ kinetic) |
+| Single-pass enrichment > 90% from 0.7% feed "at a few torr" | **FALSE as stated, but achievable at other operating points** — see the dedicated section below |
 | δΩ/Ω ~ 2BR/∆int < 1e-5 at R = 100, B = 0.01 cm⁻¹, ∆int = 1e4 cm⁻¹ | **ARITHMETIC ERROR**: 2·0.01·100/1e4 = **2e-4**, not < 1e-5 (off by 20×) |
 | Pcoll linear in P and τ (Eq. 3) | **TRUE** (note: the linear formula exceeds 1 at high P — it saturates physically) |
+
+## Is >90% single-pass enrichment from 0.7% feed achievable?
+
+**Yes — nothing forbids it; the paper's specific conditions just don't deliver it.**
+From Eq. (2), xp ≥ 0.9 with xf = 0.007 requires **S ≥ 1277**, i.e. the I = 0 residual must satisfy Pm(I=0) ≤ Pm(I>0)/1277 ≈ **3.5e-4** (for Pm(I>0) = 0.444). With Eq. (3), Pcoll = n σd v_rel τ, this becomes a simple budget (UF6, 300 K, v_rel = 190 m/s, σd = kinetic ≈ 1.1e-18 m²):
+
+**P·τ ≤ 0.05 torr·ns.**
+
+| Pressure | max τ for xp ≥ 90% | required hyperfine spread 1/τ |
+|---|---|---|
+| 3 torr ("a few torr") | ≤ 0.017 ns | ≥ ~60 GHz |
+| 0.3 torr | ≤ 0.17 ns | ≥ ~6 GHz |
+| 0.1 torr | ≤ 0.5 ns | ≥ ~2 GHz |
+| 0.03 torr | ≤ 1.7 ns | ≥ ~0.6 GHz |
+| 0.01 torr | ≤ 5 ns | ≥ ~0.2 GHz |
+
+Concrete xp values (σd = kinetic): 3 torr & τ = 8 ns → xp = **1.9%**; 1 torr & 8 ns → 5.4%; 0.1 torr & 8 ns → 36%; 0.01 torr & 8 ns → 85%; 3 torr & τ = 20 ps → 88%; with the optimized τ* ≈ 1–3 ns at 0.03 torr → **95%**.
+
+So the claim "a few torr → Pcoll ~ 1e-4 → >90%" is off by 2–3 orders of magnitude: within the paper's own τ range (1–100 ns), a few torr give Pcoll ~ 0.02–2 (xp of only a few percent). >90% single pass is realistic at ~0.01–0.1 torr with ns-scale dark time, or at a few torr only with a ~60 GHz hyperfine spread (τ ~ 15 ps). Additional floors for I = 0 — detuning (σ/Ω)² and beam nonuniformity (δI/I)² — must each also stay below ~3.5e-4. A smaller dephasing cross section σd < kinetic helps linearly.
+
+![Enrichment feasibility frontier](figs/fig_enrichment.png)
 
 ## A more optimal process (verified numerically)
 
@@ -41,6 +62,12 @@ Broadband pulse: H_drive = (Ω/2)·C/c_rms, where **c_rms² = (1/n_channels)·Σ
 ![Fig. 2b reproduction: tau-averaged Pm vs Rabi frequency](figs/fig2b.png)
 
 ![Pm(tau) scan for choosing tau*](figs/tau_scan.png)
+
+![Optimal pulse area theta* vs pi](figs/fig_area.png)
+
+![Pm grid over (Jg, I) at Jm = Jg+1](figs/fig_grid.png)
+
+![Choosing tau*: Pm plateau vs collisional floor](figs/fig_tau_star.png)
 
 ## Cron loops (active during the session)
 
