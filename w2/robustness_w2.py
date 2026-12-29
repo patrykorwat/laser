@@ -1,0 +1,171 @@
+"""W2 robustness in the FULL M-resolved model (stretched sigma+), unlike rf_assisted.py
+which uses the F-only scalar sim.System.
+
+Sequence: optical pi (broadband, hyperfine on) -> RF pulse on the m-manifold nuclear-spin
+operator I_x (drives Delta mI, i.e. Delta F = +-1 within m; identically ZERO for I=0)
+-> second optical pi, SAME phase. No dark interval.
+
+Checks:
+ (a) unitary full-M: RF-area scan for several (Jg,Jm,I); Pm(I=0) must stay 0 exactly;
+ (b) Lindblad decay (m->g, tau = 17.2 ns / 1 us) during the RF pulse at the optimum;
+ (c) Doppler average (GH quadrature, sigma_D = 0.163 GHz, 300 K U-like) at the optimum.
+
+Model inputs only (abstract systems); no real molecule identified.
+Output: results_w2_fullM.json
+"""
+import os, sys, json
+import numpy as np
+from scipy.linalg import expm
+from scipy.integrate import solve_ivp
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))   # full_M_model: hfs, dipole, spin_ops
+from full_M_model import hfs, dipole, spin_ops  # NB: this chdirs to w1/
+os.chdir(HERE)
+OUT = os.path.join(HERE, "results_w2_fullM.json")
+
+XF = 0.007
+Ag, Am = 0.03, 0.025                 # GHz
+_RF = {"om2pi": 0.010}               # GHz -> RF pi length = pi/Om = 100 ns
+
+
+class W2:
+    def __init__(self, Jg, Jm, I, Om_over_A=None, Om_GHz=50.0, delta=0.0):
+        self.Jg, self.Jm, self.I = Jg, Jm, I
+        self.nI = int(round(2 * I + 1))
+        self.ng = int(2 * Jg + 1) * self.nI
+        self.nm = int(2 * Jm + 1) * self.nI
+        self.N = self.ng + self.nm
+        d1 = dipole(Jg, Jm, I, 1)
+        c = d1.max() if d1.max() > 0 else 1.0
+        D = np.kron(d1 / c, np.eye(self.nI))
+        self.H0 = np.zeros((self.N, self.N), complex); self.H0[self.ng:, :self.ng] = D; self.H0[:self.ng, self.ng:] = D.T
+        Hf = np.zeros((self.N, self.N), complex)
+        if I > 0:
+            Hf[:self.ng, :self.ng] = 2 * np.pi * hfs(Jg, I, Ag)
+            Hf[self.ng:, self.ng:] = 2 * np.pi * hfs(Jm, I, Am)
+        self.Pm = np.zeros((self.N, self.N)); self.Pm[self.ng:, self.ng:] = np.eye(self.nm)
+        self.Hf = Hf - 2 * np.pi * delta * self.Pm
+        self.Om = 2 * np.pi * (Om_over_A * Ag if Om_over_A is not None else Om_GHz)
+        Ix = spin_ops(I)[0]
+        Hrf = np.zeros((self.N, self.N), complex)
+        Hrf[self.ng:, self.ng:] = np.kron(np.eye(int(2 * Jm + 1)), Ix)
+        rms = np.sqrt(np.mean(np.abs(Hrf[self.ng:, self.ng:]) ** 2))
+        self.Hrf = Hrf / (rms if rms > 0 else 1.0)   # unit-rms so rf_area is the true area
+        self.rho0 = np.zeros((self.N, self.N), complex)
+        e = np.zeros((int(2 * Jg + 1),) * 2); e[0, 0] = 1.0
+        self.rho0[:self.ng, :self.ng] = np.kron(e, np.eye(self.nI) / self.nI)
+
+    def U_optical_pi(self):
+        t_pi = np.pi / self.Om
+        return expm(-1j * (0.5 * self.Om * self.H0 + self.Hf) * t_pi)
+
+    def run(self, rf_area, tau=1e15, with_decay=False):
+        U1 = self.U_optical_pi()
+        rho = U1 @ self.rho0 @ U1.conj().T
+        t_rf = (rf_area / np.pi) * (np.pi / (2 * np.pi * _RF["om2pi"]))   # scale by area/pi
+        if with_decay and self.I >= 0:
+            G = 1.0 / tau
+            Ls = []
+            for q in (-1, 0, 1):
+                L = np.zeros((self.N, self.N), complex)
+                L[:self.ng, self.ng:] = np.sqrt(G) * np.kron(dipole(self.Jg, self.Jm, self.I, q).T, np.eye(self.nI))
+                Ls.append(L)
+            Gam = sum((L.conj().T @ L for L in Ls), np.zeros((self.N, self.N), complex))
+            Om_rf = 2 * np.pi * _RF["om2pi"]
+
+            def f(t, y):
+                r = y.reshape(self.N, self.N)
+                H = 0.5 * Om_rf * self.Hrf + self.Hf
+                dr = -1j * (H @ r - r @ H) - 0.5 * (Gam @ r + r @ Gam)
+                for L in Ls:
+                    dr += L @ r @ L.conj().T
+                return dr.ravel()
+            sol = solve_ivp(f, [0, t_rf], rho.ravel(), method="DOP853", rtol=1e-9, atol=1e-11)
+            rho = sol.y[:, -1].reshape(self.N, self.N)
+        else:
+            URF = expm(-1j * 0.5 * rf_area * self.Hrf)
+            rho = URF @ rho @ URF.conj().T
+        rho = U1 @ rho @ U1.conj().T
+        return float(np.real(np.trace(rho[self.ng:, self.ng:]))), float(1 - np.real(np.trace(rho)))
+
+
+def doppler_avg(w2, rf_area, sD, nodes=9, **kw):
+    xs, ws = np.polynomial.hermite_e.hermegauss(nodes); ws = ws / ws.sum()
+    p = 0.0
+    for w, x in zip(ws, xs):
+        w2d = W2(w2.Jg, w2.Jm, w2.I, Om_GHz=50.0, delta=sD * x)
+        p += w * w2d.run(rf_area, **kw)[0]
+    return p
+
+
+if __name__ == "__main__":
+    R = {}
+    systems = [(4, 5, 3.5), (1, 2, 0.5), (2, 3, 2.5), (1, 2, 8.5), (4, 5, 0)]
+    # (a) unitary full-M RF-area scan, broadband optical pi (Om/2pi = 50 GHz)
+    R["unitary_scan_Om50GHz"] = {}
+    for (Jg, Jm, I) in systems:
+        w2 = W2(Jg, Jm, I, Om_GHz=50.0)
+        best = (0.0, 0.2); rows = []
+        for ra in np.linspace(0.2, 2 * np.pi, 16):
+            p, l = w2.run(float(ra))
+            rows.append(dict(rf_area=round(float(ra), 3), Pm=round(p, 6)))
+            if p > best[0]:
+                best = (p, float(ra))
+        R["unitary_scan_Om50GHz"][f"({Jg},{Jm},{I})"] = dict(best_Pm=round(best[0], 5), best_rf_area=round(best[1], 3), rows=rows)
+        print(f"(a) ({Jg},{Jm},{I}) Om/2pi=50GHz: best Pm={best[0]:.4f} at rf_area={best[1]:.2f}")
+    # also at the hyperfine-resolved point Om/A_g = 10 (t_pi = 3.3 ns)
+    R["unitary_scan_OmA10"] = {}
+    for (Jg, Jm, I) in systems:
+        w2 = W2(Jg, Jm, I, Om_over_A=10.0)
+        best = (0.0, 0.2)
+        for ra in np.linspace(0.2, 2 * np.pi, 16):
+            p, l = w2.run(float(ra))
+            if p > best[0]:
+                best = (p, float(ra))
+        R["unitary_scan_OmA10"][f"({Jg},{Jm},{I})"] = dict(best_Pm=round(best[0], 5), best_rf_area=round(best[1], 3))
+        print(f"(a') ({Jg},{Jm},{I}) Om/A=10: best Pm={best[0]:.4f} at rf_area={best[1]:.2f}")
+    # (b) decay during RF pulse at the (a) optimum, (4,5,7/2)
+    w2 = W2(4, 5, 3.5, Om_GHz=50.0)
+    ra = R["unitary_scan_Om50GHz"]["(4,5,3.5)"]["best_rf_area"]
+    R["decay_during_RF"] = {}
+    for tau_ns in [17.2, 1e3, 1e6]:
+        p, l = w2.run(ra, tau=tau_ns, with_decay=True)
+        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6))
+        print(f"(b) tau={tau_ns} ns: Pm(I>0)={p:.4f} loss={l:.2e}")
+    w20 = W2(4, 5, 0, Om_GHz=50.0)
+    p0, l0 = w20.run(ra, tau=17.2, with_decay=True)
+    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6))
+    print(f"(b) I=0 tau=17.2 ns: Pm={p0:.2e} loss={l0:.2e}")
+    # (c) Doppler 300 K at the optimum
+    p_d = doppler_avg(W2(4, 5, 3.5, Om_GHz=50.0), ra, 0.163)
+    p_d0 = doppler_avg(W2(4, 5, 0, Om_GHz=50.0), ra, 0.163)
+    S = p_d / p_d0 if p_d0 > 0 else None
+    xp = S * XF / ((S - 1) * XF + 1) if S else None
+    R["doppler_300K"] = dict(Pm_Igt0=round(p_d, 5), Pm_I0=round(p_d0, 8), S=S and round(S, 2), xp=xp and round(xp, 5))
+    print(f"(c) Doppler 300 K: Pm(I>0)={p_d:.4f} Pm(I=0)={p_d0:.2e} S={S and round(S,1)} xp={xp and round(100*xp,2)}%")
+    # (b') I=0 with decay at long tau, and faster RF (100 MHz -> 10 ns pi) at tau=17.2 ns
+    R["decay_during_RF"]["I0_tau1e6"] = dict(Pm=round(w20.run(ra, tau=1e6, with_decay=True)[0], 8))
+    print(f"(b') I=0 tau=1e6 ns: Pm={R['decay_during_RF']['I0_tau1e6']['Pm']:.2e}")
+    _RF["om2pi"] = 0.100   # 100 MHz -> 10 ns RF pi
+    for tau_ns in [17.2, 1e3]:
+        p, l = w2.run(ra, tau=tau_ns, with_decay=True)
+        p0, _ = w20.run(ra, tau=tau_ns, with_decay=True)
+        R["decay_RF100MHz"] = R.get("decay_RF100MHz", {})
+        R["decay_RF100MHz"][str(tau_ns)] = dict(Pm_Igt0=round(p, 5), Pm_I0=round(p0, 5))
+        print(f"(b'') RF 100 MHz tau={tau_ns}: Pm(I>0)={p:.4f} Pm(I=0)={p0:.4f}")
+    _RF["om2pi"] = 0.010
+    # (c') Doppler 300 K at the Om/A=10 optima
+    R["doppler_300K_OmA10"] = {}
+    for key in ["(4,5,3.5)", "(1,2,8.5)"]:
+        ra2 = R["unitary_scan_OmA10"][key]["best_rf_area"]
+        p_d = doppler_avg(W2(*[float(x) for x in key.strip("()").split(",")], Om_over_A=10.0), ra2, 0.163)
+        I0 = float(key.strip("()").split(",")[2])
+        w2i0 = W2(float(key.strip("()").split(",")[0]), float(key.strip("()").split(",")[1]), 0, Om_over_A=10.0)
+        p_d0 = doppler_avg(w2i0, ra2, 0.163)
+        S = p_d / p_d0 if p_d0 > 0 else None
+        xp = S * XF / ((S - 1) * XF + 1) if S else None
+        R["doppler_300K_OmA10"][key] = dict(Pm_Igt0=round(p_d, 5), Pm_I0=round(p_d0, 8),
+                                             S=S and round(S, 2), xp=xp and round(xp, 5), rf_area=ra2)
+        print(f"(c') Doppler 300K Om/A=10 {key}: Pm(I>0)={p_d:.4f} Pm(I=0)={p_d0:.2e} S={S and round(S,1)} xp={xp and round(100*xp,2)}%")
+    json.dump(R, open(OUT, "w"), indent=1, default=float)
+    print("saved", OUT)
