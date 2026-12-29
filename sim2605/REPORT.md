@@ -69,6 +69,29 @@ So the claim "a few torr → Pcoll ~ 1e-4 → >90%" is off by 2–3 orders of ma
 
 ![Choosing tau*: Pm plateau vs collisional floor](figs/fig_tau_star.png)
 
+## Patent work-around (US 63/974,702, 63/996,961, 64/074,653 — Cortex Fusion Systems)
+
+The paper discloses that the method is patented. The provisionals are unpublished, but the disclosed invention is specific: a **broadband Ramsey sequence π–τ–π† with a dark interval τ, selectivity from the failure of the spin echo under hyperfine dephasing, trapping in the excited manifold**. The candidates below each drop at least one essential element; all are verified with the same simulation framework (`workaround.py`, `results_workaround.json`):
+
+| Candidate | Sequence | Drops | Pm(I=0) | Pm(I>0) best |
+|---|---|---|---|---|
+| Patented (baseline) | optical π – dark τ – optical π† | — | 0 (exact) | 0.444 (4,5,7/2) |
+| **W1: single broadband 2π pulse** | one pulse, area 2π, **no second pulse, no dark interval** | Ramsey sequence, dark interval, time-reversed pulse | **0 exactly** (U = e^{−iπσx} = −I; verified 9e-32) | **0.460** (4,5,7/2); **0.575** (1,2,17/2) |
+| **W2: RF-assisted** | optical π – RF π on m-manifold hyperfine (exists only for I>0) – optical π, **same phase** | time-reversed pulse, dark interval; selectivity element = RF transition | **0 exactly** | **0.65** (1,2,1/2) |
+| W3: dark-state pumping | single π pulse in a Jg>Jm system (ng>nm ⇒ dark states for I>0) | Ramsey sequence, dark interval | Pm=1 (I=0 fully excited) | Pm(I>0)≈0.45–0.50, S≈2/pass |
+
+**Why W1 is attractive beyond design-around:** with no dark interval, the collisional floor is set by the pulse duration t_p = 2π/Ω (ps), not by τ (ns) — Pcoll shrinks ~400× at the same pressure. Numerically (UF6, 300 K, kinetic σd): at 3 torr with Ω/2π = 1 THz (1 ps pulse), xp = **99.4%** in a single pass; at 10 torr and 200 GHz, xp = 90.4%. This also fixes the patented scheme's enrichment problem (above) at ordinary pressures.
+
+![W1: single 2pi pulse](figs/fig_workaround_2pi.png)
+
+![Work-around comparison](figs/fig_workaround_compare.png)
+
+![W1 enrichment vs pressure](figs/fig_workaround_enrichment.png)
+
+**Fallback (W4):** narrowband hyperfine-resolved excitation (cw laser with linewidth ≪ A_HF, tuned to the single I=0 line) — classical prior art (e.g. US5443702A era), not touching the broadband/Ramsey claims, at the cost of giving up ultrafast lasers.
+
+*Caveat:* claim language of the provisionals is not public (non-provisionals typically publish ~18 months after filing); the table above is a design-around against the *disclosed* invention. A formal freedom-to-operate review is recommended once the published claims are available. W1/W2/W3 differ in essential elements (no Ramsey sequence / no dark interval / no time-reversed second pulse / RF selectivity element), which is the standard basis for arguing non-infringement or a narrow reading of the claims.
+
 ## Cron loops (active during the session)
 
 - every 30 min: `extend_scan.py` — extends the grid (Jg ≤ 10, I ≤ 8.5) and logs to `progress.log` / `results_ext.json` (latest run: 396 systems, convergence test on a 4001-point area grid, max |ΔPm_max| = 4.9e-05)
