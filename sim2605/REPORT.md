@@ -4,6 +4,13 @@
 
 **Date:** 2026-12-29. **Code:** `wigner.py` (exact Wigner 6j, matches sympy to 1e-17), `sim.py` (model), `verify.py`, `optimize.py`/`optimize2.py`/`optimize3.py`, `extend_scan.py` (cron worker). **Results:** `results.json`, `results_opt*.json`, `results_ext.json`, log: [progress.log](progress.log).
 
+## Scope, caveats and review notes
+
+1. **Simulation correctness ≠ physical-model validity.** Everything above is verified *within the paper's model* (machine-precision cross-checks vs QuTiP). That the equations are solved correctly does not prove a real molecule realizes the assumed level scheme. The 99.4% single-pass figure is a **conditional in-model result** (requires σ_area ≤ 0.01 rad pulse-area control, Pm(I>0) ≈ 0.55, ideal separation step), not a measurement.
+2. **UF₆ is used only for kinetics** (molar mass → v_rel = 190 m/s, collision rates). Neutral UF₆ is closed-shell/diamagnetic (U(VI), 5f⁰6d⁰) and is **not** the working molecule. Carrier candidates with an open shell: UCl₄/UF₅ vapor (U), FeCl₃ vapor (⁵⁷Fe); a QC pipeline demo (PySCF, `mol_pipeline.py` → `results_mol.json`) and a separation-step model (`separation_sim.py` → `results_separation.json`) exist, but spectroscopic validation on a real carrier is still open (see DEVICE_BUILD.md §9).
+3. **Patents:** US 63/974,702, 63/996,961 (and 64/074,653) are *provisional* applications — not examined, no published claims, not granted patents. As of 2026-12-29 no non-provisional counterparts claiming their priority are publicly visible (searched Google Patents/WIPO); they would typically appear ~12–14 months after the provisional filing. The only public Cortex Fusion patents concern *fusion* (WO2023158458A2, WO2025207152A2), not enrichment. The W1/W2/W3 section below is a **design-around hypothesis, not a freedom-to-operate opinion**; claim scope of the future non-provisionals is unknown and may be broader than the paper. Note also: the arXiv preprint (2026-05-01) is a public disclosure — prior art against later filings and a potential bar to foreign patents; the company website presenting it as "peer-reviewed science" is misleading (arXiv is a preprint server).
+4. **Three separate tracks, not one:** (a) physics mechanism — verified in-model; (b) device — hypothesis until a real carrier molecule and separation cross-sections are measured; (c) IP — unverified portfolio; monitor USPTO Patent Center / Google Patents for the non-provisional publications and get a real FTO opinion before any deployment.
+
 ## Model (as in the paper)
 
 Basis |g,F⟩ ⊕ |m,F′⟩ with F = |J−I|…J+I. Dipole couplings from Eq. (1):
