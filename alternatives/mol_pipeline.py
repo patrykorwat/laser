@@ -12,7 +12,7 @@ needs relativistic methods (DIRAC/ORCA 4-component or DKH/SOC-DFT) — heavier.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.join(os.path.dirname(HERE), 'sim2605')  # sim2605/ (sim.py, wigner.py)
 sys.path.insert(0, ROOT)   # sim2605 root (sim.py, wigner.py)
 os.chdir(HERE)             # outputs land next to this script
 
