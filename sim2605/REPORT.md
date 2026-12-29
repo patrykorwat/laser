@@ -102,7 +102,3 @@ The paper discloses that the method is patented. The provisionals are unpublishe
 
 *Caveat:* claim language of the provisionals is not public (non-provisionals typically publish ~18 months after filing); the table above is a design-around against the *disclosed* invention. A formal freedom-to-operate review is recommended once the published claims are available. W1/W2/W3 differ in essential elements (no Ramsey sequence / no dark interval / no time-reversed second pulse / RF selectivity element), which is the standard basis for arguing non-infringement or a narrow reading of the claims.
 
-## Cron loops (active during the session)
-
-- every 30 min: `extend_scan.py` — extends the grid (Jg ≤ 10, I ≤ 8.5) and logs to `progress.log` / `results_ext.json` (latest run: 396 systems, convergence test on a 4001-point area grid, max |ΔPm_max| = 4.9e-05)
-- hourly: `cron_verify.sh` — re-runs `verify.py` and logs the md5 of `results.json` (reproducibility check; md5 stable across runs)
