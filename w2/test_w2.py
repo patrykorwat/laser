@@ -176,6 +176,12 @@ p9, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=17.2, with_decay=True, rtol
 p11, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=17.2, with_decay=True, rtol=1e-11)
 check("full_dim_solver_convergence_rtol", abs(p9 - p11) < 1e-6,
       f"Pm(rtol=1e-9)={p9:.8f} vs Pm(rtol=1e-11)={p11:.8f}, diff={abs(p9-p11):.2e}")
+# full-STATE convergence (issue #15): whole density matrix + emission count
+wa = rw.W2(4, 5, 3.5, Om_GHz=50.0); pa, _, na = wa.run(ra, tau=17.2, with_decay=True, rtol=1e-9, return_rho=True)
+wb = rw.W2(4, 5, 3.5, Om_GHz=50.0); pb, _, nb = wb.run(ra, tau=17.2, with_decay=True, rtol=1e-11, return_rho=True)
+drho = float(np.max(np.abs(wa.last_rho - wb.last_rho)))
+check("full_state_solver_convergence", drho < 1e-8 and abs(na - nb) < 1e-8,
+      f"max|drho|={drho:.2e}, |d n_emit|={abs(na-nb):.2e} (160-dim, rtol 1e-9 vs 1e-11)")
 # consistency: tau=1 ms decay vs unitary (expected diff ~ Gamma*t_RF = 67.7ns/1e6ns = 6.8e-5)
 pU, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=1e15)
 pM, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=1e6, with_decay=True)

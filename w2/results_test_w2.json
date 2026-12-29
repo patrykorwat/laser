@@ -40,6 +40,10 @@
    "pass": true,
    "detail": "Pm(rtol=1e-9)=0.77513616 vs Pm(rtol=1e-11)=0.77513616, diff=3.42e-12"
   },
+  "full_state_solver_convergence": {
+   "pass": true,
+   "detail": "max|drho|=3.94e-10, |d n_emit|=3.33e-16 (160-dim, rtol 1e-9 vs 1e-11)"
+  },
   "full_dim_tau_1ms_near_unitary": {
    "pass": true,
    "detail": "Pm(tau=1ms, decay)=0.785517 vs unitary 0.785527; expected ~Gamma*t_RF=6.77e-05"

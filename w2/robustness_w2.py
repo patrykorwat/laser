@@ -65,8 +65,9 @@ class W2:
         t_pi = np.pi / self.Om
         return expm(-1j * (0.5 * self.Om * self.H0 + self.Hf) * t_pi)
 
-    def run(self, rf_area, tau=1e15, with_decay=False, rtol=1e-9):
+    def run(self, rf_area, tau=1e15, with_decay=False, rtol=1e-9, return_rho=False):
         self.n_emit_expected_RF = 0.0   # reset: no stale state on object reuse
+        self.last_rho = None
         U1 = self.U_optical_pi()
         rho = U1 @ self.rho0 @ U1.conj().T
         t_rf = rf_area / (2 * np.pi * _RF["om2pi"])   # rf_area = Om_rf * t_rf; pi at 10 MHz = 50 ns
@@ -100,6 +101,8 @@ class W2:
             URF = expm(-1j * (0.5 * Om_rf * self.Hrf + self.Hf) * t_rf)   # same H as decay branch
             rho = URF @ rho @ URF.conj().T
         rho = U1 @ rho @ U1.conj().T
+        if return_rho:
+            self.last_rho = rho
         return (float(np.real(np.trace(rho[self.ng:, self.ng:]))),
                 float(1 - np.real(np.trace(rho))),
                 self.n_emit_expected_RF)
