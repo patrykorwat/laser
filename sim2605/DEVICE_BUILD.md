@@ -129,5 +129,36 @@ TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions t
 | Throughput | V_int ≈ 3.1e-9 m³ at 3 torr → N ≈ 3e14 molecules/pulse; at 1 kHz ≈ 3e17 s⁻¹ ≈ **15 g/day (UF6)**; scales linearly with rep rate and cell length |
 | Expected assay | S ≈ Pm(I>0)/Pm(I=0) ≈ 0.5/1e-4 ≈ 5e3 (limited by beam noise) → **xp ≈ 99%+ from 0.7% feed, single pass** (P·t_p budget: Pcoll ≈ 2e-5 at 3 torr, 1 ps) |
 
+### 8.4 Laser subsystem — detailed requirements and commercial examples
+
+**Requirements derived from the simulation** (`fig_alt_w1_omega.png`, `workaround.py`):
+
+| Parameter | Requirement | Why |
+|---|---|---|
+| Spectral bandwidth | **≥ ~0.5 THz** (pulse ≤ ~900 fs); any fs laser qualifies (100 fs ⇒ ~4.4 THz) | impulsive regime: Ω/2π ≥ 5–50 GHz over a ~1 GHz hyperfine spread — Pm(I>0) flat, Pm(I=0)=0 exact for any Ω |
+| Pulse energy @ w0 = 100 µm, d = 1 D | **≈ 1.6 nJ (100 fs) – 16 nJ (1 ps)** per pulse | E = ℏΩ/d ≈ 2e8 V/m ⇒ I ≈ 5e9 W/cm² × area × t_p |
+| Pulse area | **2π ± 0.01 rad** on c_rms, actively stabilized | Pm(I=0) = sin²(δ/2): 6e-4 @ δ=0.05 rad → hold δ ≤ 0.01 rad |
+| Repetition rate | 1 kHz–1 MHz (throughput ∝ rep rate) | ~3e14 molecules/pulse at 3 torr |
+| Wavelength | on a dipole-allowed (Jg→Jm) line of the chosen molecule | use a tunable OPA if the line is not at 800/1030 nm |
+| CEP / carrier phase | **not required** (impulsive, broadband — no phase-sensitive step) | unlike few-cycle experiments |
+
+**Energy margin:** a bare oscillator already delivers µJ-level pulses — **4–5 orders of magnitude above the ~nJ requirement**; amplifiers are only needed for larger spot sizes or kHz-class repetition with mJ energies.
+
+**Commercial lasers that fit (examples, verify current datasheets before purchase):**
+
+| Class | Example models | Typical specs | Role |
+|---|---|---|---|
+| Industrial fs oscillator/amp (fiber) | **Coherent Monaco 1035-50** (also Monaco 345 UV) | 50 W, ≤400 fs, 50–60 µJ @ 1 MHz, 1035 nm (25 µJ @ 345 nm UV) | excitation pulse, MHz rep rate |
+| Thin-disk fs amplifier | **TRUMPF TruMicro Series 6000** | 30–300 W, up to ~2 mJ, <500 fs–3 ps, 1030/515/343/257 nm | excitation at kHz–MHz with mJ |
+| Fiber fs amplifier | **Light Conversion CARBIDE** (PHAROS family) | up to ~100 W, ~2 mJ, <290 fs, 1030 nm + harmonics, rep 100 kHz–2 MHz | excitation / high throughput |
+| Compact fs oscillators | Clark-MXR IMPULSE, Menlo ELMO/Orange, NKT aero/origami | 10–80 W, 100 fs–1 ps, µJ–mJ | lab prototype |
+| kW-class platforms (scaling) | thin-disk oscillator 550 W (Seidel 2024, Optica 11, 263202); thin-disk multipass 1.9 kW / 10 mJ (Dietz 2020, Opt. Express 28); coherently combined fiber 10.4 kW (Müller 2020, Opt. Lett. 45) — refs [11–13] of the paper | kW avg, 1–10 mJ | multi-pass industrial throughput |
+| Wavelength coverage (OPA) | Light Conversion ORPHEUS, Coherent Opera, or seven-octave CEP-stable source (Elu 2021, Nat. Photon. 15, 277) | tunable ~210 nm–2.2 µm (or UV–40 µm) | hit any molecular transition line |
+| UV separation step | 100 W fs @ 343 nm (Rothhardt 2016, Optica 4, 1868) | 100 W, fs, 343 nm | photoionization/dissociation of m below the gap |
+
+**Separation (2nd) laser:** any broadband source below the 0.1–1 eV electronic gap — e.g. the same 1030 nm/800 nm laser or its harmonics, or an OPA tuned just below the gap; mJ-class is ample for photoionization of the trapped fraction.
+
+**Area stabilization loop:** pickoff photodiode → area meter → motorized waveplate/attenuator feedback; reference via a two-level test cell (I=0 surrogate, e.g. even-even isotopologue fluorescence null). Hold 2π ± 0.01 rad; δI/I ≤ 1% across the beam (top-hat shaper).
+
 ---
 *CC BY-SA 4.0 — share and adapt with attribution; derivatives under the same license.*
