@@ -84,9 +84,9 @@ Expected headline numbers: Pm(I=0) = 0 exactly; Pm(I>0) = 0.46–0.59 (W1), ≤ 
 
 ## 8. Device sketches and subsystem details
 
-### 8.1 Block diagram
+### 8.1 Assembly drawing — optical-table layout (DWG SIM2605-D1, scale 1:10, top view, dimensioned, title block)
 
-![Device block diagram](figs/device_schematic.png)
+![Device layout drawing](figs/device_schematic.png)
 
 ```
 ULTRAFAST LASER ──► AREA CONTROL ──► BEAM SHAPING ──► [GAS CELL] ──► SEP. LASER ──► TOF/plates ──► COLLECTOR A (I>0 product)
@@ -97,9 +97,11 @@ BW~1 THz, 1 kHz     dI/I <= 1%        Brewster windows    L=10 cm          delay
 GAS HANDLING (vaporizer, MFC, feed) ──► cell ──► turbopumps + cold trap (base < 1e-6 torr)
 ```
 
-### 8.2 Gas-cell cross-section and timing
+### 8.2 Part drawing — gas cell (DWG SIM2605-D2, scale 1:2, front view + section A-A, hatched, dimensioned, title block) and timing (DWG SIM2605-D3)
 
-![Gas cell cross-section and timing](figs/device_cell.png)
+![Gas cell part drawing](figs/device_cell.png)
+
+![Timing diagram](figs/device_timing.png)
 
 ```
         feed gas 1-10 torr ──►┌───────────────┐
