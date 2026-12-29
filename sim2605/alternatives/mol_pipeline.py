@@ -10,6 +10,12 @@ Sanity check of the hyperfine formula on the H atom (1420 MHz).
 Run with .venvqc/bin/python (pyscf). For actinides (UCl4 etc.) the same pipeline
 needs relativistic methods (DIRAC/ORCA 4-component or DKH/SOC-DFT) — heavier.
 """
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)   # sim2605 root (sim.py, wigner.py)
+os.chdir(HERE)             # outputs land next to this script
+
 import json
 import numpy as np
 from pyscf import gto, scf, tdscf
@@ -100,8 +106,7 @@ R["tau_rad_ns"] = tau * 1e9
 # ---------- feed into the separation model ----------
 # Hund's case (a): ground 4Delta (S=3/2, Lambda=3) -> approximate Jg = Lambda+S = 4.5
 # working transition DeltaLambda=0.. use Jm = Jg+1 = 5.5; I(57Fe) = 1/2
-import sys
-sys.path.insert(0, ".")
+
 from sim import System   # system python has numpy/scipy; run pipeline with venvqc? need scipy — installed
 from scipy.linalg import expm
 Jg, Jm, I = 4.5, 5.5, 0.5

@@ -7,6 +7,12 @@ W2: RF-assisted pi - RF - pi (same phase): optimize RF area / addressed transiti
 W3: steady-state broadband optical pumping with spontaneous decay (CPT dark states):
     Lindblad steady state, S_ss = rho_mm(I=0)/rho_mm(I>0).
 """
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)   # sim2605 root (sim.py, wigner.py)
+os.chdir(HERE)             # outputs land next to this script
+
 import json
 import numpy as np
 from scipy.linalg import expm, eig

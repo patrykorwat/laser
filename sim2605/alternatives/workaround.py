@@ -19,6 +19,12 @@ Candidates that drop essential elements:
   W3  single-pulse dark-state (CPT) pumping when ng > nm (Jg > Jm): I=0 fully excited
       by a pi pulse (Pm=1); I>0 partially pumped into dark ground states (Pm<1).
 """
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)   # sim2605 root (sim.py, wigner.py)
+os.chdir(HERE)             # outputs land next to this script
+
 import json
 import numpy as np
 from scipy.linalg import expm

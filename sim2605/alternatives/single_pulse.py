@@ -8,6 +8,12 @@ Computes:
   - Monte-Carlo single pulse with area jitter (collisions during 1 ps are ~2e-8, negligible)
   - resulting S and single-pass xp
 """
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)   # sim2605 root (sim.py, wigner.py)
+os.chdir(HERE)             # outputs land next to this script
+
 import json
 import numpy as np
 from scipy.linalg import expm

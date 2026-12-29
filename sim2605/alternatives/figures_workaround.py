@@ -1,4 +1,10 @@
 """Figures for the patent-workaround section of REPORT.md."""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)   # sim2605 root (sim.py, wigner.py)
+os.chdir(HERE)             # outputs land next to this script
+
 import json
 import numpy as np
 import matplotlib
