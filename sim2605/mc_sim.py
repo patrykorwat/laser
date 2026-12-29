@@ -1,5 +1,10 @@
 """Monte-Carlo verification of the theses under realistic noise.
 
+NOTE (post-review): this MC models the PATENTED pi-tau-pi^dagger Ramsey ECHO
+(dark interval tau, detuning/collision noise during it) — NOT the W1 single-pulse
+design. W1 area-jitter robustness is in single_pulse.py (analytic sin^2(delta/2) +
+20000-shot MC); collisions during a 1 ps pulse are ~2e-8..2e-5, negligible.
+
 Batched over N trajectories (numpy; uses torch/CUDA automatically if available —
 run on the 2xGB10 DGX Spark with torch installed to scale N up).
 

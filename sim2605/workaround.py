@@ -1,5 +1,9 @@
 """Patent work-around candidates for arXiv:2605.00959 / US 63/974,702, 63/996,961.
 
+NOTE (post-review): Pm_dephased_scan_area() here implements the two-pulse ECHO
+(pulse - full dephasing - reversed pulse), i.e. the PATENTED sequence, not the W1
+single 2pi pulse. True W1 numbers: single_pulse.py / results_single.json.
+
 Patented (per the paper): broadband Ramsey sequence pi - tau - pi^dagger with a dark
 interval tau, selectivity from failure of the echo due to hyperfine dephasing, trapping
 in the excited (metastable) manifold.

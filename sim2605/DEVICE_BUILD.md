@@ -6,6 +6,8 @@
 
 **Regulatory notice:** Enrichment of fissile isotopes (e.g. uranium) is strictly regulated (IAEA safeguards, national NRC/export-control regimes). This outline is for licensed, safeguarded facilities only.
 
+**STATUS (post-review, 2026-12-29): RESEARCH CONCEPT — not yet a credible engineering project.** The quantum mechanism and its simulations are verified and cross-checked (§1, §6, §9), but the *device* remains a hypothesis until (a) a real carrier molecule is spectroscopically validated against the model's assumptions and (b) the separation step and metastable survival are measured on that molecule — see §9 items 1 and 6. Do not fund a build before those two measurements exist.
+
 All numbers below are from the verified simulation in this repo (`sim.py`, `verify.py`, `workaround.py`, `alt_study*.py`, `mc_sim.py`; results in `results*.json`).
 
 ---
@@ -174,7 +176,7 @@ TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions t
 
 A critical review of this document raised six points. Current status of each:
 
-1. **Carrier molecule not yet identified.** Correct. UF₆ is diamagnetic (U(VI), 5f⁰6d⁰) and was used only as the isotope-pair example. Candidates with an open f-shell and vapor pressure: **UCl₄, UF₅ (U), FeCl₃ vapor (⁵⁷Fe)**. Required: measured electronic states with ΔJ = 0,±1 dipole pair, gap 0.1–1 eV, hyperfine constants, m-state lifetime. **Open — first experimental task.**
+1. **Carrier molecule not yet identified.** Correct. UF₆ is diamagnetic (U(VI), 5f⁰6d⁰; cf. Dau et al., J. Chem. Phys. 2012) and was used only as the isotope-pair example. Candidates with an open f-shell and vapor pressure: **UCl₄, UF₅ (U), FeCl₃ vapor (⁵⁷Fe)**. Acceptance criteria before this counts as solved (all must be *measured*, not assumed): (a) gas-phase absorption/emission spectrum showing a dipole-allowed |g,Jg⟩→|m,Jm⟩ pair with ΔJ = 0,±1 and gap 0.1–1 eV; (b) open valence shell (paramagnetic ground state, e.g. U(IV) 5f²/U(V) 5f¹ — not U(VI) 5f⁰); (c) measured hyperfine constants A,B for both states (sets c_rms and the 2π calibration); (d) m-state lifetime ≫ 10 ns (Laporte-suppressed intra-configuration f–f preferred); (e) vapor pressure ≥ ~1 torr at ≤ 400 K; (f) ionization potential / dissociation threshold below the separation photon energy. **Open — first experimental task; until then the (Jg,Jm,I) = (4,5,7/2) numbers are a model case, not a prediction for a real molecule.**
 2. **W1 was earlier computed with the dephased-echo formula (mislabeled).** Fixed: `single_pulse.py` / `results_single.json` compute the true single pulse, U = exp(−iπV) only — Pm(I>0) = 0.43–0.65 (0.5545 for 4,5,7/2), Pm(I=0) = 2.3e-32 at 2π.
 3. **Noise MC (`mc_sim.py`) modeled the two-pulse echo sequence, not W1.** Correct — that MC quantifies the *patented* scheme. For W1 the residual is analytic: Pm(I=0) = sin²(δ/2) from area jitter (MC in `single_pulse.py`: σ_area = 0.01 rad → 2.5e-5 → xp = 99.36%; 0.02 → 97.5%; 0.05 → 86.4%), and collisions during a 1 ps pulse are ~2e-5 at 3 torr — negligible.
 4. **"99.4%" claim.** Now consistent, with the caveat spelled out: xp = 99.36% holds **iff σ_area ≤ 0.01 rad**; the earlier 87–89% figure mixed the echo-sequence MC residual (4.9e-4 at 1% intensity noise) into the single-pulse spec.
