@@ -7,7 +7,7 @@
 ## Scope, caveats and review notes
 
 1. **Simulation correctness ≠ physical-model validity.** Everything above is verified *within the paper's model* (machine-precision cross-checks vs QuTiP). That the equations are solved correctly does not prove a real molecule realizes the assumed level scheme. The 99.4% single-pass figure is a **conditional in-model result** (requires σ_area ≤ 0.01 rad pulse-area control, Pm(I>0) ≈ 0.55, ideal separation step), not a measurement.
-2. **UF₆ is used only for kinetics** (molar mass → v_rel = 190 m/s, collision rates). Neutral UF₆ is closed-shell/diamagnetic (U(VI), 5f⁰6d⁰) and is **not** the working molecule. Carrier candidates with an open shell: UCl₄/UF₅ vapor (U), FeCl₃ vapor (⁵⁷Fe); a QC pipeline demo (PySCF, `../alternatives/mol_pipeline.py` → `../alternatives/results_mol.json`) and a separation-step model (`../alternatives/separation_sim.py` → `../alternatives/results_separation.json`) exist, but spectroscopic validation on a real carrier is still open (see DEVICE_BUILD.md §9).
+2. **UF₆ is used only for kinetics** (molar mass → v_rel = 190 m/s, collision rates). Neutral UF₆ is closed-shell/diamagnetic (U(VI), 5f⁰6d⁰) and is **not** the working molecule. Carrier candidates with an open shell: UCl₄/UF₅ vapor (U), FeCl₃ vapor (⁵⁷Fe); a QC pipeline demo (PySCF, `../w1_w2_w3/mol_pipeline.py` → `../w1_w2_w3/../w1_w2_w3/results_mol.json`) and a separation-step model (`../w1_w2_w3/separation_sim.py` → `../w1_w2_w3/../w1_w2_w3/results_separation.json`) exist, but spectroscopic validation on a real carrier is still open (see DEVICE_BUILD.md §9).
 3. **Patents:** US 63/974,702, 63/996,961 (and 64/074,653) are *provisional* applications — not examined, no published claims, not granted patents. As of 2026-12-29 no non-provisional counterparts claiming their priority are publicly visible (searched Google Patents/WIPO); they would typically appear ~12–14 months after the provisional filing. The only public Cortex Fusion patents concern *fusion* (WO2023158458A2, WO2025207152A2), not enrichment. The W1/W2/W3 section below is a **design-around hypothesis, not a freedom-to-operate opinion**; claim scope of the future non-provisionals is unknown and may be broader than the paper. Note also: the arXiv preprint (2026-05-01) is a public disclosure — prior art against later filings and a potential bar to foreign patents; the company website presenting it as "peer-reviewed science" is misleading (arXiv is a preprint server).
 4. **Three separate tracks, not one:** (a) physics mechanism — verified in-model; (b) device — hypothesis until a real carrier molecule and separation cross-sections are measured; (c) IP — unverified portfolio; monitor USPTO Patent Center / Google Patents for the non-provisional publications and get a real FTO opinion before any deployment.
 
@@ -64,8 +64,8 @@ So the claim "a few torr → Pcoll ~ 1e-4 → >90%" is off by 2–3 orders of ma
 
 ## Molecule & separation pipeline (review items 1 and 6, simulated)
 
-- **`../alternatives/mol_pipeline.py`** (PySCF 2.5.0 in `.venvqc`, Python 3.12): UHF + TDA on a demo open-shell molecule **FeH** (Fe: I=0 isotopes ⁵⁴,⁵⁶,⁵⁸ vs ⁵⁷Fe I=1/2): ground quartet (S²=4.7, spin contamination noted); Fermi-contact hyperfine at ⁵⁷Fe **A ≈ −136 MHz** (formula calibrated on H atom: 1285 vs 1420 MHz, finite-basis accuracy); working TDA transition **3.78 eV (328 nm), f = 0.094, d = 2.55 D**, radiative lifetime **τ ≈ 17 ns** (single channel). Fed into the separator model (Jg=4.5, Jm=5.5, I=1/2, A_HF=0.136 GHz): **Pm(I>0) = 0.443 at the single 2π pulse, Pm(I=0) = 2.3e-32** (`../alternatives/results_mol.json`). For real actinide carriers (UCl₄/UF₅) the same pipeline needs relativistic SOC methods (DIRAC/ORCA) — heavier but standard.
-- **`../alternatives/separation_sim.py`** (review item 6): rate model of the separation step after the 2π pulse — ionization of m with σ_ion = 1e-21 m² at 1e9 W/cm² (k_ion ≈ 40/ns) collects the trapped population; **xp = 99.37%** even with only τ_m = 1 µs and a 100 ns delay (`../alternatives/results_separation.json`). Lifetime requirement: τ_m > 100× the separation delay for <1% loss (10 ns delay ⇒ τ_m > 1 µs — easily met by Laporte-suppressed f–f states; a *bright* 17 ns state like the FeH demo would not survive a 1–10 ns delay, so the pipeline must select dark/metastable transitions).
+- **`../w1_w2_w3/mol_pipeline.py`** (PySCF 2.5.0 in `.venvqc`, Python 3.12): UHF + TDA on a demo open-shell molecule **FeH** (Fe: I=0 isotopes ⁵⁴,⁵⁶,⁵⁸ vs ⁵⁷Fe I=1/2): ground quartet (S²=4.7, spin contamination noted); Fermi-contact hyperfine at ⁵⁷Fe **A ≈ −136 MHz** (formula calibrated on H atom: 1285 vs 1420 MHz, finite-basis accuracy); working TDA transition **3.78 eV (328 nm), f = 0.094, d = 2.55 D**, radiative lifetime **τ ≈ 17 ns** (single channel). Fed into the separator model (Jg=4.5, Jm=5.5, I=1/2, A_HF=0.136 GHz): **Pm(I>0) = 0.443 at the single 2π pulse, Pm(I=0) = 2.3e-32** (`../w1_w2_w3/../w1_w2_w3/results_mol.json`). For real actinide carriers (UCl₄/UF₅) the same pipeline needs relativistic SOC methods (DIRAC/ORCA) — heavier but standard.
+- **`../w1_w2_w3/separation_sim.py`** (review item 6): rate model of the separation step after the 2π pulse — ionization of m with σ_ion = 1e-21 m² at 1e9 W/cm² (k_ion ≈ 40/ns) collects the trapped population; **xp = 99.37%** even with only τ_m = 1 µs and a 100 ns delay (`../w1_w2_w3/../w1_w2_w3/results_separation.json`). Lifetime requirement: τ_m > 100× the separation delay for <1% loss (10 ns delay ⇒ τ_m > 1 µs — easily met by Laporte-suppressed f–f states; a *bright* 17 ns state like the FeH demo would not survive a 1–10 ns delay, so the pipeline must select dark/metastable transitions).
 
 ## Numerical-verification evidence (`crosscheck.py`, `mc_sim.py`)
 
@@ -97,7 +97,7 @@ Yes — this is real numerical simulation, cross-checked at machine precision:
 
 ## Patent work-around (US 63/974,702, 63/996,961, 64/074,653 — Cortex Fusion Systems)
 
-The paper discloses that the method is patented. The provisionals are unpublished, but the disclosed invention is specific: a **broadband Ramsey sequence π–τ–π† with a dark interval τ, selectivity from the failure of the spin echo under hyperfine dephasing, trapping in the excited manifold**. The candidates below each drop at least one essential element; all are verified with the same simulation framework (`../alternatives/workaround.py`, `../alternatives/results_workaround.json`):
+The paper discloses that the method is patented. The provisionals are unpublished, but the disclosed invention is specific: a **broadband Ramsey sequence π–τ–π† with a dark interval τ, selectivity from the failure of the spin echo under hyperfine dephasing, trapping in the excited manifold**. The candidates below each drop at least one essential element; all are verified with the same simulation framework (`../w1_w2_w3/workaround.py`, `../w1_w2_w3/../w1_w2_w3/results_workaround.json`):
 
 | Candidate | Sequence | Drops | Pm(I=0) | Pm(I>0) best |
 |---|---|---|---|---|
@@ -108,23 +108,23 @@ The paper discloses that the method is patented. The provisionals are unpublishe
 
 **Why W1 is attractive beyond design-around:** with no dark interval, the collisional floor is set by the pulse duration t_p = 2π/Ω (ps), not by τ (ns) — Pcoll shrinks ~400× at the same pressure. Numerically (UF6, 300 K, kinetic σd): at 3 torr with Ω/2π = 1 THz (1 ps pulse), xp = **99.4%** in a single pass; at 10 torr and 200 GHz, xp = 90.4%. This also fixes the patented scheme's enrichment problem (above) at ordinary pressures.
 
-![W1: single 2pi pulse](../alternatives/figs/fig_workaround_2pi.png)
+![W1: single 2pi pulse](../w1_w2_w3/figs/fig_workaround_2pi.png)
 
-![Work-around comparison](../alternatives/figs/fig_workaround_compare.png)
+![Work-around comparison](../w1_w2_w3/figs/fig_workaround_compare.png)
 
-![W1 enrichment vs pressure](../alternatives/figs/fig_workaround_enrichment.png)
+![W1 enrichment vs pressure](../w1_w2_w3/figs/fig_workaround_enrichment.png)
 
 **Fallback (W4):** narrowband hyperfine-resolved excitation (cw laser with linewidth ≪ A_HF, tuned to the single I=0 line) — classical prior art (e.g. US5443702A era), not touching the broadband/Ramsey claims, at the cost of giving up ultrafast lasers.
 
-### Detailed study of the alternatives (`../alternatives/alt_study.py`, `../alternatives/alt_study2.py`, `results_alt*.json`)
+### Detailed study of the alternatives (`../w1_w2_w3/alt_study.py`, `../w1_w2_w3/alt_study2.py`, `../w1_w2_w3/results_alt*.json`)
 
-- **W1 (single 2π pulse), full model with H_free during the pulse:** Pm(I=0) = 2e-32 at *every* Ω (analytic: U = −I); Pm(I>0) = **0.55** (4,5,7/2), **0.59** (2,3,5/2), flat for Ω/2π ≳ 5–10 GHz. **Correction:** the first W1 table in `../alternatives/workaround.py` mistakenly used the dephased *echo* formula; the true single-pulse impulsive values (`../alternatives/single_pulse.py`, `../alternatives/results_single.json`) are Pm(I>0) = **0.43–0.65** at 2π (0.649 for (1,2,1/2), 0.5545 for (4,5,7/2)). Area tolerance: Pm(I=0) = sin²(δ/2) exactly — σ_area = 0.01 rad → 2.5e-5 → S ≈ 2.2e4 → xp = 99.36% (MC, 20000 shots); σ = 0.05 rad → 6.2e-4 → xp = 86.4%. Collisions during a 1 ps pulse: ~2e-5 at 3 torr (negligible).
+- **W1 (single 2π pulse), full model with H_free during the pulse:** Pm(I=0) = 2e-32 at *every* Ω (analytic: U = −I); Pm(I>0) = **0.55** (4,5,7/2), **0.59** (2,3,5/2), flat for Ω/2π ≳ 5–10 GHz. **Correction:** the first W1 table in `../w1_w2_w3/workaround.py` mistakenly used the dephased *echo* formula; the true single-pulse impulsive values (`../w1_w2_w3/single_pulse.py`, `../w1_w2_w3/../w1_w2_w3/results_single.json`) are Pm(I>0) = **0.43–0.65** at 2π (0.649 for (1,2,1/2), 0.5545 for (4,5,7/2)). Area tolerance: Pm(I=0) = sin²(δ/2) exactly — σ_area = 0.01 rad → 2.5e-5 → S ≈ 2.2e4 → xp = 99.36% (MC, 20000 shots); σ = 0.05 rad → 6.2e-4 → xp = 86.4%. Collisions during a 1 ps pulse: ~2e-5 at 3 torr (negligible).
 - **W2 (RF-assisted π–RF–π, same phase):** optimizing RF area / band / small τ gives Pm(I>0) up to **0.65** (1,2,1/2), 0.59 (2,3,5/2), 0.55 (4,5,7/2); Pm(I=0) = 0 exactly for all RF parameters (U_RF = 0 for I=0, and two same-phase π pulses give U1² = −I).
 - **W3 (cw broadband optical pumping + spontaneous decay, CPT):** Lindblad steady state — for systems with ng > nm (Jg > Jm, e.g. (5,4,9/2), (3,2,5/2)) dark states exist and the I>0 population is pumped entirely into them: Pm(I>0) → ~1e-10 while Pm(I=0) = 0.5 (saturated two-level), i.e. **S_ss ~ 10⁹–10¹¹** — essentially perfect selectivity in steady state with *no pulses at all* (cw broadband drive). For ng = nm (no dark states) S_ss = 1 — CPT needs ng > nm. Practical note: needs a decay channel fast enough to pump (Γ ≳ kHz–MHz), i.e. a non-metastable transition, and the separation step must act within the m-state lifetime.
 
-![W1 vs Rabi frequency](../alternatives/figs/fig_alt_w1_omega.png)
+![W1 vs Rabi frequency](../w1_w2_w3/figs/fig_alt_w1_omega.png)
 
-![W3 CPT steady-state selectivity](../alternatives/figs/fig_alt_w3_cpt.png)
+![W3 CPT steady-state selectivity](../w1_w2_w3/figs/fig_alt_w3_cpt.png)
 
 *Caveat:* claim language of the provisionals is not public (non-provisionals typically publish ~18 months after filing); the table above is a design-around against the *disclosed* invention. A formal freedom-to-operate review is recommended once the published claims are available. W1/W2/W3 differ in essential elements (no Ramsey sequence / no dark interval / no time-reversed second pulse / RF selectivity element), which is the standard basis for arguing non-infringement or a narrow reading of the claims.
 

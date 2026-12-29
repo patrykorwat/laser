@@ -1,5 +1,5 @@
 """W1 corrected: SINGLE 2*pi pulse with H_free during the pulse (no echo!),
-plus figures for the alternatives study."""
+plus figures for the w1_w2_w3 study."""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(os.path.dirname(HERE), 'sim2605')  # sim2605/ (sim.py, wigner.py)

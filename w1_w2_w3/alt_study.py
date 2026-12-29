@@ -1,4 +1,4 @@
-"""Detailed study of the patent work-around alternatives (W1/W2/W3).
+"""Detailed study of the patent work-around w1_w2_w3 (W1/W2/W3).
 
 W1: single broadband 2*pi pulse -- finite-Omega full-model check, Pm(I=0) exactness,
     area scan around even multiples of pi, best systems.

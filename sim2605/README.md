@@ -29,11 +29,11 @@ wigner.py                  exact Wigner 6j (Racah), sympy-checked
 sim.py                     the paper's model (6j couplings, H_drive/H_free, Ramsey sequence)
 verify.py                  Table I, I=0 exactness, Fig 2a/2b, enrichment -> results.json
 crosscheck.py              QuTiP 5.4.0 cross-check (.venv)
-workaround.py              W1/W2/W3 candidate mechanisms
-single_pulse.py            true single 2π pulse + area-jitter MC (../alternatives/results_single.json)
-separation_sim.py          separation-step (ionization) model (../alternatives/results_separation.json)
-mol_pipeline.py            PySCF molecule→parameters pipeline (.venvqc, ../alternatives/results_mol.json)
-alt_study*.py, optimize*.py, mc_sim.py, extend_scan.py   scans, noise MC, cron worker
+../w1_w2_w3/             W1/W2/W3 alternative mechanisms (code, results, figures)
+single_pulse.py            true single 2π pulse + area-jitter MC (../w1_w2_w3/results_single.json)
+separation_sim.py          separation-step (ionization) model (../w1_w2_w3/results_separation.json)
+mol_pipeline.py            PySCF molecule→parameters pipeline (.venvqc, ../w1_w2_w3/results_mol.json)
+optimize*.py, mc_sim.py, extend_scan.py   scans, noise MC, cron worker (audit); W1/W2/W3 studies live in ../w1_w2_w3/
 figures*.py, make_drawings.py   figure/drawing generators
 figs/                      all figures incl. engineering drawings (device_*.png)
 results*.json              all numerical results
@@ -45,7 +45,7 @@ LICENSES.md + LICENSE-*     licensing policy and full license texts
 
 ```bash
 python3 verify.py        # reproduce Table I + Fig 2a/2b + enrichment audit
-python3 ../alternatives/single_pulse.py  # alternative W1: single 2π pulse, Pm(I=0)=0 exact
+python3 ../w1_w2_w3/single_pulse.py  # alternative W1: single 2π pulse, Pm(I=0)=0 exact
 .venv/bin/python crosscheck.py   # QuTiP cross-check (needs: python3 -m venv .venv && .venv/bin/pip install qutip)
 ```
 
