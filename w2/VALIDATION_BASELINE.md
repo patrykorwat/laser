@@ -1,6 +1,8 @@
 # W2 VALIDATION BASELINE (stage 0 — frozen state)
 
-**License:** CC BY 4.0. Frozen at commit `9c741d5` (plus infra commit following it).
+**License:** CC BY 4.0. Frozen at two commits:
+- `9c741d5f454547a22c646c16f63017fa6dc5ed0a` — immutable-snapshot audit, strict comparator, full-state convergence;
+- `e8dcd2c2b35e66dba13210fcce854acda61da22e` — fail-fast env validation, NaN/Inf rejection, tolerance schema, audit manifest, ROADMAP, this baseline.
 
 ## What is frozen
 

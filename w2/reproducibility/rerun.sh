@@ -29,8 +29,14 @@ echo "python3 $PY_VER (snapshot expects $PY_WANT)"
 if [ -n "$PY_WANT" ] && [ "$PY_VER" != "$PY_WANT" ]; then
   echo "ENV MISMATCH: python $PY_VER != $PY_WANT"; exit 1
 fi
+REQTXT="$REF/w2/reproducibility/requirements.txt"
+# #21: the audited snapshot MUST declare the complete pin set; missing entry = FAIL
+for pkg in numpy scipy; do
+  grep -qE "^${pkg}==[0-9]" "$REQTXT" || { echo "PIN MISSING in audited snapshot: $pkg"; exit 1; }
+done
 PINS=()
-while IFS= read -r pin; do PINS+=("$pin"); done < <(grep -E '^(numpy|scipy)==' "$REF/w2/reproducibility/requirements.txt")
+while IFS= read -r pin; do PINS+=("$pin"); done < <(grep -E '^(numpy|scipy)==' "$REQTXT" || true)
+[ "${#PINS[@]}" -eq 2 ] || { echo "INCOMPLETE pin set (${#PINS[@]} entries)"; exit 1; }
 for pin in "${PINS[@]}"; do
   pkg="${pin%%==*}"; want="${pin#*==}"
   have="$(python3 -c "import $pkg; print($pkg.__version__)")"
@@ -39,7 +45,7 @@ for pin in "${PINS[@]}"; do
 done
 
 cd "$NEW/w2"
-SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py"
+SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py reproducibility/test_compare.py"
 STATUSFILE="$NEW/w2/reproducibility/script_status.txt"; : > "$STATUSFILE"
 FAIL=0
 for s in $SCRIPTS; do

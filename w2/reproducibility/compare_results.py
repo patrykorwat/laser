@@ -1,9 +1,10 @@
-"""Strict structural + numeric comparison of two w2 result trees (issues #12/#14).
+"""Strict structural + numeric comparison of two w2 result trees (issues #12/#14/#17/#18).
 
 - recursive through dicts AND lists (element-wise, index-checked);
 - strict JSON types: bool is never treated as a number (True != 1 here);
-- per-observable tolerances: leaves whose name contains trace/loss/herm/eig/dev/pass
-  use atol=1e-9 (solver diagnostics), everything else rtol=1e-6, atol=1e-12;
+- NaN/Infinity rejected at parse time (parse_constant) and via math.isfinite (#17);
+- per-observable tolerances from the explicit OBSERVABLE_TOLERANCES schema
+  (exact path suffixes; diagnostics atol=1e-9), default rtol=1e-6/atol=1e-12 (#18);
 - non-numeric leaves must match exactly.
 
 Usage: compare_results.py REF_DIR NEW_DIR   (exit 0 = PASS)
@@ -29,7 +30,8 @@ def _reject_const(x):
 
 
 def load_json_strict(path):
-    return json.load(open(path), parse_constant=_reject_const)
+    with open(path) as f:
+        return json.load(f, parse_constant=_reject_const)
 
 
 def is_num(x):
