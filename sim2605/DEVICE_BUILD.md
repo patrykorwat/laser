@@ -135,7 +135,7 @@ TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions t
 
 | Parameter | Requirement | Why |
 |---|---|---|
-| Spectral bandwidth | **≥ ~0.5 THz** (pulse ≤ ~900 fs); any fs laser qualifies (100 fs ⇒ ~4.4 THz) | impulsive regime: Ω/2π ≥ 5–50 GHz over a ~1 GHz hyperfine spread — Pm(I>0) flat, Pm(I=0)=0 exact for any Ω |
+| Spectral bandwidth | **≥ ~0.5 THz**; in wavelength terms (Δλ = λ²Δν/c): ≥ **1.1 nm @ 800 nm**, ≥ **1.8 nm @ 1030 nm**, ≥ **0.2 nm @ 343 nm** (0.5 THz ↔ ~880 fs transform-limited; any fs laser qualifies: 100 fs ⇒ ~4.4 THz ⇒ ~9.4 nm @ 800 nm) | impulsive regime: Ω/2π ≥ 5–50 GHz over a ~1 GHz hyperfine spread — Pm(I>0) flat, Pm(I=0)=0 exact for any Ω |
 | Pulse energy @ w0 = 100 µm, d = 1 D | **≈ 1.6 nJ (100 fs) – 16 nJ (1 ps)** per pulse | E = ℏΩ/d ≈ 2e8 V/m ⇒ I ≈ 5e9 W/cm² × area × t_p |
 | Pulse area | **2π ± 0.01 rad** on c_rms, actively stabilized | Pm(I=0) = sin²(δ/2): 6e-4 @ δ=0.05 rad → hold δ ≤ 0.01 rad |
 | Repetition rate | 1 kHz–1 MHz (throughput ∝ rep rate) | ~3e14 molecules/pulse at 3 torr |
@@ -159,6 +159,14 @@ TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions t
 **Separation (2nd) laser:** any broadband source below the 0.1–1 eV electronic gap — e.g. the same 1030 nm/800 nm laser or its harmonics, or an OPA tuned just below the gap; mJ-class is ample for photoionization of the trapped fraction.
 
 **Area stabilization loop:** pickoff photodiode → area meter → motorized waveplate/attenuator feedback; reference via a two-level test cell (I=0 surrogate, e.g. even-even isotopologue fluorescence null). Hold 2π ± 0.01 rad; δI/I ≤ 1% across the beam (top-hat shaper).
+
+**Bandwidth ↔ wavelength ↔ pulse duration (Gaussian, Δν·Δt ≈ 0.441):**
+
+| Δν | Δλ @ 343 nm | Δλ @ 515 nm | Δλ @ 800 nm | Δλ @ 1030 nm | transform-limited Δt |
+|---|---|---|---|---|---|
+| 0.5 THz (minimum) | 0.20 nm | 0.44 nm | 1.07 nm | 1.77 nm | ~880 fs |
+| 1 THz | 0.39 nm | 0.88 nm | 2.13 nm | 3.54 nm | ~440 fs |
+| 4.4 THz (100 fs class) | 1.73 nm | 3.89 nm | 9.39 nm | 15.6 nm | ~100 fs |
 
 ---
 *CC BY-SA 4.0 — share and adapt with attribution; derivatives under the same license.*
