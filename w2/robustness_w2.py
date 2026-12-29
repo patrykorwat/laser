@@ -65,7 +65,7 @@ class W2:
         t_pi = np.pi / self.Om
         return expm(-1j * (0.5 * self.Om * self.H0 + self.Hf) * t_pi)
 
-    def run(self, rf_area, tau=1e15, with_decay=False):
+    def run(self, rf_area, tau=1e15, with_decay=False, rtol=1e-9):
         self.n_emit_expected_RF = 0.0   # reset: no stale state on object reuse
         U1 = self.U_optical_pi()
         rho = U1 @ self.rho0 @ U1.conj().T
@@ -90,7 +90,9 @@ class W2:
                 dn = G * float(np.real(np.trace(Pm @ r)))   # spontaneous-emission events
                 return np.concatenate([dr.ravel(), [dn]])
             y0 = np.concatenate([rho.ravel(), [0.0]])
-            sol = solve_ivp(f, [0, t_rf], y0, method="DOP853", rtol=1e-9, atol=1e-11)
+            sol = solve_ivp(f, [0, t_rf], y0, method="DOP853", rtol=rtol, atol=1e-11)
+            if not sol.success:
+                raise RuntimeError(f"solve_ivp failed: {sol.message}")
             rho = sol.y[:-1, -1].reshape(self.N, self.N)
             self.n_emit_expected_RF = float(np.real(sol.y[-1, -1]))
         else:

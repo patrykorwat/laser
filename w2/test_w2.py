@@ -170,20 +170,17 @@ K = sum((L.conj().T @ L for L in Ls), np.zeros((w2c.N, w2c.N), complex))
 dev = np.max(np.abs(K - Gc * w2c.Pm))
 check("lindblad_jump_rate_closure", dev < 1e-12, f"max |K - Gamma*P_m| = {dev:.2e}")
 
-# 8. full-dim solver convergence (issue #4): decay run at rtol 1e-9 vs 1e-11
-import robustness_w2 as _rw
-from scipy.integrate import solve_ivp as _sivp
-w2f = rw.W2(4, 5, 3.5, Om_GHz=50.0)
+# 8. full-dim solver CONVERGENCE (issue #4): same decay run at rtol 1e-9 vs 1e-11
 ra = 3.85
-# reference at rtol 1e-11 via a short RF segment (10 ns) to keep runtime sane
-p9, _, _ = w2f.run(ra, tau=17.2, with_decay=True)
-w2g = rw.W2(4, 5, 3.5, Om_GHz=50.0)
-# monkey-patch rtol by re-running the internal segment manually is complex; instead compare
-# two public runs (deterministic) and a shorter-tau consistency: Pm(tau=1e6) close to unitary value
+p9, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=17.2, with_decay=True, rtol=1e-9)
+p11, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=17.2, with_decay=True, rtol=1e-11)
+check("full_dim_solver_convergence_rtol", abs(p9 - p11) < 1e-6,
+      f"Pm(rtol=1e-9)={p9:.8f} vs Pm(rtol=1e-11)={p11:.8f}, diff={abs(p9-p11):.2e}")
+# consistency: tau=1 ms decay vs unitary (expected diff ~ Gamma*t_RF = 67.7ns/1e6ns = 6.8e-5)
 pU, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=1e15)
 pM, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=1e6, with_decay=True)
-check("full_dim_tau_1ms_near_unitary", abs(pM - pU) < 0.02,
-      f"Pm(tau=1ms, decay)={pM:.4f} vs unitary {pU:.4f} (small difference expected: ~Gamma*t_RF={17.2**-1*67.7:.4f})")
+check("full_dim_tau_1ms_near_unitary", abs(pM - pU) < 1e-3,
+      f"Pm(tau=1ms, decay)={pM:.6f} vs unitary {pU:.6f}; expected ~Gamma*t_RF={67.7/1e6:.2e}")
 
 R["all_pass"] = all(v["pass"] for v in R["tests"].values())
 json.dump(R, open(OUT, "w"), indent=1)

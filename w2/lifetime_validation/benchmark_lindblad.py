@@ -51,7 +51,7 @@ for name, rho0 in [("pure_excited", np.outer(e, e)),
           f"min_eig={mineig:.1e} -> {'PASS' if case_ok else 'FAIL'}")
 # driven benchmark (issue #5): resonant drive H = (Om/2) sx, decay Gamma;
 # analytic steady state rho_ee^ss = s / (2(1+s)) with s = 2 Om^2 / Gamma^2 (on resonance)
-Om = 4.0 * np.sqrt(G)          # s = 2*16 = 32
+Om = 4.0 * G                  # Rabi freq in rad/ns; s = 2*Om^2/G^2 = 32
 s = 2 * Om**2 / G**2
 sx = np.array([[0, 1], [1, 0]], dtype=complex)
 def f(t, y):
@@ -62,6 +62,7 @@ def f(t, y):
 rho0 = np.outer(g, g).astype(complex)
 T = 20.0 / G
 sol = solve_ivp(f, [0, T], rho0.ravel(), method="DOP853", rtol=1e-9, atol=1e-11)
+assert sol.success, sol.message
 r = sol.y[:, -1].reshape(N, N)
 pe_ss_num = float(np.real(r[1, 1])); pe_ss_ana = s / (2 * (1 + s))
 dss = abs(pe_ss_num - pe_ss_ana)

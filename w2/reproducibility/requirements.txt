@@ -1,3 +1,4 @@
-# w2 scripts need only numpy + scipy (Python 3.12+ recommended; developed on 3.14)
-numpy>=1.26,<3
-scipy>=1.13,<2
+# Pinned environment for w2 scripts (issue #12) — developed and audited on:
+# Python 3.14.4, darwin-arm64
+numpy==2.4.5
+scipy==1.16.3
