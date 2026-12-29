@@ -14,6 +14,22 @@
 | 8 | Separation step: purity vs yield | purity xp = 99.37% (U-model case) **with yield 0.54 @1 ns delay falling to 0.07 @100 ns**; FeH-model case kept separate (xf = 0.02119); σ_ion = 1e-21 m² is an assumption; collisions during delay included | `results_separation.json` |
 | 9 | QC molecule pipeline (FeH) | runs; A_HF(⁵⁷Fe) ≈ −136 MHz (H-atom calibration 1285 vs 1420 MHz — ~10% basis error, no core corr.); S² = 4.72 vs 3.75 (spin contamination); transition 3.78 eV, f=0.094, d=2.55 D, τ_rad ≈ 17 ns; FeH Pm(I>0)=0.4559 at 2π. A_HF enters only at finite Ω (impulsive Pm is A_HF-independent — by design) | `results_mol.json` |
 
+## Robustness budget and cooling (`robustness.py` → `results_robust.json`, `cooling_combined.py` → `results_cooling.json`)
+
+Full M-resolved model with decay, reference point (4,5,7/2), Ω/A_g = 10, τ = 1 µs, xf = 0.007 → **baseline xp = 58.8%** (Pm(I=0)=1.2e-3, Pm(I>0)=0.253). Each perturbation applied separately:
+
+| Perturbation | xp | Note |
+|---|---|---|
+| collisions 0.1 / 1 / 3 / 10 torr | 53.7 / 30.4 / 15.7 / 6.1 % | need ≲ 0.1 torr |
+| Doppler 300 K, U-like (500 nm, σ_D = 0.163 GHz), Ω/A=10 | **1.2 %** | σ_D ≫ Ω/2π ≈ 0.3 GHz — kills selectivity |
+| Doppler 300 K, FeH-like (328 nm, σ_D = 0.64 GHz) | 1.3 % | same |
+| Zeeman 0.5 / 5 / 50 G | 58.8 / 58.1 / 0.9 % | shield to ≲ 5 G |
+| polarization impurity 1e-4 / 1e-3 / 1e-2 / 0.1 | 57.9 / 51.0 / 22.8 / 3.5 % | need ≲ 1e-3 |
+| Gaussian pulse, same area | 60.8 % | harmless |
+| isotope shift, laser on I=0 line | Pm(I=0) unchanged | only I>0 yield changes |
+
+**Does cooling help? YES — decisively** (independently re-verified here, GH quadrature, Ω/A=10): σ_D = 0.163 GHz (300 K) → xp 1.15 %; σ_D = 0.016 GHz (~3 K beam) → **57.5 %**; σ_D = 0.005 GHz (~0.3 K) → **58.8 %** (= baseline). Below σ_D ≈ 16 MHz Doppler is negligible vs Ω/2π ≈ 0.3 GHz. Combined all-perturbations case: 300 K → xp 4.8 %; cooled to 10 MHz → 46.6 %. Caveats (from the audit): perturbations were applied one-at-a-time (combined effect ≥ each, but not formally bounded); collision model is phenomenological (dephasing Lindblad, √γ P_m convention); GH quadrature converges (5→15 nodes: 0.139→0.115); polarization-impurity normalization convention needs documenting; no real molecule spectrum yet.
+
 ## Bottom line for W1
 
 The core thesis (2π pulse separates I=0 from I>0 with Pm(I=0)=0) is **validated in the scalar and stretched-state full-M models**, but **conditional**: it requires (i) area control σ ≤ 0.01 rad, (ii) a true two-level (stretched σ⁺) or scalar-F situation — generic polarization gives Pm(I=0) ≈ 0.24, (iii) beam amplitude uniformity ~0.16% (top-hat), (iv) a metastable m state surviving the separation delay, (v) a real carrier molecule (still open). All are in-model statements; none are experimental yet.

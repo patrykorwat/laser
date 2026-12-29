@@ -117,7 +117,7 @@ Baseline: Pm(I=0) = 1.25e-3, Pm(I>0) = 0.253, S = 202, **xp = 58.8%**.
 
 **Findings**
 1. The dominant killers are **Doppler broadening** (σ_D ≈ 0.16–0.64 GHz is comparable to or larger than the hyperfine-resolved Rabi frequency Ω/2π ≈ 0.3 GHz needed for any I>0/I=0 contrast) and **collisions**.
-   Doppler could be addressed only by a molecular beam/cooling (not modelled), Zeeman by shielding, polarization by ≥10³ purity.
+   Doppler is addressed by cooling: `cooling_combined.py` → `results_cooling.json` — σ_D ≤ 16 MHz (few-K molecular beam) restores the baseline xp ≈ 58.8% at Ω/A=10 (300 K gives xp = 1.2%). Zeeman by shielding, polarization by ≥10³ purity.
 2. At the large Ω/A where Doppler is tolerable the hyperfine contrast itself vanishes (Pm(I>0) → 0.002): **there is no operating point in this model with both high contrast and Doppler tolerance.**
 3. The combined budget is worse than any single row (effects add to Pm(I=0)); the 58.8% baseline is therefore an **upper bound** inside the model.
 
