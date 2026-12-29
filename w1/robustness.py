@@ -12,21 +12,26 @@ import numpy as np
 from scipy.integrate import solve_ivp
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.chdir(HERE)
 from full_M_model import hfs, dipole, spin_ops
+from quadrupole import hq
 
 XF = 0.007
 KB = 1.380649e-23; C = 2.99792458e8; AMU = 1.66053907e-27
 
 
 def evolve(Jg, Jm, I, Om_over_A=10.0, tau=1000.0, Ag=0.03, Am=0.025, gamma_coll=0.0, delta=0.0,
-           Bgauss=0.0, eps_pol=0.0, shape="square", eta_loss=0.0, area=2 * np.pi):
+           Bgauss=0.0, eps_pol=0.0, shape="square", eta_loss=0.0, area=2 * np.pi, Bq_over_A=0.0):
     nI = int(round(2 * I + 1)); ng = int(2 * Jg + 1) * nI; nm = int(2 * Jm + 1) * nI; N = ng + nm
     d1 = dipole(Jg, Jm, I, 1); c = d1.max()
-    Dm = d1 + eps_pol * (dipole(Jg, Jm, I, 0) + dipole(Jg, Jm, I, -1))
+    # eps_pol: TOTAL intensity fraction of the impurity (pi + sigma-) relative to sigma+; amplitude sqrt(frac/2) each
+    ea = np.sqrt(eps_pol / 2.0)
+    Dm = d1 + ea * (dipole(Jg, Jm, I, 0) + dipole(Jg, Jm, I, -1))
     D = np.kron(Dm / c, np.eye(nI))
     H0 = np.zeros((N, N)); H0[ng:, :ng] = D; H0[:ng, ng:] = D.T
     Hf = np.zeros((N, N))
     if I > 0:
         Hf[:ng, :ng] = 2 * np.pi * hfs(Jg, I, Ag); Hf[ng:, ng:] = 2 * np.pi * hfs(Jm, I, Am)
+    if Bq_over_A and I > 0:   # electric-quadrupole hyperfine, B_m = 1.5 B_g
+        Hf[:ng, :ng] += 2 * np.pi * hq(Jg, I, Bq_over_A * Ag); Hf[ng:, ng:] += 2 * np.pi * hq(Jm, I, 1.5 * Bq_over_A * Ag)
     if Bgauss:   # Zeeman, assumed g_g = 1.0, g_m = 1.2 ; 1.4 MHz/G per unit g
         zg = 2 * np.pi * 1.4e-3 * Bgauss
         Hf[:ng, :ng] += zg * 1.0 * np.kron(np.diag(spin_ops(Jg)[3]), np.eye(nI))
@@ -38,7 +43,8 @@ def evolve(Jg, Jm, I, Om_over_A=10.0, tau=1000.0, Ag=0.03, Am=0.025, gamma_coll=
     for q in (-1, 0, 1):
         L = np.zeros((N, N)); L[:ng, ng:] = np.sqrt((1 - eta_loss) * G) * np.kron(dipole(Jg, Jm, I, q).T, np.eye(nI)); Ls.append(L)
     if gamma_coll > 0:
-        Ls.append(np.sqrt(gamma_coll) * Pm)
+        # gamma_coll = collision rate [1/ns]; L = sqrt(2*gamma) P_m  =>  optical coherence decays at exactly gamma_coll
+        Ls.append(np.sqrt(2.0 * gamma_coll) * Pm)
     Gam = sum((L.conj().T @ L for L in Ls), np.zeros((N, N))) + eta_loss * G * Pm   # loss = trace-decreasing
     rho0 = np.zeros((N, N), complex); e = np.zeros((int(2 * Jg + 1),) * 2); e[0, 0] = 1
     rho0[:ng, :ng] = np.kron(e, np.eye(nI) / nI)
@@ -100,8 +106,11 @@ if __name__ == "__main__":
     for B in [0.5, 5, 50]:
         R["zeeman"][str(B)] = pair(Bgauss=B); show(f"Zeeman B={B} G (g=1.0/1.2 assumed)", R["zeeman"][str(B)])
     R["polarization"] = {}
-    for fr in [1e-4, 1e-3, 1e-2, 1e-1]:      # intensity fraction of pi+sigma- relative to sigma+
-        R["polarization"][str(fr)] = pair(eps_pol=np.sqrt(fr)); show(f"polarization impurity {fr:g}", R["polarization"][str(fr)])
+    for fr in [1e-4, 1e-3, 1e-2, 1e-1]:      # total intensity fraction of pi+sigma- relative to sigma+
+        R["polarization"][str(fr)] = pair(eps_pol=fr); show(f"polarization impurity {fr:g}", R["polarization"][str(fr)])
+    R["quadrupole_with_decay"] = {}
+    for BA in [0.013, 0.3, 1.0]:
+        R["quadrupole_with_decay"][str(BA)] = pair(Bq_over_A=BA); show(f"quadrupole+decay B/A={BA}", R["quadrupole_with_decay"][str(BA)])
     R["gaussian_pulse"] = pair(shape="gauss"); show("Gaussian pulse (same area)", R["gaussian_pulse"])
     R["extra_decay_channel"] = {}
     for eta in [0.01, 0.1, 0.5]:

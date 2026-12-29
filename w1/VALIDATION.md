@@ -1,0 +1,19 @@
+# W1 validation — thesis-by-thesis status across all W1 analyses
+
+**License:** CC BY 4.0 ([../LICENSES.md](../LICENSES.md)). All scripts rerun on 2026-12-29; results in `results_*.json`.
+
+| # | Thesis | Status | Evidence |
+|---|---|---|---|
+| 1 | Single 2π pulse: Pm(I=0) = 0 exactly | **TRUE in the scalar F-model** (2.3e-32, any Ω); **TRUE in the full M-resolved model for a stretched σ⁺ (true two-level) state** (2.3e-32 at all Ω/A, `results_fullM.json`) | `single_pulse.py`, `full_M_model.py` |
+| 2 | Same, for generic polarization / M-spread | **FALSE beyond the scalar model**: π-polarization with uniform M_J gives Pm(I=0) = 0.2357 (full M model), linear pol. rms-calibrated 0.2196 (`results_msub.json`) → S ≈ 2.5, xp ≈ 1.7%. W1 needs a **stretched-state σ⁺ scheme** (optical pumping into M=±J) or scalar-model conditions | `full_M_model.py` (4,5,3.5) pi_q0 vs stretched |
+| 3 | Pm(I>0) = 0.43–0.65 at 2π | **TRUE in F-only model** (0.5545 for 4,5,7/2, flat Ω/2π ≳ 5 GHz); full-M model gives 0.22–0.27 at Ω/A ~ 1–10 with unpolarized nuclear spin — **initial-state convention matters** (thermal-F vs unpolarized-I); reconcile before device claims | `results_single.json` vs `results_fullM.json` |
+| 4 | Area error δ ⇒ Pm(I=0) = sin²(δ/2) | **TRUE** (analytic two-level; MC confirms: σ=0.01 rad → 2.5e-5 → xp 99.36%) | `results_single.json` W1_mc_area_jitter |
+| 5 | Beam spatial profile matters | **TRUE**: Gaussian TEM00 calibrated on axis — aperture/w0 = 0.05 keeps Pm(I=0)=2.1e-5 but uses only 0.5% of beam power; aperture 0.2 → Pm(I=0)=5e-3, xp 43%. Required amplitude uniformity for 0.01 rad: **0.16%** → top-hat shaper mandatory | `results_msub.json` C |
+| 6 | Rotational distribution | single-J fraction at 300 K: 15% (FeH, B=6.5 cm⁻¹), 0.6% (B=0.01 cm⁻¹) — but per the paper every R is an independent subspace with the same (Jg,Jm,I), so this limits *per-line* rate, not selectivity | `results_msub.json` D + paper §Robustness |
+| 7 | Slow pulse + decay during pulse (Lindblad) | internal checks pass (trace/herm/min-eig ~1e-17); Pm(I=0)=2.3e-32 without decay; with τ_rad = 17.2 ns decay the trapped fraction is reduced — see `results_slow.json`; separation lifetime rule τ_m > 100×delay | `slow_pulse_decay.py`, `results_slow.json` |
+| 8 | Separation step: purity vs yield | purity xp = 99.37% (U-model case) **with yield 0.54 @1 ns delay falling to 0.07 @100 ns**; FeH-model case kept separate (xf = 0.02119); σ_ion = 1e-21 m² is an assumption; collisions during delay included | `results_separation.json` |
+| 9 | QC molecule pipeline (FeH) | runs; A_HF(⁵⁷Fe) ≈ −136 MHz (H-atom calibration 1285 vs 1420 MHz — ~10% basis error, no core corr.); S² = 4.72 vs 3.75 (spin contamination); transition 3.78 eV, f=0.094, d=2.55 D, τ_rad ≈ 17 ns; FeH Pm(I>0)=0.4559 at 2π. A_HF enters only at finite Ω (impulsive Pm is A_HF-independent — by design) | `results_mol.json` |
+
+## Bottom line for W1
+
+The core thesis (2π pulse separates I=0 from I>0 with Pm(I=0)=0) is **validated in the scalar and stretched-state full-M models**, but **conditional**: it requires (i) area control σ ≤ 0.01 rad, (ii) a true two-level (stretched σ⁺) or scalar-F situation — generic polarization gives Pm(I=0) ≈ 0.24, (iii) beam amplitude uniformity ~0.16% (top-hat), (iv) a metastable m state surviving the separation delay, (v) a real carrier molecule (still open). All are in-model statements; none are experimental yet.
