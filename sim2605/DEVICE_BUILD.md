@@ -82,5 +82,52 @@ Expected headline numbers: Pm(I=0) = 0 exactly; Pm(I>0) = 0.46–0.59 (W1), ≤ 
 - [ ] IP: FTO review against US 63/974,702 / 63/996,961 / 64/074,653 and family before deployment
 - [ ] regulatory: IAEA/national licensing for any fissile-material enrichment
 
+## 8. Device sketches and subsystem details
+
+### 8.1 Block diagram
+
+![Device block diagram](figs/device_schematic.png)
+
+```
+ULTRAFAST LASER ──► AREA CONTROL ──► BEAM SHAPING ──► [GAS CELL] ──► SEP. LASER ──► TOF/plates ──► COLLECTOR A (I>0 product)
+Ti:sapph/Yb/fiber   2pi +-0.01 rad    top-hat w0=100um   1-10 torr        broadband < gap    extraction      COLLECTOR B (I=0 tails)
+BW~1 THz, 1 kHz     dI/I <= 1%        Brewster windows    L=10 cm          delay 1-10 ns                     (pumped away)
+     │                                                                                                          ▲
+     └─ diagnostics: fluorescence Pm(I>0)~0.5, residual Pm(I=0)~1e-4, pressure, profiler, area meter ────────────┘
+GAS HANDLING (vaporizer, MFC, feed) ──► cell ──► turbopumps + cold trap (base < 1e-6 torr)
+```
+
+### 8.2 Gas-cell cross-section and timing
+
+![Gas cell cross-section and timing](figs/device_cell.png)
+
+```
+        feed gas 1-10 torr ──►┌───────────────┐
+                              │  ===========►  │── beam (2π pulse, w0=100 µm)
+   CaF2 window (Brewster) ──►│   GAS CELL    │──► CaF2 window
+   L = 10 cm, stainless      │  P = 1-10 torr│    ions (m-state, I>0) extracted upward
+                              └───────┬───────┘    neutrals (I=0) → turbopump/cold trap
+                                      ▼
+                              interaction volume V = π w0² L ≈ 3.1e-9 m³
+
+TIMING: |2π pulse|─── 1-10 ns ───|separation pulse|──► ions to collector
+        t_p = 2π/Ω (1-20 ps)      NO dark interval (that is the patented scheme)
+```
+
+### 8.3 Subsystem specification
+
+| Subsystem | Specification |
+|---|---|
+| Excitation laser | mode-locked Ti:sapphire / Yb:YAG / fiber; bandwidth ≥ 1 THz (Ω/2π ≥ 50 GHz suffices, sim flat from ~5 GHz over 1 GHz hyperfine spread); rep rate 1 kHz–1 MHz; pulse energy ≈ 16 nJ (1 ps, w0 = 100 µm, d = 1 D) – 0.3 mJ (20 ps); average power mW–W class |
+| Area stabilization | calibrate 2π on c_rms = √(Σc²/n_ch) via 6j coefficients (`wigner.py`); hold 2π ± 0.01 rad (Pm(I=0) = sin²(δ/2) ≤ 1e-5) |
+| Beam shaping | top-hat, w0 = 100 µm, δI/I ≤ 1 % (MC: residual Pm(I=0) ≈ 4.9e-4 at 1 %) |
+| Gas cell | stainless steel, L = 10 cm, CaF2/BaF2 Brewster windows, P = 1–10 torr, 300 K, differential pumping to turbopumps, base < 1e-6 torr |
+| Feed | volatile compound of the target even-Z element (e.g. UF6 at 0.7% ²³⁵U for the demo case); vaporizer + mass-flow control |
+| Separation stage | second broadband pulse below the 0.1–1 eV gap, delayed 1–10 ns: photoionization or dissociation of the m-state (I>0) population |
+| Ion optics | pulsed extraction plates / TOF; collector A = I>0 product, collector B = I=0 tails |
+| Diagnostics | fluorescence imaging of Pm(I>0) ≈ 0.5, residual Pm(I=0) ≈ 10⁻⁴, pressure gauge, beam profiler, pulse-area meter |
+| Throughput | V_int ≈ 3.1e-9 m³ at 3 torr → N ≈ 3e14 molecules/pulse; at 1 kHz ≈ 3e17 s⁻¹ ≈ **15 g/day (UF6)**; scales linearly with rep rate and cell length |
+| Expected assay | S ≈ Pm(I>0)/Pm(I=0) ≈ 0.5/1e-4 ≈ 5e3 (limited by beam noise) → **xp ≈ 99%+ from 0.7% feed, single pass** (P·t_p budget: Pcoll ≈ 2e-5 at 3 torr, 1 ps) |
+
 ---
 *CC BY-SA 4.0 — share and adapt with attribution; derivatives under the same license.*
