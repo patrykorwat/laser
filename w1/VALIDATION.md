@@ -30,6 +30,27 @@ Full M-resolved model with decay, reference point (4,5,7/2), Ω/A_g = 10, τ = 1
 
 **Does cooling help? YES — decisively** (independently re-verified here, GH quadrature, Ω/A=10): σ_D = 0.163 GHz (300 K) → xp 1.15 %; σ_D = 0.016 GHz (~3 K beam) → **57.5 %**; σ_D = 0.005 GHz (~0.3 K) → **58.8 %** (= baseline). Below σ_D ≈ 16 MHz Doppler is negligible vs Ω/2π ≈ 0.3 GHz. Combined all-perturbations case: 300 K → xp 4.8 %; cooled to 10 MHz → 46.6 %. Caveats (from the audit): perturbations were applied one-at-a-time (combined effect ≥ each, but not formally bounded); collision model is phenomenological (dephasing Lindblad, √γ P_m convention); GH quadrature converges (5→15 nodes: 0.139→0.115); polarization-impurity normalization convention needs documenting; no real molecule spectrum yet.
 
+## Conventions and interpretation corrections (review round 2)
+
+- **`xp` means the idealized optical product fraction** (`xp_ideal`), computed from the
+  modeled optical selectivity S via Eq. (2) — it assumes perfect collection of the
+  excited fraction and an ideal separation step. It is **not** a product assay; the code
+  does not model recovery, transport, collector losses or chemistry. 58.8% is the
+  in-model baseline, **not a proven upper bound**: `robustness.py` applies one
+  perturbation at a time; a combined scenario exists only in `results_cooling.json`
+  (300 K + all → xp 4.8%; cooled 10 MHz + all → 46.6%).
+- **Doppler at high Ω:** relative selectivity survives (Ω/A=100: S = 11.9) but the
+  absolute excited yield collapses (Pm(I>0) = 0.0022) — trade-off, not zero contrast.
+- **Quadrupole:** `quadrupole.py` is unitary-only and assumes B_m = 1.5·B_g (model
+  assumption, not computed). Decay-inclusive point added (`test_main_system.py`):
+  at B_q = A, τ→∞, Ω/A=10: Pm(I>0) 0.2521 → 0.2410 (−4%), Pm(I=0) ~ 1.3e-9.
+- **Conventions fixed in code:** polarization impurity uses amplitude √(fr/2) per
+  component (total intensity fr); collision Lindblad uses √(2γ_coll)·P_m so optical
+  coherence decays exactly at the collision rate γ_coll.
+- **Regression tests now cover the main system** (4,5,7/2): `test_main_system.py` —
+  6/6 PASS (solver convergence 3e-12, trace 5.6e-17, Hermiticity 1.3e-16, PSD min-eig
+  −1.1e-17, Lindblad→unitary 6.4e-10, quadrupole+decay) → `results_test_main.json`.
+
 ## Bottom line for W1
 
 The core thesis (2π pulse separates I=0 from I>0 with Pm(I=0)=0) is **validated in the scalar and stretched-state full-M models**, but **conditional**: it requires (i) area control σ ≤ 0.01 rad, (ii) a true two-level (stretched σ⁺) or scalar-F situation — generic polarization gives Pm(I=0) ≈ 0.24, (iii) beam amplitude uniformity ~0.16% (top-hat), (iv) a metastable m state surviving the separation delay, (v) a real carrier molecule (still open). All are in-model statements; none are experimental yet.
