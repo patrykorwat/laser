@@ -14,7 +14,7 @@ Each variant folder has its own README, code, results and figures and imports th
 
 - **Abstract model (current):** `w2/` — π–RF–π on an abstract (J_g,J_m,I) system; results are model claims, reproducible via `w2/reproducibility/rerun.sh <SHA>`.
 - **Historical results:** `w1/` full-M chain and `w2/rf_assisted.py` F-only results — kept, labeled HISTORICAL in `w2/VALIDATION_BASELINE.md`; not current predictions.
-- **Real-system candidates under review:** atomic ²³⁵U (⁷M₇, 16900 cm⁻¹, τ=232±25 ns) — parameters partially unverified; issues #24 open #25 open #26 open #27 closed #28 open #29 open #30 open; `w2/results_atomic_U235.json` (d3ff4ab) is a literature-parameter scan with A(7M7) unverified (#30) — not a validated device result.
+- **Real-system candidates under review:** atomic ²³⁵U (⁷M₇, 16900 cm⁻¹, τ=232±25 ns) — parameters partially unverified; issues #24 closed #25 open #26 open #27 closed #28 open #29 open #30 closed; `w2/results_atomic_U235.json` (d3ff4ab) is a literature-parameter scan with A(7M7) unverified (#30) — not a validated device result.
 - **Withdrawn results:** the `3ccce32` atomic-U JSONs (wrong isotope/level assignments) were removed in `a390518`; see `w2/lifetime_validation/ATOMIC_U235_PROVENANCE_AUDIT.md`.
 - **Unconfirmed properties:** any real-carrier lifetime, branching ratios, absolute dipole moments — see `w2/lifetime_validation/EVIDENCE_LEDGER.csv` (MISS-*/TBD rows).
 

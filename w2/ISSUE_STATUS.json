@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list",
+ "generated": "via gh issue list after closing #24/#30",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -24,13 +24,13 @@
   "21": "CLOSED",
   "22": "CLOSED",
   "23": "CLOSED",
-  "24": "OPEN",
+  "24": "CLOSED",
   "25": "OPEN",
   "26": "OPEN",
   "27": "CLOSED",
   "28": "OPEN",
   "29": "OPEN",
-  "30": "OPEN",
+  "30": "CLOSED",
   "31": "CLOSED",
   "32": "CLOSED",
   "33": "CLOSED"

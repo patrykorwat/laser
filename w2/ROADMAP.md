@@ -14,7 +14,7 @@ supported by published literature, and which remain hypotheses?**
 |---|---|
 | 1. Code verification — does the code solve the equations? | substantially complete (`test_w2.py` 12/12, `test_compare.py` 5/5) |
 | 2. Mathematical validation — consistent and stable model? | in progress (stage 1 audit open) |
-| 3. Literature-based validation — parameters match published knowledge? | not completed (#6, #24 open #25 open #26 open #27 closed #28 open #29 open #30 open) |
+| 3. Literature-based validation — parameters match published knowledge? | not completed (#6 open; #24 closed; #25 open; #26 open; #27 closed; #28 open; #29 open; #30 closed) |
 | 4. Predictive validation — robust to uncertainties and alternative models? | not completed (stage 5 open) |
 | 5. Experimental validation | out of scope (no lab) |
 
