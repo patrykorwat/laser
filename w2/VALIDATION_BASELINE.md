@@ -26,6 +26,6 @@
 ## Known open items (tracked as GitHub issues)
 
 - #3 (P0): spontaneous emission during the optical pulses not yet in the solver (quantified as upper bound Γ·t_pi; ~Γ·t_pi/2 for ideal π).
-- #6 (P1) CLOSED as formally-unknown: literature review (`lifetime_validation/LITERATURE_REVIEW.md`, `EVIDENCE_LEDGER.csv`) found no candidate with all W2 requirements; 17.2 ns = FeH TDA computation, 1 µs = model assumption.
+- #6 (P1) OPEN: literature review (`lifetime_validation/LITERATURE_REVIEW.md`, `EVIDENCE_LEDGER.csv`) found no candidate with all W2 requirements; 17.2 ns = FeH TDA computation, 1 µs = model assumption. Atomic-U candidate (7M7 16900 cm-1) identified but not validated (#24-#30 open).
 
 Any published number must cite the commit and the class above.

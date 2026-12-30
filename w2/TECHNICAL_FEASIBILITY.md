@@ -4,6 +4,12 @@
 (audited), `97b0de8` (stage-1 docs). **Export-control gate:** EU 2021/821 — no device-level
 uranium-enrichment parameters are optimized here; this study assesses the *mechanism* only.
 
+**Publication split (per the export-control gate):** the *public* methodological report covers
+model structure, validation, reproducibility and uncertainty analysis. Any device-level technical
+details (pulse energies, beam geometry, enrichment-cycle parameters) are kept out of this
+repository and would require a formal export-control review (EU 2021/821) before any public
+release. This document deliberately contains mechanism-level statements only.
+
 ## Question
 
 Can the W2 sequence (optical π → RF on m-manifold hyperfine → optical π, same phase)

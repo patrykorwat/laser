@@ -5,7 +5,7 @@
 ## Finding (confirmed)
 
 Commit `3ccce32` shipped `results_atomic_U235.json` / `results_atomic_U235_OmA10.json` that
-were **hand-assembled from log lines**, not written by the committed code:
+were **not reproducible from the committed source; exact origin not established**:
 
 - `decay_tau232_Om50GHz.n_emit_total = null` — impossible from `round(f1["n_emit_total"], 5)`;
   `n_emit_RF` key missing entirely.

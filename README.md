@@ -10,6 +10,14 @@ Other directories are assorted older experiments and documents; see each folder 
 
 Each variant folder has its own README, code, results and figures and imports the model from `sim2605/`.
 
+## Status of variants (do not mix classes)
+
+- **Abstract model (current):** `w2/` — π–RF–π on an abstract (J_g,J_m,I) system; results are model claims, reproducible via `w2/reproducibility/rerun.sh <SHA>`.
+- **Historical results:** `w1/` full-M chain and `w2/rf_assisted.py` F-only results — kept, labeled HISTORICAL in `w2/VALIDATION_BASELINE.md`; not current predictions.
+- **Real-system candidates under review:** atomic ²³⁵U (⁷M₇, 16900 cm⁻¹, τ=232±25 ns) — parameters partially unverified; issues #24–#30 open; `w2/results_atomic_U235.json` is a literature-parameter scan, not a validated device result.
+- **Withdrawn results:** the `3ccce32` atomic-U JSONs (wrong isotope/level assignments) were removed in `a390518`; see `w2/lifetime_validation/ATOMIC_U235_PROVENANCE_AUDIT.md`.
+- **Unconfirmed properties:** any real-carrier lifetime, branching ratios, absolute dipole moments — see `w2/lifetime_validation/EVIDENCE_LEDGER.csv` (MISS-*/TBD rows).
+
 ## License
 
 Docs/data/figures **CC BY 4.0**, code **Apache-2.0** — see [LICENSES.md](LICENSES.md) for the policy and full license texts.

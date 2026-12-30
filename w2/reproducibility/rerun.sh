@@ -45,7 +45,7 @@ for pin in "${PINS[@]}"; do
 done
 
 cd "$NEW/w2"
-SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py reproducibility/test_compare.py"
+SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py"
 STATUSFILE="$NEW/w2/reproducibility/script_status.txt"; : > "$STATUSFILE"
 FAIL=0
 for s in $SCRIPTS; do
