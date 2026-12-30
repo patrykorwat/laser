@@ -71,6 +71,11 @@
    "detail": "Pm(tau=1ms, decay) vs unitary: diff < 1e-3 (expected ~Gamma*t_RF=6.8e-5)",
    "Pm_tau1ms": 0.7855169624490218,
    "Pm_unitary": 0.7855270530464683
+  },
+  "parallel_scan_equals_serial": {
+   "pass": true,
+   "detail": "Pool.map result identical (order + values) to sequential _unitary_point on the same tasks",
+   "max_abs_dPm": 0.0
   }
  },
  "all_pass": true

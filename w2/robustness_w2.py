@@ -15,8 +15,15 @@ Output: results_w2_fullM.json
 
 `n_emit_expected_RF` = EXPECTED number of spontaneous emissions over the RF segment only,
 N = ∫ Γ·Tr(P_m ρ) dt (ensemble expectation, NOT a per-trajectory photon counter; it equals
-the emission probability during that segment). Decay during the optical pulses is NOT
-modelled (unitary U1) — see lifetime_validation/lindblad_validation.md (issue #3).
+the emission probability during that segment).
+
+Two decay scopes exist and must not be confused:
+  - W2.run(..., with_decay=True): decay ONLY during the RF segment; the two optical
+    pi pulses are unitary (U1, U2). n_emit_expected_RF covers the RF segment only.
+  - run_full_lindblad(...): Lindblad decay in ALL THREE segments (optical pi, RF,
+    optical pi); reports n_emit_total / n_emit_optical / n_emit_RF.
+See lifetime_validation/lindblad_validation.md (issue #3) and results_w2_fullM.json ->
+decay_all_segments for the comparison of the two scopes.
 """
 import os, sys, json
 import numpy as np
@@ -176,17 +183,24 @@ def _agg_scan(res):
 
 
 if __name__ == "__main__":
-    from multiprocessing import Pool
+    from multiprocessing import get_context
+    Pool = get_context("fork").Pool  # fork: forkserver is unreliable in some containers
     R = {}
     systems = [(4, 5, 3.5), (1, 2, 0.5), (2, 3, 2.5), (1, 2, 8.5), (4, 5, 0)]
     ras = [float(x) for x in np.linspace(0.2, 2 * np.pi, 16)]
     # (a) unitary full-M RF-area scan, broadband optical pi (Om/2pi = 50 GHz) and Om/A=10
     #     (parallel over systems x rf-areas; per-point results are deterministic)
-    with Pool() as pool:
-        res50 = pool.map(_unitary_point,
-                         [(Jg, Jm, I, dict(Om_GHz=50.0), ra) for (Jg, Jm, I) in systems for ra in ras])
-        resA = pool.map(_unitary_point,
-                        [(Jg, Jm, I, dict(Om_over_A=10.0), ra) for (Jg, Jm, I) in systems for ra in ras])
+    serial = "--serial" in sys.argv   # debug / cross-environment comparison mode
+    nproc = min(8, os.cpu_count() or 1)
+    tasks50 = [(Jg, Jm, I, dict(Om_GHz=50.0), ra) for (Jg, Jm, I) in systems for ra in ras]
+    tasksA = [(Jg, Jm, I, dict(Om_over_A=10.0), ra) for (Jg, Jm, I) in systems for ra in ras]
+    if serial:
+        res50 = [_unitary_point(a) for a in tasks50]
+        resA = [_unitary_point(a) for a in tasksA]
+    else:
+        with Pool(processes=nproc) as pool:
+            res50 = pool.map(_unitary_point, tasks50)
+            resA = pool.map(_unitary_point, tasksA)
     R["unitary_scan_Om50GHz"] = {}
     for key, lst in _agg_scan(res50).items():
         best = max(lst, key=lambda t: t[1])   # first maximum, same as sequential `>` update
@@ -265,8 +279,9 @@ if __name__ == "__main__":
             print(f"(#3) {tag} tau={tau_ns}: full-Lindblad Pm(I>0)={full_i1['Pm']:.4f} "
                   f"Pm(I=0)={full_i0['Pm']:.2e} n_emit_opt={full_i1['n_emit_optical']:.4f} | "
                   f"RF-only Pm(I>0)={rf_i1:.4f} Pm(I=0)={rf_i0:.2e}")
-    # NOTE: the atomic-235U evaluation with literature parameters lives in atomic_u235.py
-    # (results_atomic_U235.json). The earlier block here used wrong isotope/level assignments
-    # (371.28 MHz = U-233 7M7; -68.3457 MHz = 5K5) and was withdrawn (issue #27, commit a390518).
+    # NOTE: atomic-235U evaluation lives only in atomic_u235.py (results_atomic_U235.json,
+    # CONDITIONAL on #30-verified A(7M7)). The earlier block here used withdrawn wrong
+    # isotope/level assignments (371.28 MHz = U-233 7M7; -68.3457 MHz = 5K5) and was removed
+    # (issue #27, commits a390518/8e9badc).
     json.dump(R, open(OUT, "w"), indent=1, default=float)
     print("saved", OUT)

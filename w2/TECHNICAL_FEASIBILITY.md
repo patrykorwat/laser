@@ -36,7 +36,7 @@ separate I=0 from I>0 isotopologues, under realistic physical constraints?
   Doppler-tolerant in-model (`results_w2_fullM.json`).
 - Solver/benchmarks: 12/12 tests, 3/3 benchmarks, full-state convergence 3.9e-10, audit PASS.
 
-## Real-system check: atomic ²³⁵U with literature parameters (`results_atomic_U235.json`, run on spark-27b7)
+## Real-system check: atomic ²³⁵U with literature parameters (`results_atomic_U235.json`, run on ATX 100.115.1.27) — CONDITIONAL: A(7M7) unverified (#30), B omitted (#25); do not cite as validated
 
 Parameters: (J_g,J_m,I)=(6,7,7/2), A_g=−60.559(3) MHz (Opt. Lett. 4, 35 — MEASUREMENT),
 B_g≈4.104 GHz (UNVERIFIED, #30), A_m scanned over the unverified literature range

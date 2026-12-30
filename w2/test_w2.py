@@ -193,6 +193,23 @@ pM, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=1e6, with_decay=True)
 check("full_dim_tau_1ms_near_unitary", abs(pM - pU) < 1e-3,
       "Pm(tau=1ms, decay) vs unitary: diff < 1e-3 (expected ~Gamma*t_RF=6.8e-5)", Pm_tau1ms=float(pM), Pm_unitary=float(pU))
 
+# 9. serial-vs-parallel scan equivalence (issue: parallel regression): same tasks through
+#    _unitary_point sequentially and through Pool must give identical ordered results.
+from multiprocessing import get_context
+Pool = get_context("fork").Pool
+_tasks = [(Jg, Jm, I, dict(Om_GHz=50.0), float(x))
+          for (Jg, Jm, I) in [(4, 5, 3.5), (1, 2, 0.5)] for x in np.linspace(0.2, 2 * np.pi, 5)]
+_ser = [rw._unitary_point(a) for a in _tasks]
+with Pool(processes=min(4, os.cpu_count() or 1)) as _pool:
+    _par = _pool.map(rw._unitary_point, _tasks)
+_seq_ok = len(_ser) == len(_par) and all(
+    a[0] == b[0] and a[1] == b[1] and a[2] == b[2] and a[3] == b[3] and a[4] == b[4]
+    for a, b in zip(_ser, _par))
+_max_dp = max(abs(a[4] - b[4]) for a, b in zip(_ser, _par))
+check("parallel_scan_equals_serial", _seq_ok and _max_dp == 0.0,
+      "Pool.map result identical (order + values) to sequential _unitary_point on the same tasks",
+      max_abs_dPm=float(_max_dp))
+
 R["all_pass"] = all(v["pass"] for v in R["tests"].values())
 json.dump(R, open(OUT, "w"), indent=1)
 print("all_pass:", R["all_pass"], "-> saved", OUT)
