@@ -162,43 +162,53 @@ def doppler_avg(w2, rf_area, sD, nodes=9, **kw):
     return p
 
 
+def _unitary_point(args):
+    Jg, Jm, I, kw, ra = args
+    p, l, _ = W2(Jg, Jm, I, **kw).run(float(ra))
+    return (Jg, Jm, I, float(ra), p)
+
+
+def _agg_scan(res):
+    d = {}
+    for (Jg, Jm, I, ra, p) in res:
+        d.setdefault(f"({Jg},{Jm},{I})", []).append((ra, p))
+    return d
+
+
 if __name__ == "__main__":
+    from multiprocessing import Pool
     R = {}
     systems = [(4, 5, 3.5), (1, 2, 0.5), (2, 3, 2.5), (1, 2, 8.5), (4, 5, 0)]
-    # (a) unitary full-M RF-area scan, broadband optical pi (Om/2pi = 50 GHz)
+    ras = [float(x) for x in np.linspace(0.2, 2 * np.pi, 16)]
+    # (a) unitary full-M RF-area scan, broadband optical pi (Om/2pi = 50 GHz) and Om/A=10
+    #     (parallel over systems x rf-areas; per-point results are deterministic)
+    with Pool() as pool:
+        res50 = pool.map(_unitary_point,
+                         [(Jg, Jm, I, dict(Om_GHz=50.0), ra) for (Jg, Jm, I) in systems for ra in ras])
+        resA = pool.map(_unitary_point,
+                        [(Jg, Jm, I, dict(Om_over_A=10.0), ra) for (Jg, Jm, I) in systems for ra in ras])
     R["unitary_scan_Om50GHz"] = {}
-    for (Jg, Jm, I) in systems:
-        w2 = W2(Jg, Jm, I, Om_GHz=50.0)
-        best = (0.0, 0.2); rows = []
-        for ra in np.linspace(0.2, 2 * np.pi, 16):
-            p, l, _ = w2.run(float(ra))
-            rows.append(dict(rf_area=round(float(ra), 3), Pm=round(p, 6)))
-            if p > best[0]:
-                best = (p, float(ra))
-        R["unitary_scan_Om50GHz"][f"({Jg},{Jm},{I})"] = dict(best_Pm=round(best[0], 5), best_rf_area=round(best[1], 3), rows=rows)
-        print(f"(a) ({Jg},{Jm},{I}) Om/2pi=50GHz: best Pm={best[0]:.4f} at rf_area={best[1]:.2f}")
-    # also at the hyperfine-resolved point Om/A_g = 10 (t_pi = 3.3 ns)
+    for key, lst in _agg_scan(res50).items():
+        best = max(lst, key=lambda t: t[1])   # first maximum, same as sequential `>` update
+        rows = [dict(rf_area=round(ra, 3), Pm=round(p, 6)) for ra, p in lst]
+        R["unitary_scan_Om50GHz"][key] = dict(best_Pm=round(best[1], 5), best_rf_area=round(best[0], 3), rows=rows)
+        print(f"(a) {key} Om/2pi=50GHz: best Pm={best[1]:.4f} at rf_area={best[0]:.2f}")
     R["unitary_scan_OmA10"] = {}
-    for (Jg, Jm, I) in systems:
-        w2 = W2(Jg, Jm, I, Om_over_A=10.0)
-        best = (0.0, 0.2)
-        for ra in np.linspace(0.2, 2 * np.pi, 16):
-            p, l, _ = w2.run(float(ra))
-            if p > best[0]:
-                best = (p, float(ra))
-        R["unitary_scan_OmA10"][f"({Jg},{Jm},{I})"] = dict(best_Pm=round(best[0], 5), best_rf_area=round(best[1], 3))
-        print(f"(a') ({Jg},{Jm},{I}) Om/A=10: best Pm={best[0]:.4f} at rf_area={best[1]:.2f}")
+    for key, lst in _agg_scan(resA).items():
+        best = max(lst, key=lambda t: t[1])
+        R["unitary_scan_OmA10"][key] = dict(best_Pm=round(best[1], 5), best_rf_area=round(best[0], 3))
+        print(f"(a') {key} Om/A=10: best Pm={best[1]:.4f} at rf_area={best[0]:.2f}")
     # (b) decay during RF pulse at the (a) optimum, (4,5,7/2)
     w2 = W2(4, 5, 3.5, Om_GHz=50.0)
     ra = R["unitary_scan_Om50GHz"]["(4,5,3.5)"]["best_rf_area"]
     R["decay_during_RF"] = {}
     for tau_ns in [17.2, 1e3, 1e6]:
         p, l, ne = w2.run(ra, tau=tau_ns, with_decay=True)
-        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6), n_emit_expected_RF=round(ne, 4))
+        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6) + 0.0, n_emit_expected_RF=round(ne, 4))
         print(f"(b) tau={tau_ns} ns: Pm(I>0)={p:.4f} loss={l:.2e} n_emit_expected_RF={ne:.4f}")
     w20 = W2(4, 5, 0, Om_GHz=50.0)
     p0, l0, ne0 = w20.run(ra, tau=17.2, with_decay=True)
-    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6), n_emit_expected_RF=round(ne0, 4))
+    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6) + 0.0, n_emit_expected_RF=round(ne0, 4))
     print(f"(b) I=0 tau=17.2 ns: Pm={p0:.2e} loss={l0:.2e} n_emit_expected_RF={ne0:.4f}")
     # (c) Doppler 300 K at the optimum
     p_d = doppler_avg(W2(4, 5, 3.5, Om_GHz=50.0), ra, 0.163)
@@ -224,7 +234,6 @@ if __name__ == "__main__":
     for key in ["(4,5,3.5)", "(1,2,8.5)"]:
         ra2 = R["unitary_scan_OmA10"][key]["best_rf_area"]
         p_d = doppler_avg(W2(*[float(x) for x in key.strip("()").split(",")], Om_over_A=10.0), ra2, 0.163)
-        I0 = float(key.strip("()").split(",")[2])
         w2i0 = W2(float(key.strip("()").split(",")[0]), float(key.strip("()").split(",")[1]), 0, Om_over_A=10.0)
         p_d0 = doppler_avg(w2i0, ra2, 0.163)
         S = p_d / p_d0 if p_d0 > 0 else None
@@ -234,7 +243,7 @@ if __name__ == "__main__":
         print(f"(c') Doppler 300K Om/A=10 {key}: Pm(I>0)={p_d:.4f} Pm(I=0)={p_d0:.2e} S={S and round(S,1)} xp={xp and round(100*xp,2)}%")
     # issue #3: decay in ALL segments (optical pulses included) vs RF-only decay, both operating points
     R["decay_all_segments"] = {}
-    for tag, kw, ra3 in [("Om50GHz", dict(Om_GHz=50.0), None), ("OmA10", dict(Om_over_A=10.0), None)]:
+    for tag, kw in [("Om50GHz", dict(Om_GHz=50.0)), ("OmA10", dict(Om_over_A=10.0))]:
         w2a = W2(4, 5, 3.5, **kw); w2b = W2(4, 5, 0, **kw)
         ra3 = R["unitary_scan_Om50GHz" if tag == "Om50GHz" else "unitary_scan_OmA10"]["(4,5,3.5)"]["best_rf_area"]
         R["decay_all_segments"][tag] = {}
@@ -256,44 +265,8 @@ if __name__ == "__main__":
             print(f"(#3) {tag} tau={tau_ns}: full-Lindblad Pm(I>0)={full_i1['Pm']:.4f} "
                   f"Pm(I=0)={full_i0['Pm']:.2e} n_emit_opt={full_i1['n_emit_optical']:.4f} | "
                   f"RF-only Pm(I>0)={rf_i1:.4f} Pm(I=0)={rf_i0:.2e}")
-    # atomic 235U with LITERATURE parameters (issue #6 follow-up): 5L6(J=6,I=7/2,A=371.28 MHz)
-    # -> 7M7 16900.386 cm-1 (tau=232+-25 ns, A=-68.3457 MHz), 591.5 nm line
-    R["atomic_U235"] = {"params": {"Jg": 6, "Jm": 7, "I": 3.5, "Ag_GHz": 0.37128, "Am_GHz": -0.0683457,
-                                    "tau_ns": 232.0, "line_nm": 591.5,
-                                    "sources": "LITERATURE_REVIEW.md / EVIDENCE_LEDGER.csv LIT-006/007/011/012"}}
-    AgU, AmU = 0.37128, -0.0683457
-    wU = W2(6, 7, 3.5, Om_GHz=50.0, Ag=AgU, Am=AmU)
-    wU0 = W2(6, 7, 0, Om_GHz=50.0, Ag=AgU, Am=AmU)
-    best = (0.0, 0.2)
-    rows = []
-    for ra in np.linspace(0.2, 2 * np.pi, 16):
-        p, _, _ = wU.run(float(ra)); rows.append(round(p, 5))
-        if p > best[0]:
-            best = (p, float(ra))
-    R["atomic_U235"]["unitary_50GHz"] = dict(best_Pm=round(best[0], 5), best_rf_area=round(best[1], 3), rows=rows)
-    pU0, _, _ = wU0.run(best[1])
-    R["atomic_U235"]["unitary_50GHz"]["Pm_I0"] = pU0
-    print(f"[U235] unitary 50GHz: best Pm(I>0)={best[0]:.4f} @ rf {best[1]:.2f}, Pm(I=0)={pU0:.2e}")
-    R["atomic_U235"]["decay_tau232"] = {}
-    for omtag, kw in [("Om50GHz", dict(Om_GHz=50.0)), ("OmA10", dict(Om_over_A=10.0))]:
-        wa = W2(6, 7, 3.5, Ag=AgU, Am=AmU, **kw); wb = W2(6, 7, 0, Ag=AgU, Am=AmU, **kw)
-        ra = best[1] if omtag == "Om50GHz" else None
-        if ra is None:
-            b2 = (0.0, 0.2)
-            for x in np.linspace(0.2, 2 * np.pi, 16):
-                p, _, _ = wa.run(float(x))
-                if p > b2[0]:
-                    b2 = (p, float(x))
-            ra = b2[1]
-        full1 = run_full_lindblad(wa, ra, 232.0)
-        full0 = run_full_lindblad(wb, ra, 232.0)
-        S = full1["Pm"] / full0["Pm"] if full0["Pm"] > 0 else None
-        xp = S * XF / ((S - 1) * XF + 1) if S else None
-        R["atomic_U235"]["decay_tau232"][omtag] = dict(rf_area=round(ra, 3),
-            Pm_Igt0=round(full1["Pm"], 6), Pm_I0=round(full0["Pm"], 8),
-            n_emit_total=round(full1["n_emit_total"], 5), n_emit_optical=round(full1["n_emit_optical"], 6),
-            S=S and round(S, 2), xp=xp and round(xp, 5))
-        print(f"[U235] {omtag} tau=232ns full-Lindblad: Pm(I>0)={full1['Pm']:.4f} Pm(I=0)={full0['Pm']:.2e} "
-              f"S={S and round(S,1)} xp={xp and round(100*xp,2)}% n_emit_opt={full1['n_emit_optical']:.4f}")
+    # NOTE: the atomic-235U evaluation with literature parameters lives in atomic_u235.py
+    # (results_atomic_U235.json). The earlier block here used wrong isotope/level assignments
+    # (371.28 MHz = U-233 7M7; -68.3457 MHz = 5K5) and was withdrawn (issue #27, commit a390518).
     json.dump(R, open(OUT, "w"), indent=1, default=float)
     print("saved", OUT)
