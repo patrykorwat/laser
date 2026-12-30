@@ -1,0 +1,12 @@
+claim_id,parameter,value,unit,source,evidence_type,uncertainty,limitations
+LIT-001,ThO H3Delta1 radiative lifetime,4.2,+-0.5 ms,Ang et al. PRA 106 022808 (2022); arXiv:2204.05904,MEASUREMENT,+-0.5 ms,molecule not a W2 carrier candidate for U; shown as example of a ms-scale metastable with published lifetime
+LIT-002,U I level 27887 cm-1 lifetime,7.3,ns,Klose 1975 via Corliss J Res NIST 80A 1 (1976); NIST ASD,MEASUREMENT,not stated,delayed coincidence; atomic U allowed line - ns scale
+LIT-003,U I 28650 cm-1 lifetime upper limit,4.5,ns,Corliss 1976 (NIST ASD),LITERATURE (upper limit),n/a,upper limit only
+LIT-004,U I 28811 cm-1 lifetime upper limit,33,ns,Corliss 1976 (NIST ASD),LITERATURE (upper limit),n/a,upper limit only
+LIT-005,FeH g 6Phi lifetime,39,+-2 ns,Balfour et al. far-IR LMR spectroscopy,LITERATURE,+-2 ns,low-lying state; not the A4Delta used in w1/mol_pipeline
+CALC-001,FeH A-X-like transition radiative lifetime,17.2,ns,w1/mol_pipeline.py PySCF TDA (this repo),COMPUTATION,~10% model error (H-atom A_HF calibration off 9.5%),not a measurement; not transferable to any W2 state
+MODEL-001,W2 excited-state tau scan points,17.2 / 1000 / 1e6,ns,w2/robustness_w2.py,MODEL_ASSUMPTION,n/a,sensitivity scan only; NOT properties of any real state
+MODEL-002,hyperfine A_g/A_m,30/25,MHz,w2/robustness_w2.py,MODEL_ASSUMPTION,n/a,abstract system
+MODEL-003,Doppler width 300 K U-like,0.163,GHz,w2/robustness_w2.py (500 nm 377 amu),MODEL_ASSUMPTION,n/a,thermal gas assumption
+MISS-001,W2 carrier molecule,,,,NONE IDENTIFIED,MISSING,n/a,UF6 excluded (closed-shell); central open question #6
+MISS-002,W2-state tau_rad/tau_eff,,, ,NONE,MISSING,n/a,required to close #6; until then all decay rows are model scans
