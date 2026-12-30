@@ -21,6 +21,23 @@
 - Therefore every τ in `results_w2_fullM.json` decay rows is a MODEL_ASSUMPTION scan
   (17.2 ns = FeH TDA computation; 1 µs = arbitrary point).
 
+## Candidate landscape vs W2 requirements (conclusion of issue #6)
+
+W2 needs simultaneously: open-shell (J_g, J_m, I), strong optical g→m, metastable m with
+τ_m ≫ 50 ns, measured hyperfine constants.
+
+| Candidate | Open shell + hyperfine | τ_m ≫ 50 ns | Strong optical line | Verdict |
+|---|---|---|---|---|
+| Atomic U I / ²³⁵U | yes (J=6, I=7/2, A=371.28 MHz ground; ⁵K₅ at 620.323 cm⁻¹, A=−68.35 MHz) | **not established** for a suitable m state | yes (many lines; isotope shift 9.21 GHz for 591 nm U III) | conditional — m-state lifetime MISSING |
+| HfF⁺ | yes (eEDM ion) | yes (Q³Δ₁ τ=2.1 s) | yes | not a U carrier |
+| ThO | yes | yes (H³Δ₁ τ=4.2 ms) | yes | not a U carrier |
+| UF₆ | **no** (closed shell 5f⁰) | — | — | excluded |
+
+**Formal conclusion of #6:** no reviewed candidate simultaneously satisfies all W2
+requirements with published data; the W2-state τ_rad/τ_eff remains **formally unknown**.
+All decay-dependent W2 numbers stay MODEL_ASSUMPTION scans. This is a valid, publishable
+outcome (roadmap stage 8: CONDITIONAL at best).
+
 ## How to extend this review
 
 For each candidate species: pull NIST ASD / HITRAN / ExoMol line lists, A-coefficients,

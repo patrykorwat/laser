@@ -10,3 +10,10 @@ MODEL-002,hyperfine A_g/A_m,30/25,MHz,w2/robustness_w2.py,MODEL_ASSUMPTION,n/a,a
 MODEL-003,Doppler width 300 K U-like,0.163,GHz,w2/robustness_w2.py (500 nm 377 amu),MODEL_ASSUMPTION,n/a,thermal gas assumption
 MISS-001,W2 carrier molecule,,,,NONE IDENTIFIED,MISSING,n/a,UF6 excluded (closed-shell); central open question #6
 MISS-002,W2-state tau_rad/tau_eff,,, ,NONE,MISSING,n/a,required to close #6; until then all decay rows are model scans
+LIT-006,U-235 ground 5L6 hyperfine A (I=7/2),371.28,MHz,osti.gov/etdeweb purl/20417720 (NIST-compilation),LITERATURE,not stated,atomic U has real J=6 I=7/2 hyperfine; A_g scale for any atomic-U model
+LIT-007,HfF+ Q 3Delta1 (v=0 J=1) radiative lifetime,2.1,+-0.1 s,Roussy et al. Science 2023 (eEDM, JILA); arXiv:1401.5423 context,MEASUREMENT,+-0.1 s,metastable with tau >> 50 ns exists in heavy open-shell ion; not a U carrier
+LIT-008,U I metastable 5K5 level 620.323 cm-1 hyperfine A,-68.3457,MHz,NIST U I levels table (physics.nist.gov handbook),LITERATURE,not stated,low-lying metastable even-parity level of atomic U
+LIT-009,U III 591.313 nm isotope shift 238U-235U,921,+-3 mK (=9.21 GHz; ~3.07 GHz/amu),JOSA B 6 2289 (optogalvanic),MEASUREMENT,+-3 mK,isotope shift scale for U lines (relevant to W2 isotope-shift row)
+LIT-010,U I high-lying odd-parity lifetimes (delayed photoionization),see paper,ns,Appl. Phys. B 109 (2013) 10.1007/s00340-013-5711-z,LITERATURE,n/a,pointer for U I lifetime data beyond Corliss 1976
+MISS-003,U I suitable long-lived excited m state with strong g->m transition,,,,NONE ESTABLISHED IN REVIEWED SOURCES,MISSING,n/a,required for atomic-U W2; 620 cm-1 5K5 lifetime not measured in accessible sources
+MISS-004,molecular U carrier with measured A and metastable m,,,,NONE IDENTIFIED,MISSING,n/a,UF6 excluded (closed shell); central conclusion of #6
