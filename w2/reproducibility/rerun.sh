@@ -45,7 +45,7 @@ for pin in "${PINS[@]}"; do
 done
 
 cd "$NEW/w2"
-SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py"
+SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py atomic_u235.py reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py"
 STATUSFILE="$NEW/w2/reproducibility/script_status.txt"; : > "$STATUSFILE"
 FAIL=0
 for s in $SCRIPTS; do
@@ -63,7 +63,7 @@ sha, pyver, fail, ref, new = sys.argv[1:6]
 def sha256(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 files = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
-         "lifetime_validation/benchmark_results.json"]
+         "lifetime_validation/benchmark_results.json", "results_atomic_U235.json"]
 scripts = {}
 for line in open(f"{new}/w2/reproducibility/script_status.txt"):
     s, st = line.split()
