@@ -108,6 +108,48 @@ class W2:
                 self.n_emit_expected_RF)
 
 
+def run_full_lindblad(w2, rf_area, tau, rtol=1e-9):
+    """W2 sequence with Lindblad decay in ALL THREE segments (optical pi, RF, optical pi).
+    Returns dict(Pm, n_emit_total, n_emit_optical, n_emit_RF). Issue #3."""
+    from scipy.integrate import solve_ivp
+    ng, N = w2.ng, w2.N
+    G = 1.0 / tau
+    Pm = w2.Pm
+    Ls = []
+    for q in (-1, 0, 1):
+        L = np.zeros((N, N), complex)
+        L[:ng, ng:] = np.sqrt(G) * np.kron(dipole(w2.Jg, w2.Jm, w2.I, q).T, np.eye(w2.nI))
+        Ls.append(L)
+    Gam = sum((L.conj().T @ L for L in Ls), np.zeros((N, N), complex))
+
+    def step(rho, H, T):
+        def f(t, y):
+            r = y[:-1].reshape(N, N)
+            dr = -1j * (H @ r - r @ H) - 0.5 * (Gam @ r + r @ Gam)
+            for L in Ls:
+                dr += L @ r @ L.conj().T
+            dn = G * float(np.real(np.trace(Pm @ r)))
+            return np.concatenate([dr.ravel(), [dn]])
+        y0 = np.concatenate([rho.ravel(), [0.0]])
+        sol = solve_ivp(f, [0, T], y0, method="DOP853", rtol=rtol, atol=1e-11)
+        if not sol.success:
+            raise RuntimeError(sol.message)
+        return sol.y[:-1, -1].reshape(N, N), float(np.real(sol.y[-1, -1]))
+
+    t_pi = np.pi / w2.Om
+    Om_rf = 2 * np.pi * _RF["om2pi"]
+    t_rf = rf_area / Om_rf
+    H_opt = 0.5 * w2.Om * w2.H0 + w2.Hf
+    H_rf = 0.5 * Om_rf * w2.Hrf + w2.Hf
+    rho = w2.rho0.copy()
+    n1 = 0.0; n2 = 0.0; n3 = 0.0
+    rho, d1 = step(rho, H_opt, t_pi); n1 += d1
+    rho, d2 = step(rho, H_rf, t_rf); n2 += d2
+    rho, d3 = step(rho, H_opt, t_pi); n3 += d3
+    return dict(Pm=float(np.real(np.trace(Pm @ rho))), loss=float(1 - np.real(np.trace(rho))),
+                n_emit_total=n1 + n2 + n3, n_emit_optical=n1 + n3, n_emit_RF=n2)
+
+
 def doppler_avg(w2, rf_area, sD, nodes=9, **kw):
     xs, ws = np.polynomial.hermite_e.hermegauss(nodes); ws = ws / ws.sum()
     p = 0.0
@@ -187,5 +229,29 @@ if __name__ == "__main__":
         R["doppler_300K_OmA10"][key] = dict(Pm_Igt0=round(p_d, 5), Pm_I0=round(p_d0, 8),
                                              S=S and round(S, 2), xp=xp and round(xp, 5), rf_area=ra2)
         print(f"(c') Doppler 300K Om/A=10 {key}: Pm(I>0)={p_d:.4f} Pm(I=0)={p_d0:.2e} S={S and round(S,1)} xp={xp and round(100*xp,2)}%")
+    # issue #3: decay in ALL segments (optical pulses included) vs RF-only decay, both operating points
+    R["decay_all_segments"] = {}
+    for tag, kw, ra3 in [("Om50GHz", dict(Om_GHz=50.0), None), ("OmA10", dict(Om_over_A=10.0), None)]:
+        w2a = W2(4, 5, 3.5, **kw); w2b = W2(4, 5, 0, **kw)
+        ra3 = R["unitary_scan_Om50GHz" if tag == "Om50GHz" else "unitary_scan_OmA10"]["(4,5,3.5)"]["best_rf_area"]
+        R["decay_all_segments"][tag] = {}
+        for tau_ns in [17.2, 1000.0]:
+            full_i1 = run_full_lindblad(w2a, ra3, tau_ns)
+            full_i0 = run_full_lindblad(w2b, ra3, tau_ns)
+            rf_i1, _, ne_rf = w2a.run(ra3, tau=tau_ns, with_decay=True)
+            rf_i0, _, ne0_rf = w2b.run(ra3, tau=tau_ns, with_decay=True)
+            S = full_i1["Pm"] / full_i0["Pm"] if full_i0["Pm"] > 0 else None
+            xp = S * XF / ((S - 1) * XF + 1) if S else None
+            R["decay_all_segments"][tag][str(tau_ns)] = dict(
+                full=dict(Pm_Igt0=round(full_i1["Pm"], 6), Pm_I0=round(full_i0["Pm"], 8),
+                          n_emit_total=round(full_i1["n_emit_total"], 5),
+                          n_emit_optical=round(full_i1["n_emit_optical"], 6),
+                          n_emit_RF=round(full_i1["n_emit_RF"], 5), S=S and round(S, 2),
+                          xp=xp and round(xp, 5)),
+                rf_only_decay=dict(Pm_Igt0=round(rf_i1, 6), Pm_I0=round(rf_i0, 8),
+                                   n_emit_RF=round(ne_rf, 5), n_emit_RF_I0=round(ne0_rf, 6)))
+            print(f"(#3) {tag} tau={tau_ns}: full-Lindblad Pm(I>0)={full_i1['Pm']:.4f} "
+                  f"Pm(I=0)={full_i0['Pm']:.2e} n_emit_opt={full_i1['n_emit_optical']:.4f} | "
+                  f"RF-only Pm(I>0)={rf_i1:.4f} Pm(I=0)={rf_i0:.2e}")
     json.dump(R, open(OUT, "w"), indent=1, default=float)
     print("saved", OUT)

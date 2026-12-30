@@ -44,7 +44,11 @@ The unitary and decay branches now use the **same Hamiltonian during RF** (H_hfs
   (not 100 ns — earlier text was wrong). At τ_m = 17.2 ns: Pm(I=0) = 0.98 (selectivity gone).
   At τ_m = 1 µs: Pm(I=0) = 6.8e-5, Pm(I>0) = 0.79. Faster RF (100 MHz → 10 ns) helps:
   τ=17.2 ns → Pm(I=0) = 0.33; τ=1 µs → 0.0067. → W2 needs τ_m ≫ t_RF.
-- Tests (`test_w2.py`, 8/8 PASS): Pm(I=0)=0 exact (both models), U_RF = I for I=0,
+- **Decay in all segments (issue #3, resolved):** `run_full_lindblad()` — optical-pulse
+  emission is ~5e-4 at 50 GHz (negligible) but ~0.077 at Ω/A_g=10 with τ=17.2 ns (Pm(I>0)
+  0.708 full vs 0.737 RF-only) — see `results_w2_fullM.json` → `decay_all_segments` and
+  `LINDblad_AUDIT.md`.
+- Tests (`test_w2.py`, 12/12 PASS): Pm(I=0)=0 exact (both models), U_RF = I for I=0,
   RF operator is off-diagonal (I_x), unitarity 1.8e-15, decay segment trace/Hermiticity/PSD
   (2.6e-16 / 2.3e-16 / −2e-9), regression vs `results_w2_fullM.json`.
 

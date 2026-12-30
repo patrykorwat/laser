@@ -32,8 +32,20 @@ L_q = √Γ · kron(d_q^T, I_nuc) restricted to m→g,  q = -1, 0, +1
 4. `n_emit_expected_RF` is the ENSEMBLE expectation over the RF segment, not a per-trajectory
    photon count.
 
-## What would close #3
+## Issue #3 — RESOLVED (this commit)
 
-Propagate the Lindblad equation through the optical pulses as well (same L_q set), report
-Pm, n_emit per segment, and compare against the current RF-only-decay results at both
-operating points (50 GHz and Ω/A=10). Acceptance: documented difference + updated JSONs.
+`run_full_lindblad()` propagates the same Lindblad equation through ALL THREE segments
+(optical π, RF, optical π). Comparison vs RF-only decay, in `results_w2_fullM.json` →
+`decay_all_segments`:
+
+| Operating point | τ | full-Lindblad Pm(I>0) / Pm(I=0) | RF-only Pm(I>0) / Pm(I=0) | n_emit_optical |
+|---|---|---|---|---|
+| Ω/2π = 50 GHz | 17.2 ns | 0.8176 / 0.980 | 0.8178 / 0.980 | 5e-4 |
+| Ω/2π = 50 GHz | 1 µs | 0.7823 / 6.6e-2 | 0.7823 / 6.6e-2 | ~0 |
+| Ω/A_g = 10 | 17.2 ns | **0.7081 / 0.939** | 0.7367 / 0.972 | **0.077** |
+| Ω/A_g = 10 | 1 µs | 0.7967 / 6.1e-2 | 0.7978 / 5.9e-2 | 0.0022 |
+
+Conclusion: at the broadband point the neglected optical-pulse emission is ~5e-4 (matches the
+Γ·t_pi upper bound, ≈ half for an ideal π pulse) — negligible. At Ω/A_g = 10 with τ = 17.2 ns
+it is **~8% of the excited population (n_emit_optical = 0.077)**, shifting Pm(I>0) by ~4% —
+there the full-Lindblad numbers are the correct ones. At τ = 1 µs the effect is ≤2% everywhere.
