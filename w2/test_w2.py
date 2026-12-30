@@ -78,8 +78,12 @@ def fullM_W2(Jg, Jm, I, rf_area, Om_over_A=10.0):
     return float(np.real(np.trace(rho[ng:, ng:]))), U, URF
 
 
-def check(name, ok, detail):
+def check(name, ok, detail, **metrics):
+    # detail is a FIXED string (strict-compared); raw floats go to numeric
+    # metrics fields, which the comparator checks with rtol/atol tolerances.
     R["tests"][name] = {"pass": bool(ok), "detail": detail}
+    for k, v in metrics.items():
+        R["tests"][name][k] = float(v)
     print(("PASS" if ok else "FAIL"), name, "—", detail)
 
 
@@ -87,17 +91,17 @@ rng = np.random.default_rng(7)
 # 1. F-only: Pm(I=0)=0 for random RF areas
 s0 = System(4, 5, 0)
 mx = max(abs(Pm_W2_Fonly(s0, float(ra))[0]) for ra in rng.uniform(0.1, 2 * np.pi, 12))
-check("Fonly_Pm_I0_zero", mx < 1e-12, f"max |Pm(I=0)| over 12 random RF areas = {mx:.2e}")
+check("Fonly_Pm_I0_zero", mx < 1e-12, "max |Pm(I=0)| over 12 random RF areas < 1e-12", max_abs_Pm_I0=mx)
 
 # 2. F-only: U_RF = identity for I=0
 _, _, URF0 = Pm_W2_Fonly(s0, 1.234)
 check("Fonly_URF_identity_I0", np.max(np.abs(URF0 - np.eye(URF0.shape[0]))) < 1e-12,
-      f"max |URF - I| = {np.max(np.abs(URF0 - np.eye(URF0.shape[0]))):.2e}")
+      "max |URF - I| < 1e-12", max_abs_URF_minus_I=float(np.max(np.abs(URF0 - np.eye(URF0.shape[0])))))
 
 # 3. unitarity of full sequence (F-only, I>0)
 p, U, _ = Pm_W2_Fonly(System(1, 2, 0.5), 2.0)
 check("Fonly_sequence_unitary", np.max(np.abs(U.conj().T @ U - np.eye(U.shape[0]))) < 1e-12,
-      f"max |U†U - I| = {np.max(np.abs(U.conj().T @ U - np.eye(U.shape[0]))):.2e}, Pm(I>0)={p:.4f}")
+      "max |U†U - I| < 1e-12", max_abs_UdU_minus_I=float(np.max(np.abs(U.conj().T @ U - np.eye(U.shape[0])))), Pm_Igt0=float(p))
 
 # 4. full-M: Pm(I=0)=0 exact for random RF areas; U_RF = identity for I=0 (dark channel)
 import robustness_w2 as rw
@@ -105,28 +109,29 @@ mxm = 0.0
 for ra in rng.uniform(0.1, 2 * np.pi, 8):
     p, _, _ = rw.W2(4, 5, 0, Om_GHz=50.0).run(float(ra))
     mxm = max(mxm, abs(p))
-check("fullM_Pm_I0_zero", mxm < 1e-12, f"max |Pm(I=0)| = {mxm:.2e}")
+check("fullM_Pm_I0_zero", mxm < 1e-12, "max |Pm(I=0)| < 1e-12 (full-M)", max_abs_Pm_I0_fullM=mxm)
 w0 = rw.W2(4, 5, 0, Om_GHz=50.0)
 import scipy.linalg as sla
 URF0 = sla.expm(-1j * (0.5 * 2 * np.pi * 0.010 * w0.Hrf + w0.Hf) * (1.234 / (2 * np.pi * 0.010)))
 check("fullM_URF_identity_I0", np.max(np.abs(URF0 - np.eye(URF0.shape[0]))) < 1e-12,
-      f"max |URF - I| = {np.max(np.abs(URF0 - np.eye(URF0.shape[0]))):.2e}")
+      "max |URF - I| < 1e-12 (full-M)", max_abs_URF_minus_I_fullM=float(np.max(np.abs(URF0 - np.eye(URF0.shape[0])))))
 # RF operator sanity: Hrf must be off-diagonal (Ix drives Delta mI = +-1), not diagonal (Iz bug)
 w1 = rw.W2(4, 5, 3.5, Om_GHz=50.0)
 offdiag = np.max(np.abs(w1.Hrf - np.diag(np.diag(w1.Hrf))))
-check("fullM_RF_operator_is_Ix_not_Iz", offdiag > 0.1, f"max off-diagonal |Hrf| = {offdiag:.3f} (diagonal would be the Iz bug)")
+check("fullM_RF_operator_is_Ix_not_Iz", offdiag > 0.1, "max off-diagonal |Hrf| > 0.1 (diagonal would be the Iz bug)", max_offdiag_Hrf=float(offdiag))
 
 # 5. regression vs committed full-M results (results_w2_fullM.json, unitary_scan_OmA10)
 ref = json.load(open(os.path.join(HERE, "results_w2_fullM.json")))["unitary_scan_OmA10"]
-ok = True; det = []
+ok = True; met = {}
 for key in ["(4,5,3.5)", "(1,2,0.5)", "(1,2,8.5)"]:
     Jg, Jm, I = [float(x) for x in key.strip("()").split(",")]
     ra = ref[key]["best_rf_area"]
     p, _, _ = rw.W2(Jg, Jm, I, Om_over_A=10.0).run(ra)
     ref_pm = ref[key]["best_Pm"]
-    det.append(f"{key}: {p:.4f} vs ref {ref_pm:.4f} @rf_area {ra:.2f}")
+    met["Pm_" + key] = float(p)
+    met["ref_Pm_" + key] = float(ref_pm)
     ok = ok and abs(p - ref_pm) < 0.01
-check("regression_vs_results_w2_fullM", ok, "; ".join(det))
+check("regression_vs_results_w2_fullM", ok, "recomputed best_Pm vs committed ref within 0.01 (per-system values in numeric fields)", **met)
 
 # 6. decay segment (Lindblad during RF): trace, Hermiticity, PSD — reviewer item 3
 import robustness_w2 as rw
@@ -156,7 +161,7 @@ r = sol.y[:, -1].reshape(w2.N, w2.N)
 tr = abs(np.trace(r) - 1.0); hm = np.max(np.abs(r - r.conj().T))
 ev = np.min(np.linalg.eigvalsh((r + r.conj().T) / 2))
 check("decay_segment_trace_herm_psd", tr < 1e-8 and hm < 1e-10 and ev > -1e-8,
-      f"|tr-1|={tr:.2e}, hermit={hm:.2e}, min-eig={ev:.2e}")
+      "|tr-1|<1e-8, hermit<1e-10, min-eig>-1e-8", trace_dev=float(tr), hermit_dev=float(hm), min_eig=float(ev))
 
 # 7. jump-rate closure (issue #2): K = sum L_q^+ L_q must equal Gamma * P_m
 w2c = rw.W2(4, 5, 3.5, Om_GHz=50.0)
@@ -168,25 +173,25 @@ for q in (-1, 0, 1):
     Ls.append(L)
 K = sum((L.conj().T @ L for L in Ls), np.zeros((w2c.N, w2c.N), complex))
 dev = np.max(np.abs(K - Gc * w2c.Pm))
-check("lindblad_jump_rate_closure", dev < 1e-12, f"max |K - Gamma*P_m| = {dev:.2e}")
+check("lindblad_jump_rate_closure", dev < 1e-12, "max |K - Gamma*P_m| < 1e-12", max_dev=float(dev))
 
 # 8. full-dim solver CONVERGENCE (issue #4): same decay run at rtol 1e-9 vs 1e-11
 ra = 3.85
 p9, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=17.2, with_decay=True, rtol=1e-9)
 p11, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=17.2, with_decay=True, rtol=1e-11)
 check("full_dim_solver_convergence_rtol", abs(p9 - p11) < 1e-6,
-      f"Pm(rtol=1e-9)={p9:.8f} vs Pm(rtol=1e-11)={p11:.8f}, diff={abs(p9-p11):.2e}")
+      "Pm(rtol=1e-9) vs Pm(rtol=1e-11): diff < 1e-6", Pm_rtol1e_9=float(p9), Pm_rtol1e_11=float(p11), diff=float(abs(p9 - p11)))
 # full-STATE convergence (issue #15): whole density matrix + emission count
 wa = rw.W2(4, 5, 3.5, Om_GHz=50.0); pa, _, na = wa.run(ra, tau=17.2, with_decay=True, rtol=1e-9, return_rho=True)
 wb = rw.W2(4, 5, 3.5, Om_GHz=50.0); pb, _, nb = wb.run(ra, tau=17.2, with_decay=True, rtol=1e-11, return_rho=True)
 drho = float(np.max(np.abs(wa.last_rho - wb.last_rho)))
 check("full_state_solver_convergence", drho < 1e-8 and abs(na - nb) < 1e-8,
-      f"max|drho|={drho:.2e}, |d n_emit|={abs(na-nb):.2e} (160-dim, rtol 1e-9 vs 1e-11)")
+      "max|drho|<1e-8 and |d n_emit|<1e-8 (160-dim, rtol 1e-9 vs 1e-11)", max_drho=drho, dn_emit=float(abs(na - nb)))
 # consistency: tau=1 ms decay vs unitary (expected diff ~ Gamma*t_RF = 67.7ns/1e6ns = 6.8e-5)
 pU, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=1e15)
 pM, _, _ = rw.W2(4, 5, 3.5, Om_GHz=50.0).run(ra, tau=1e6, with_decay=True)
 check("full_dim_tau_1ms_near_unitary", abs(pM - pU) < 1e-3,
-      f"Pm(tau=1ms, decay)={pM:.6f} vs unitary {pU:.6f}; expected ~Gamma*t_RF={67.7/1e6:.2e}")
+      "Pm(tau=1ms, decay) vs unitary: diff < 1e-3 (expected ~Gamma*t_RF=6.8e-5)", Pm_tau1ms=float(pM), Pm_unitary=float(pU))
 
 R["all_pass"] = all(v["pass"] for v in R["tests"].values())
 json.dump(R, open(OUT, "w"), indent=1)

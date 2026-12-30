@@ -2,51 +2,75 @@
  "tests": {
   "Fonly_Pm_I0_zero": {
    "pass": true,
-   "detail": "max |Pm(I=0)| over 12 random RF areas = 0.00e+00"
+   "detail": "max |Pm(I=0)| over 12 random RF areas < 1e-12",
+   "max_abs_Pm_I0": 0.0
   },
   "Fonly_URF_identity_I0": {
    "pass": true,
-   "detail": "max |URF - I| = 0.00e+00"
+   "detail": "max |URF - I| < 1e-12",
+   "max_abs_URF_minus_I": 0.0
   },
   "Fonly_sequence_unitary": {
    "pass": true,
-   "detail": "max |U\u2020U - I| = 1.78e-15, Pm(I>0)=0.6487"
+   "detail": "max |U\u2020U - I| < 1e-12",
+   "max_abs_UdU_minus_I": 1.9984014443252818e-15,
+   "Pm_Igt0": 0.6487412828326169
   },
   "fullM_Pm_I0_zero": {
    "pass": true,
-   "detail": "max |Pm(I=0)| = 0.00e+00"
+   "detail": "max |Pm(I=0)| < 1e-12 (full-M)",
+   "max_abs_Pm_I0_fullM": 0.0
   },
   "fullM_URF_identity_I0": {
    "pass": true,
-   "detail": "max |URF - I| = 0.00e+00"
+   "detail": "max |URF - I| < 1e-12 (full-M)",
+   "max_abs_URF_minus_I_fullM": 0.0
   },
   "fullM_RF_operator_is_Ix_not_Iz": {
    "pass": true,
-   "detail": "max off-diagonal |Hrf| = 8.188 (diagonal would be the Iz bug)"
+   "detail": "max off-diagonal |Hrf| > 0.1 (diagonal would be the Iz bug)",
+   "max_offdiag_Hrf": 8.188261051506544
   },
   "regression_vs_results_w2_fullM": {
    "pass": true,
-   "detail": "(4,5,3.5): 0.8109 vs ref 0.8109 @rf_area 3.85; (1,2,0.5): 0.9460 vs ref 0.9460 @rf_area 5.47; (1,2,8.5): 0.7435 vs ref 0.7435 @rf_area 1.82"
+   "detail": "recomputed best_Pm vs committed ref within 0.01 (per-system values in numeric fields)",
+   "Pm_(4,5,3.5)": 0.8109126340856,
+   "ref_Pm_(4,5,3.5)": 0.8109,
+   "Pm_(1,2,0.5)": 0.9460069349160524,
+   "ref_Pm_(1,2,0.5)": 0.946,
+   "Pm_(1,2,8.5)": 0.743461243469878,
+   "ref_Pm_(1,2,8.5)": 0.74347
   },
   "decay_segment_trace_herm_psd": {
    "pass": true,
-   "detail": "|tr-1|=2.62e-16, hermit=2.28e-16, min-eig=-2.03e-09"
+   "detail": "|tr-1|<1e-8, hermit<1e-10, min-eig>-1e-8",
+   "trace_dev": 1.736203440336053e-16,
+   "hermit_dev": 1.9834110639312385e-16,
+   "min_eig": -2.029238116926428e-09
   },
   "lindblad_jump_rate_closure": {
    "pass": true,
-   "detail": "max |K - Gamma*P_m| = 1.39e-17"
+   "detail": "max |K - Gamma*P_m| < 1e-12",
+   "max_dev": 1.3877787807814457e-17
   },
   "full_dim_solver_convergence_rtol": {
    "pass": true,
-   "detail": "Pm(rtol=1e-9)=0.77513616 vs Pm(rtol=1e-11)=0.77513616, diff=3.42e-12"
+   "detail": "Pm(rtol=1e-9) vs Pm(rtol=1e-11): diff < 1e-6",
+   "Pm_rtol1e_9": 0.7751361599117276,
+   "Pm_rtol1e_11": 0.7751361599083081,
+   "diff": 3.419486915845482e-12
   },
   "full_state_solver_convergence": {
    "pass": true,
-   "detail": "max|drho|=3.94e-10, |d n_emit|=3.33e-16 (160-dim, rtol 1e-9 vs 1e-11)"
+   "detail": "max|drho|<1e-8 and |d n_emit|<1e-8 (160-dim, rtol 1e-9 vs 1e-11)",
+   "max_drho": 3.937795749198174e-10,
+   "dn_emit": 2.220446049250313e-16
   },
   "full_dim_tau_1ms_near_unitary": {
    "pass": true,
-   "detail": "Pm(tau=1ms, decay)=0.785517 vs unitary 0.785527; expected ~Gamma*t_RF=6.77e-05"
+   "detail": "Pm(tau=1ms, decay) vs unitary: diff < 1e-3 (expected ~Gamma*t_RF=6.8e-5)",
+   "Pm_tau1ms": 0.7855169624490218,
+   "Pm_unitary": 0.7855270530464683
   }
  },
  "all_pass": true
