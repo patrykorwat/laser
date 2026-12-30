@@ -190,7 +190,6 @@ if __name__ == "__main__":
         Pool = get_context("fork").Pool
     except ValueError:
         Pool = get_context().Pool
-    Pool = get_context(_ctx).Pool
     R = {}
     systems = [(4, 5, 3.5), (1, 2, 0.5), (2, 3, 2.5), (1, 2, 8.5), (4, 5, 0)]
     ras = [float(x) for x in np.linspace(0.2, 2 * np.pi, 16)]
