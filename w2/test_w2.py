@@ -196,7 +196,10 @@ check("full_dim_tau_1ms_near_unitary", abs(pM - pU) < 1e-3,
 # 9. serial-vs-parallel scan equivalence (issue: parallel regression): same tasks through
 #    _unitary_point sequentially and through Pool must give identical ordered results.
 from multiprocessing import get_context
-Pool = get_context("fork").Pool
+try:
+    Pool = get_context("fork").Pool
+except ValueError:  # no fork on this platform (e.g. Windows) -> platform default
+    Pool = get_context().Pool
 _tasks = [(Jg, Jm, I, dict(Om_GHz=50.0), float(x))
           for (Jg, Jm, I) in [(4, 5, 3.5), (1, 2, 0.5)] for x in np.linspace(0.2, 2 * np.pi, 5)]
 _ser = [rw._unitary_point(a) for a in _tasks]

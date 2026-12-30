@@ -45,6 +45,18 @@ U_RE = re.compile(r"U[- ](233|235|238|I{1,3}\b)")
 LEVEL_RE = re.compile(r"(cm-1|nm\b|term|[0-9]L|[0-9]K|[0-9]M|Delta|Phi)", re.I)
 SRC_RE = re.compile(r"(DOI\s*10\.\d{4}/|arXiv:\d{4}\.\d{4,5}|\(\d{4}\)|w[12]/[a-z_0-9]+\.py|NIST)", re.I)
 ISSUE_RE = re.compile(r"#(\d{1,3})[^\n]{0,60}?\b(closed|open)\b", re.I)
+RANGE_RE = re.compile(r"#(\d{1,3})\s*[–-]\s*#?(\d{1,3})\b[^\n]{0,40}?\b(closed|open)\b", re.I)
+
+
+def expand_issue_claims(text):
+    """Yield (issue_number, claimed_state) for explicit '#N open/closed' claims AND for
+    range claims like '#24-#30 open' / '#24–#30 closed' expanded to each member."""
+    for m in ISSUE_RE.finditer(text):
+        yield m.group(1), m.group(2).lower()
+    for m in RANGE_RE.finditer(text):
+        lo, hi, state = int(m.group(1)), int(m.group(2)), m.group(3).lower()
+        for n in range(lo, hi + 1):
+            yield str(n), state
 
 
 def load_ledger(path):
@@ -129,8 +141,7 @@ def check_docs(data, errs):
             if not os.path.exists(path):
                 continue
             text = open(path, encoding="utf-8").read()
-            for m in ISSUE_RE.finditer(text):
-                num, state = m.group(1), m.group(2).lower()
+            for num, state in expand_issue_claims(text):
                 if num in manifest:
                     want = manifest[num].lower()
                     if want != state and not (state == "open" and want == "open"):

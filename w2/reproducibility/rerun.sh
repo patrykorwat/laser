@@ -76,7 +76,16 @@ man = {
     "packages": {p: __import__(p).__version__ for p in ("numpy", "scipy")},
     "scripts": scripts,
     "json_sha256": {f: {"reference": sha256(f"{ref}/w2/{f}"),
-                        "regenerated": sha256(f"{new}/w2/{f}")} for f in files},
+                        "regenerated": sha256(f"{new}/w2/{f}"),
+                        "bit_identical": sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}")}
+                   for f in files},
+    # bit_identical = SHA256 equal (byte-for-byte); otherwise the comparator has already
+    # verified numeric equivalence within OBSERVABLE_TOLERANCES -> "within_tolerance".
+    "reproducibility_scope": {
+        "bit_identical_files": [f for f in files if sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}")],
+        "within_tolerance_files": [f for f in files if sha256(f"{ref}/w2/{f}") != sha256(f"{new}/w2/{f}")],
+        "note": "bit_identical and within_tolerance are DIFFERENT claims; do not report them as the same kind of reproducibility",
+    },
     "audit_result": "FAIL" if fail == "1" else "PASS",
 }
 out = f"{new}/w2/reproducibility/last_audit_manifest.json"

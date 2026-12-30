@@ -1,42 +1,47 @@
 """Atomic 235U W2 evaluation — multiprocessing, parameters from EVIDENCE_LEDGER.
 
 Verified: A(5L6 ground, 235U) = -60.559(3) MHz (Opt. Lett. 4, 35; LIT-013);
-B(5L6, 235U) ~ 4104 MHz (LIT-014, UNVERIFIED pending #30);
+B(5L6, 235U) = 4104.15(20) MHz (LIT-014, MEASUREMENT, Childs 1979 / Gangrsky 1997 Table 1);
 tau(7M7, 16900 cm-1) = 232(25) ns (Ramanujam PRL 39 1192; LIT-016);
-A(7M7, 235U) = NOT reliably transcribed -> scanned over literature range (LIT-015, UNVERIFIED).
+A(7M7, 235U) = -170.39(5) MHz, B(7M7, 235U) = 2630.5(5.6) MHz (LIT-015/LIT-017, MEASUREMENT, transcribed from Gangrsky Z. Phys. D 42 (1997) Table 1 p.2, DOI 10.1007/s004600050325; cross-checked: 371.28(13)/-170.39(5) = -2.1785 vs published ratio -2.1790(10)).
 Output written BY THIS SCRIPT ONLY: results_atomic_U235.json (issue #27 compliance).
 """
 import os, sys, json
 import numpy as np
-from multiprocessing import Pool
+from multiprocessing import get_context
+try:
+    Pool = get_context("fork").Pool   # forkserver is unreliable in some containers
+except ValueError:
+    Pool = get_context().Pool          # portable fallback (e.g. Windows)
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
 os.chdir(HERE)
 import robustness_w2 as rw
 
 AgU = -0.060559                    # GHz, LIT-013 MEASUREMENT
-BgU = 4.10415                      # GHz, LIT-014 UNVERIFIED (#30)
+BgU = 4.10415                      # GHz, LIT-014 MEASUREMENT (B 5L6 235U = 4104.15(20) MHz)
+BmU = 2.6305                       # GHz, LIT-017 MEASUREMENT (B 7M7 235U = 2630.5(5.6) MHz)
 TAU = 232.0                        # ns, LIT-016 MEASUREMENT
-AmU_SCAN = [-0.20, -0.17, -0.10, -0.0606]   # GHz, LIT-015 UNVERIFIED range from snippets
+AmU_SCAN = [-0.18, -0.17039, -0.16]   # GHz; -0.17039 = LIT-015 MEASUREMENT A(7M7,235U)=-170.39(5) MHz (center)
 XF = rw.XF
 
 def unitary_point(args):
     I, omtag, ra, am = args
     kw = dict(Om_GHz=50.0) if omtag == "Om50GHz" else dict(Om_over_A=10.0)
-    w = rw.W2(6, 7, I, Ag=AgU, Am=am, Bg=BgU, **kw)
+    w = rw.W2(6, 7, I, Ag=AgU, Am=am, Bg=BgU, Bm=BmU, **kw)
     p, _, _ = w.run(float(ra))
     return p
 
 def decay_point(args):
     I, omtag, ra, am = args
     kw = dict(Om_GHz=50.0) if omtag == "Om50GHz" else dict(Om_over_A=10.0)
-    w = rw.W2(6, 7, I, Ag=AgU, Am=am, Bg=BgU, **kw)
+    w = rw.W2(6, 7, I, Ag=AgU, Am=am, Bg=BgU, Bm=BmU, **kw)
     return rw.run_full_lindblad(w, float(ra), TAU)
 
 if __name__ == "__main__":
     R = {"params": {"Jg": 6, "Jm": 7, "I": 3.5, "Ag_GHz": AgU, "Ag_source": "LIT-013 Opt.Lett.4,35 MEASUREMENT",
-                    "Bg_GHz": BgU, "Bg_source": "LIT-014 UNVERIFIED (#30)",
-                    "Am_GHz_scan": AmU_SCAN, "Am_source": "LIT-015 UNVERIFIED range (#30)",
+                    "Bg_GHz": BgU, "Bg_source": "LIT-014 MEASUREMENT 4104.15(20) MHz", "Bm_GHz": BmU, "Bm_source": "LIT-017 MEASUREMENT 2630.5(5.6) MHz",
+                    "Am_GHz_scan": AmU_SCAN, "Am_source": "LIT-015 MEASUREMENT -170.39(5) MHz (Gangrsky 1997 Table 1)",
                     "tau_ns": TAU, "tau_source": "LIT-016 PRL 39 1192 MEASUREMENT",
                     "line_nm": 591.5, "line_note": "U I line; dipole normalized to max element (#26)"},
          "note": "results written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}

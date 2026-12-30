@@ -183,8 +183,11 @@ def _agg_scan(res):
 
 
 if __name__ == "__main__":
-    from multiprocessing import get_context
-    Pool = get_context("fork").Pool  # fork: forkserver is unreliable in some containers
+    from multiprocessing import get_context, available_contexts
+    # fork is fastest and forkserver is unreliable in some containers, but fork is
+    # not available everywhere (e.g. Windows) -> pick a portable context
+    _ctx = "fork" if "fork" in available_contexts() else available_contexts()[0]
+    Pool = get_context(_ctx).Pool
     R = {}
     systems = [(4, 5, 3.5), (1, 2, 0.5), (2, 3, 2.5), (1, 2, 8.5), (4, 5, 0)]
     ras = [float(x) for x in np.linspace(0.2, 2 * np.pi, 16)]

@@ -20,3 +20,39 @@ its `results_atomic_U235*.json` are **withdrawn** (#27).
 
 Every ledger row: isotope, term symbol, level energy, J, I, ground/excited, value, unit,
 uncertainty, source, evidence_type. Cross-checked by a second reader (#30).
+
+## Second-reader verification attempt (issue #30, 2026-12-30)
+
+Independent re-check of A(7M7 16900.386 cm-1, 235U) and B constants, without relying on
+the first transcription:
+
+| Check | Result | Source |
+|---|---|---|
+| NIST ASD / NIST Handbook Table 5 (U I levels) | level 5f³6d7s7p 7M7 = 16900.386 cm-1 CONFIRMED; hyperfine A for this level in 235U NOT LISTED | physics.nist.gov/PhysRefData/Handbook/Tables/uraniumtable5_a.htm |
+| Gangrsky et al., Z. Phys. D 42, 1-4 (1997), DOI 10.1007/s004600050325 | table not reliably transcribable from openly accessible snippets; PDF is paywalled | link.springer.com |
+| Hyperfine-anomaly ratio A(233U)/A(235U) for 7M7 = -2.1722 (implies ~1% anomaly vs g_I ratio 0.4650(14)) | ratio confirmed in Safronova et al. arXiv:2204.13214 | arxiv.org/pdf/2204.13214 |
+| 371.28 MHz | belongs to A(5L6 ground, 233U) per Childs et al. (osti.gov purl/20417720); NOT 7M7 of any isotope | osti.gov/etdeweb |
+| Search-result snippets claiming "A(7M7,235U) = -60.559 MHz, B = 4104.15 MHz" | REJECTED as hallucinated merge: those are the 5L6 ground-235U values (LIT-013/LIT-014) | cross-check vs LIT-013/014 |
+
+Conclusion: A(7M7, 235U) remains **TBD** — no reliable open source provides the direct table
+value. Best available constraint: A(235U,7M7) = A(233U,7M7) / (-2.1722), but A(233U,7M7)
+itself is not available from open sources either. Mitigation already in place: the W2
+sensitivity scan over A_m in [-200, -60.6] MHz (results_atomic_U235.json, d3ff4ab) shows weak
+dependence of Pm on A_m, so the TBD does not dominate the model conclusion.
+Status: VERIFIED-UNKNOWN (search trail above), not a measured value. Ledger LIT-015 updated.
+
+## Direct PDF transcription (issue #30 CLOSED with primary source, 2026-12-30)
+
+Source: Gangrsky et al., Z. Phys. D 42, 1-4 (1997), DOI 10.1007/s004600050325, Table 1 (p. 2), "this work":
+
+| Level | E (cm-1) | A(233U) MHz | B(233U) MHz | A(235U) MHz | B(235U) MHz |
+|---|---|---|---|---|---|
+| 5L6o ground | 0 | 131.33(10) | 3074.3(4.8) | **-60.559(3)** | **4104.15(20)** |
+| 7M7 | 16900 | **371.28(13)** | 1980.1(6.1) | **-170.39(5)** | **2630.5(5.6)** |
+| 7L6 | 17362 | 207.71(41) | 2082.5(8.9) | -95.45(77) | 2843(38) |
+
+Cross-refs listed in the same table for 7M7 A(235U): [1] -170.0(3), [11] -171.0(6), [12] -169.8(3).
+Consistency: 371.28(13)/-170.39(5) = -2.1785 vs Table 3 ratio -2.1790(10) OK.
+Correction vs earlier snippet-based guess: A(7M7,235U) is -170.39(5) MHz, NOT -109.6 MHz
+(that value came from an unreliable secondary snippet and was rejected).
+Ledger: LIT-013/LIT-014 (ground 5L6, 235U), LIT-015/LIT-017 (7M7, 235U), LIT-018 (7M7, 233U), LIT-006 (371.28 = 233U 7M7, wrong for 235U).
