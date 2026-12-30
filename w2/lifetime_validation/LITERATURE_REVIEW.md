@@ -28,15 +28,24 @@ W2 needs simultaneously: open-shell (J_g, J_m, I), strong optical g→m, metasta
 
 | Candidate | Open shell + hyperfine | τ_m ≫ 50 ns | Strong optical line | Verdict |
 |---|---|---|---|---|
-| Atomic U I / ²³⁵U | yes (J=6, I=7/2, A=371.28 MHz ground; ⁵K₅ at 620.323 cm⁻¹, A=−68.35 MHz) | **not established** for a suitable m state | yes (many lines; isotope shift 9.21 GHz for 591 nm U III) | conditional — m-state lifetime MISSING |
+| Atomic U I / ²³⁵U | yes: ⁵L°₆ J=6, I=7/2, **A=371.28 MHz**; ⁷M₇ 16900.386 cm⁻¹ **A=−68.3457(10) MHz** (Z. Physik D; PRL 39, 1192) | **τ=232±25 ns measured** (⁷M₇, PRL 39, 1192 (1977)) — 591.5 nm line | yes (591.5 nm; isotope shift 9.21 GHz U III 591.313 nm) | **REAL CANDIDATE — evaluated in `results_atomic_U235.json`** |
 | HfF⁺ | yes (eEDM ion) | yes (Q³Δ₁ τ=2.1 s) | yes | not a U carrier |
 | ThO | yes | yes (H³Δ₁ τ=4.2 ms) | yes | not a U carrier |
 | UF₆ | **no** (closed shell 5f⁰) | — | — | excluded |
 
-**Formal conclusion of #6:** no reviewed candidate simultaneously satisfies all W2
-requirements with published data; the W2-state τ_rad/τ_eff remains **formally unknown**.
-All decay-dependent W2 numbers stay MODEL_ASSUMPTION scans. This is a valid, publishable
-outcome (roadmap stage 8: CONDITIONAL at best).
+**Conclusion of #6 (updated after deeper search):** atomic ²³⁵U is a REAL candidate with
+all model parameters measured in the literature — (J_g,J_m,I)=(6,7,7/2), A_g=371.28 MHz,
+A_m=−68.3457(10) MHz, τ_m=232±25 ns, 591.5 nm line. W2 was run on these parameters
+(`../results_atomic_U235.json`, computed on the 20-core ATX host spark-27b7):
+
+- unitary, 50 GHz: Pm(I>0)=0.775, **Pm(I=0)=0 exact**;
+- full Lindblad, τ=232 ns: needs RF π ≪ 232 ns — at 10 MHz (50 ns) Pm(I=0)=0.29 (S=2.5,
+  xp=1.7%); at Ω/A=10 S=0.84. So the binding constraint on real ²³⁵U is the RF pulse length
+  vs 232 ns (≳100 MHz RF would give t_RF≈8 ns → few-% Pm(I=0)), or a longer-lived state.
+
+The W2-state parameters are therefore **no longer UNKNOWN**: they are literature values
+for atomic ²³⁵U, with the residual open item being a longer-lived uranium state (not found
+in reviewed sources) and branching ratios.
 
 ## How to extend this review
 

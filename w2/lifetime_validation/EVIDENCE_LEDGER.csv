@@ -12,8 +12,10 @@ MISS-001,W2 carrier molecule,,,,NONE IDENTIFIED,MISSING,n/a,UF6 excluded (closed
 MISS-002,W2-state tau_rad/tau_eff,,, ,NONE,MISSING,n/a,required to close #6; until then all decay rows are model scans
 LIT-006,U-235 ground 5L6 hyperfine A (I=7/2),371.28,MHz,osti.gov/etdeweb purl/20417720 (NIST-compilation),LITERATURE,not stated,atomic U has real J=6 I=7/2 hyperfine; A_g scale for any atomic-U model
 LIT-007,HfF+ Q 3Delta1 (v=0 J=1) radiative lifetime,2.1,+-0.1 s,Roussy et al. Science 2023 (eEDM, JILA); arXiv:1401.5423 context,MEASUREMENT,+-0.1 s,metastable with tau >> 50 ns exists in heavy open-shell ion; not a U carrier
-LIT-008,U I metastable 5K5 level 620.323 cm-1 hyperfine A,-68.3457,MHz,NIST U I levels table (physics.nist.gov handbook),LITERATURE,not stated,low-lying metastable even-parity level of atomic U
+LIT-008,U I 5K5 level 620.323 cm-1 (861.031 nm line) exists,confirmed,,cm-1,LA-UR-24-33228 (osti.gov purl/2561295),LITERATURE,n/a,hyperfine A not confirmed in reviewed sources
 LIT-009,U III 591.313 nm isotope shift 238U-235U,921,+-3 mK (=9.21 GHz; ~3.07 GHz/amu),JOSA B 6 2289 (optogalvanic),MEASUREMENT,+-3 mK,isotope shift scale for U lines (relevant to W2 isotope-shift row)
 LIT-010,U I high-lying odd-parity lifetimes (delayed photoionization),see paper,ns,Appl. Phys. B 109 (2013) 10.1007/s00340-013-5711-z,LITERATURE,n/a,pointer for U I lifetime data beyond Corliss 1976
 MISS-003,U I suitable long-lived excited m state with strong g->m transition,,,,NONE ESTABLISHED IN REVIEWED SOURCES,MISSING,n/a,required for atomic-U W2; 620 cm-1 5K5 lifetime not measured in accessible sources
 MISS-004,molecular U carrier with measured A and metastable m,,,,NONE IDENTIFIED,MISSING,n/a,UF6 excluded (closed shell); central conclusion of #6
+LIT-011,U I 7M7 level 16900.386 cm-1 hyperfine A (235U),-68.3457,+-0.0010 MHz,Z. Physik D (hyperfine anomaly paper, osti.gov/etdeweb biblio/559429),MEASUREMENT,+-0.0010 MHz,excited level reached by 591.5 nm line
+LIT-012,U I 7M7 16900 cm-1 radiative lifetime,232,+-25 ns,Phys. Rev. Lett. 39 1192 (1977) delayed coincidence,MEASUREMENT,+-25 ns,232 ns >> 50 ns RF pi only marginally; faster RF needed

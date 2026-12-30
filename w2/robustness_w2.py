@@ -34,8 +34,9 @@ _RF = {"om2pi": 0.010}               # GHz -> RF pi length = pi/Om = 100 ns
 
 
 class W2:
-    def __init__(self, Jg, Jm, I, Om_over_A=None, Om_GHz=50.0, delta=0.0):
+    def __init__(self, Jg, Jm, I, Om_over_A=None, Om_GHz=50.0, delta=0.0, Ag=Ag, Am=Am):
         self.Jg, self.Jm, self.I = Jg, Jm, I
+        self.Ag, self.Am = Ag, Am
         self.nI = int(round(2 * I + 1))
         self.ng = int(2 * Jg + 1) * self.nI
         self.nm = int(2 * Jm + 1) * self.nI
@@ -46,11 +47,11 @@ class W2:
         self.H0 = np.zeros((self.N, self.N), complex); self.H0[self.ng:, :self.ng] = D; self.H0[:self.ng, self.ng:] = D.T
         Hf = np.zeros((self.N, self.N), complex)
         if I > 0:
-            Hf[:self.ng, :self.ng] = 2 * np.pi * hfs(Jg, I, Ag)
-            Hf[self.ng:, self.ng:] = 2 * np.pi * hfs(Jm, I, Am)
+            Hf[:self.ng, :self.ng] = 2 * np.pi * hfs(Jg, I, self.Ag)
+            Hf[self.ng:, self.ng:] = 2 * np.pi * hfs(Jm, I, self.Am)
         self.Pm = np.zeros((self.N, self.N)); self.Pm[self.ng:, self.ng:] = np.eye(self.nm)
         self.Hf = Hf - 2 * np.pi * delta * self.Pm
-        self.Om = 2 * np.pi * (Om_over_A * Ag if Om_over_A is not None else Om_GHz)
+        self.Om = 2 * np.pi * (Om_over_A * self.Ag if Om_over_A is not None else Om_GHz)
         _jz, _jp, _jm, _m = spin_ops(I)
         Ix = 0.5 * (_jp + _jm)   # spin_ops returns (Jz, J+, J-, m): index 0 is Jz, NOT Ix
         Hrf = np.zeros((self.N, self.N), complex)
@@ -253,5 +254,44 @@ if __name__ == "__main__":
             print(f"(#3) {tag} tau={tau_ns}: full-Lindblad Pm(I>0)={full_i1['Pm']:.4f} "
                   f"Pm(I=0)={full_i0['Pm']:.2e} n_emit_opt={full_i1['n_emit_optical']:.4f} | "
                   f"RF-only Pm(I>0)={rf_i1:.4f} Pm(I=0)={rf_i0:.2e}")
+    # atomic 235U with LITERATURE parameters (issue #6 follow-up): 5L6(J=6,I=7/2,A=371.28 MHz)
+    # -> 7M7 16900.386 cm-1 (tau=232+-25 ns, A=-68.3457 MHz), 591.5 nm line
+    R["atomic_U235"] = {"params": {"Jg": 6, "Jm": 7, "I": 3.5, "Ag_GHz": 0.37128, "Am_GHz": -0.0683457,
+                                    "tau_ns": 232.0, "line_nm": 591.5,
+                                    "sources": "LITERATURE_REVIEW.md / EVIDENCE_LEDGER.csv LIT-006/007/011/012"}}
+    AgU, AmU = 0.37128, -0.0683457
+    wU = W2(6, 7, 3.5, Om_GHz=50.0, Ag=AgU, Am=AmU)
+    wU0 = W2(6, 7, 0, Om_GHz=50.0, Ag=AgU, Am=AmU)
+    best = (0.0, 0.2)
+    rows = []
+    for ra in np.linspace(0.2, 2 * np.pi, 16):
+        p, _, _ = wU.run(float(ra)); rows.append(round(p, 5))
+        if p > best[0]:
+            best = (p, float(ra))
+    R["atomic_U235"]["unitary_50GHz"] = dict(best_Pm=round(best[0], 5), best_rf_area=round(best[1], 3), rows=rows)
+    pU0, _, _ = wU0.run(best[1])
+    R["atomic_U235"]["unitary_50GHz"]["Pm_I0"] = pU0
+    print(f"[U235] unitary 50GHz: best Pm(I>0)={best[0]:.4f} @ rf {best[1]:.2f}, Pm(I=0)={pU0:.2e}")
+    R["atomic_U235"]["decay_tau232"] = {}
+    for omtag, kw in [("Om50GHz", dict(Om_GHz=50.0)), ("OmA10", dict(Om_over_A=10.0))]:
+        wa = W2(6, 7, 3.5, Ag=AgU, Am=AmU, **kw); wb = W2(6, 7, 0, Ag=AgU, Am=AmU, **kw)
+        ra = best[1] if omtag == "Om50GHz" else None
+        if ra is None:
+            b2 = (0.0, 0.2)
+            for x in np.linspace(0.2, 2 * np.pi, 16):
+                p, _, _ = wa.run(float(x))
+                if p > b2[0]:
+                    b2 = (p, float(x))
+            ra = b2[1]
+        full1 = run_full_lindblad(wa, ra, 232.0)
+        full0 = run_full_lindblad(wb, ra, 232.0)
+        S = full1["Pm"] / full0["Pm"] if full0["Pm"] > 0 else None
+        xp = S * XF / ((S - 1) * XF + 1) if S else None
+        R["atomic_U235"]["decay_tau232"][omtag] = dict(rf_area=round(ra, 3),
+            Pm_Igt0=round(full1["Pm"], 6), Pm_I0=round(full0["Pm"], 8),
+            n_emit_total=round(full1["n_emit_total"], 5), n_emit_optical=round(full1["n_emit_optical"], 6),
+            S=S and round(S, 2), xp=xp and round(xp, 5))
+        print(f"[U235] {omtag} tau=232ns full-Lindblad: Pm(I>0)={full1['Pm']:.4f} Pm(I=0)={full0['Pm']:.2e} "
+              f"S={S and round(S,1)} xp={xp and round(100*xp,2)}% n_emit_opt={full1['n_emit_optical']:.4f}")
     json.dump(R, open(OUT, "w"), indent=1, default=float)
     print("saved", OUT)
