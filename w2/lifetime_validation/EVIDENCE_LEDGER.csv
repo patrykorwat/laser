@@ -21,5 +21,5 @@ LIT-011,U I 7M7 level 16900.386 cm-1 hyperfine A (235U),-68.3457,+-0.0010 MHz,Z.
 LIT-012,U I 7M7 16900 cm-1 radiative lifetime,232,+-25 ns,Phys. Rev. Lett. 39 1192 (1977) delayed coincidence,MEASUREMENT,+-25 ns,232 ns >> 50 ns RF pi only marginally; faster RF needed
 LIT-013,U-235 ground 5L6 (J=6, I=7/2) hyperfine A,-60.559,+-0.003 MHz,Opt. Lett. 4 35 (laser-rf double resonance),MEASUREMENT,+-0.003 MHz,corrected assignment for atomic-U ground state
 LIT-014,U-235 ground 5L6 quadrupole B,nonzero,exists,Gerstenkorn & Luc (Semantic Scholar 7d235c9...); Gangrsky Z.Phys.D 42 (1997),LITERATURE,value TBD under #30,model omits B term (issue #25)
-LIT-015,U-235 7M7 16900.386 cm-1 hyperfine A,value in Gangrsky Table,TBD,Gangrsky et al. Z. Phys. D 42 1-4 (1997),LITERATURE,TBD,transcribe under #30; do NOT use -68.3457 (that is 5K5)
+LIT-015,U-235 7M7 16900.386 cm-1 hyperfine A,value in Gangrsky Table,TBD,Gangrsky et al. Z. Phys. D 42 1-4 (1997),LITERATURE,TBD,transcribe under #30; do NOT use -68.3457 (that is 5K5); W2 sensitivity scan over [-200,-60.6] MHz shows weak dependence (results_atomic_U235.json)
 LIT-016,U I 7M7 ~16900 cm-1 radiative lifetime,232,+-25 ns,Ramanujam PRL 39 1192 (1977),MEASUREMENT,+-25 ns,level assignment confirmed; total lifetime only, branching unknown (#28)

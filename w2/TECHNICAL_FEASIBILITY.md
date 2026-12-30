@@ -30,10 +30,24 @@ separate I=0 from I>0 isotopologues, under realistic physical constraints?
   Doppler-tolerant in-model (`results_w2_fullM.json`).
 - Solver/benchmarks: 12/12 tests, 3/3 benchmarks, full-state convergence 3.9e-10, audit PASS.
 
+## Real-system check: atomic ²³⁵U with literature parameters (`results_atomic_U235.json`, run on spark-27b7)
+
+Parameters: (J_g,J_m,I)=(6,7,7/2), A_g=−60.559(3) MHz (Opt. Lett. 4, 35 — MEASUREMENT),
+B_g≈4.104 GHz (UNVERIFIED, #30), A_m scanned over the unverified literature range
+[−200, −60.6] MHz (#30), τ_m=232±25 ns (PRL 39, 1192 — MEASUREMENT), 591.5 nm line.
+
+- **Unitary, 50 GHz:** Pm(I>0) = 0.77, **Pm(I=0) = 0 exact**, insensitive to A_m over the scan.
+- **Full Lindblad, τ=232 ns, 50 GHz:** Pm(I>0)≈0.73, Pm(I=0)≈0.27–0.29 → S≈2.5–2.7, xp≈1.7–1.9%.
+  The RF π at 10 MHz (50 ns) is ~20% of τ_m — this is the bottleneck; ≳100 MHz RF (t_RF≈8 ns)
+  would cut Pm(I=0) to the few-% level in-model.
+- Ω/A_g=10: worse (S≈0.7–1.3) — the hyperfine-resolved point is not competitive for real U.
+- n_emit_optical ≈ 5e-5 at 50 GHz (negligible); small negative values (≈−0.002) at Ω/A=10
+  are solver noise around zero — documented, not physical.
+
 ## What is NOT established (levels 3–4)
 
-- No physical system with all required parameters verified (U-235 atomic candidate has
-  wrong-A history withdrawn; ⁷M₇ τ=232 ns marginal vs RF; B term missing; branching unknown).
+- A(⁷M₇,²³⁵U) and B(⁷M₇) not yet transcribed from Gangrsky under #30 (scan shows weak
+  sensitivity); branching/quenching unknown (#28); separation step assumed (#26).
 - No uncertainty analysis yet (roadmap stage 5); no independent literature mapping (#30).
 
 ## Verdict

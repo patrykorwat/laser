@@ -39,7 +39,11 @@ measured A=−60.559(3) MHz (Opt. Lett. 4, 35). **However, the first W2 run on a
 parameters (commit 3ccce32) used wrong A assignments** (371.28 MHz is U-233 ⁷M₇;
 −68.3457 MHz is U-235 ⁵K₅) and hand-assembled JSONs — those results are **withdrawn**
 (issues #24, #27). Correct status: interesting level identified, lifetime measured, hyperfine
-partially mapped; fit to the full W2 model NOT yet demonstrated. Open: #24–#30.
+partially mapped; fit to the full W2 model NOT yet demonstrated. Open: #24–#30. Update: W2 was re-run on the corrected ground-state parameters
+(A_g=−60.559(3) MHz, B_g≈4.104 GHz UNVERIFIED, τ=232 ns, A_m scanned over the unverified
+range) — `../results_atomic_U235.json`, written by `atomic_u235.py` itself (#27 compliance):
+unitary Pm(I>0)=0.77 with Pm(I=0)=0 exact at 50 GHz; with τ=232 ns, S≈2.5–2.7 at 10 MHz RF
+(RF-length-limited).
 
 ## How to extend this review
 

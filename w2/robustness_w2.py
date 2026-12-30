@@ -34,9 +34,10 @@ _RF = {"om2pi": 0.010}               # GHz -> RF pi length = pi/Om = 100 ns
 
 
 class W2:
-    def __init__(self, Jg, Jm, I, Om_over_A=None, Om_GHz=50.0, delta=0.0, Ag=Ag, Am=Am):
+    def __init__(self, Jg, Jm, I, Om_over_A=None, Om_GHz=50.0, delta=0.0, Ag=Ag, Am=Am, Bg=0.0, Bm=0.0):
         self.Jg, self.Jm, self.I = Jg, Jm, I
         self.Ag, self.Am = Ag, Am
+        self.Bg, self.Bm = Bg, Bm
         self.nI = int(round(2 * I + 1))
         self.ng = int(2 * Jg + 1) * self.nI
         self.nm = int(2 * Jm + 1) * self.nI
@@ -47,8 +48,9 @@ class W2:
         self.H0 = np.zeros((self.N, self.N), complex); self.H0[self.ng:, :self.ng] = D; self.H0[:self.ng, self.ng:] = D.T
         Hf = np.zeros((self.N, self.N), complex)
         if I > 0:
-            Hf[:self.ng, :self.ng] = 2 * np.pi * hfs(Jg, I, self.Ag)
-            Hf[self.ng:, self.ng:] = 2 * np.pi * hfs(Jm, I, self.Am)
+            from quadrupole import hq
+            Hf[:self.ng, :self.ng] = 2 * np.pi * (hfs(Jg, I, self.Ag) + (hq(Jg, I, self.Bg) if self.Bg else 0))
+            Hf[self.ng:, self.ng:] = 2 * np.pi * (hfs(Jm, I, self.Am) + (hq(Jm, I, self.Bm) if self.Bm else 0))
         self.Pm = np.zeros((self.N, self.N)); self.Pm[self.ng:, self.ng:] = np.eye(self.nm)
         self.Hf = Hf - 2 * np.pi * delta * self.Pm
         self.Om = 2 * np.pi * (Om_over_A * self.Ag if Om_over_A is not None else Om_GHz)
