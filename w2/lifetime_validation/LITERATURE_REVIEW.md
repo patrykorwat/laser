@@ -28,24 +28,18 @@ W2 needs simultaneously: open-shell (J_g, J_m, I), strong optical g→m, metasta
 
 | Candidate | Open shell + hyperfine | τ_m ≫ 50 ns | Strong optical line | Verdict |
 |---|---|---|---|---|
-| Atomic U I / ²³⁵U | yes: ⁵L°₆ J=6, I=7/2, **A=371.28 MHz**; ⁷M₇ 16900.386 cm⁻¹ **A=−68.3457(10) MHz** (Z. Physik D; PRL 39, 1192) | **τ=232±25 ns measured** (⁷M₇, PRL 39, 1192 (1977)) — 591.5 nm line | yes (591.5 nm; isotope shift 9.21 GHz U III 591.313 nm) | **REAL CANDIDATE — evaluated in `results_atomic_U235.json`** |
+| Atomic U I / ²³⁵U | ground ⁵L°₆ J=6, I=7/2, **A=−60.559(3) MHz** (Opt. Lett. 4, 35); ⁷M₇ 16900 cm⁻¹ A value in Gangrsky table — not yet transcribed (#30); **B≠0, not modelled (#25)** | **τ=232±25 ns measured** (⁷M₇, PRL 39, 1192 (1977)) | 591.5 nm line (U I; the 9.21 GHz isotope shift is U III — different ion, #26) | **interesting level with measured lifetime, but fit to full W2 model NOT shown** |
 | HfF⁺ | yes (eEDM ion) | yes (Q³Δ₁ τ=2.1 s) | yes | not a U carrier |
 | ThO | yes | yes (H³Δ₁ τ=4.2 ms) | yes | not a U carrier |
 | UF₆ | **no** (closed shell 5f⁰) | — | — | excluded |
 
-**Conclusion of #6 (updated after deeper search):** atomic ²³⁵U is a REAL candidate with
-all model parameters measured in the literature — (J_g,J_m,I)=(6,7,7/2), A_g=371.28 MHz,
-A_m=−68.3457(10) MHz, τ_m=232±25 ns, 591.5 nm line. W2 was run on these parameters
-(`../results_atomic_U235.json`, computed on the 20-core ATX host spark-27b7):
-
-- unitary, 50 GHz: Pm(I>0)=0.775, **Pm(I=0)=0 exact**;
-- full Lindblad, τ=232 ns: needs RF π ≪ 232 ns — at 10 MHz (50 ns) Pm(I=0)=0.29 (S=2.5,
-  xp=1.7%); at Ω/A=10 S=0.84. So the binding constraint on real ²³⁵U is the RF pulse length
-  vs 232 ns (≳100 MHz RF would give t_RF≈8 ns → few-% Pm(I=0)), or a longer-lived state.
-
-The W2-state parameters are therefore **no longer UNKNOWN**: they are literature values
-for atomic ²³⁵U, with the residual open item being a longer-lived uranium state (not found
-in reviewed sources) and branching ratios.
+**Conclusion of #6 (corrected after review):** a real atomic-U level with a measured lifetime
+exists (⁷M₇, 16 900 cm⁻¹, τ=232±25 ns, PRL 39, 1192 (1977)), and the ²³⁵U ground state has a
+measured A=−60.559(3) MHz (Opt. Lett. 4, 35). **However, the first W2 run on atomic-U
+parameters (commit 3ccce32) used wrong A assignments** (371.28 MHz is U-233 ⁷M₇;
+−68.3457 MHz is U-235 ⁵K₅) and hand-assembled JSONs — those results are **withdrawn**
+(issues #24, #27). Correct status: interesting level identified, lifetime measured, hyperfine
+partially mapped; fit to the full W2 model NOT yet demonstrated. Open: #24–#30.
 
 ## How to extend this review
 

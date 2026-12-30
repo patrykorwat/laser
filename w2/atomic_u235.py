@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
 os.chdir(HERE)
 import robustness_w2 as rw
 
-AgU, AmU = 0.37128, -0.0683457   # GHz
+AgU = -0.060559          # GHz; A(5L6, 235U) = -60.559(3) MHz, Opt. Lett. 4, 35 (LIT-013)
+AmU = None               # A(7M7, 235U): in Gangrsky Z.Phys.D 42 (1997) table, NOT yet transcribed (#30) -> run blocked until set
 TAU = 232.0                       # ns
 XF = rw.XF
 
@@ -30,8 +31,10 @@ def decay_point(args):
 
 if __name__ == "__main__":
     R = {"params": {"Jg": 6, "Jm": 7, "I": 3.5, "Ag_GHz": AgU, "Am_GHz": AmU,
-                     "tau_ns": TAU, "line_nm": 591.5,
+                     "tau_ns": TAU, "line_nm": 591.5, "line_note": "591.5 nm U I line; dipole normalized to max element — no absolute A-coefficient used (issue #26)",
                      "sources": "lifetime_validation/EVIDENCE_LEDGER.csv LIT-006/007/011/012"}}
+    if AmU is None:
+        raise SystemExit("A(7M7,235U) not yet transcribed from Gangrsky (issue #30) — refusing to run with wrong parameters")
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
     for omtag in ["Om50GHz", "OmA10"]:
         jobs = [(6, 7, 3.5, omtag, ra) for ra in ras]
