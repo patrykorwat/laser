@@ -1,8 +1,8 @@
 {
- "commit_audited": "4b7b5cf0e837324be73c311d14ee5fd6c6ab8937",
- "utc": "2026-12-29T23:43:43.026917+00:00",
+ "commit_audited": "d95987effac9ab18fde5d989ec20b50ca6240935",
+ "utc": "2026-12-30T14:15:35.339208+00:00",
  "python": "3.14.4",
- "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+ "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
  "packages": {
   "numpy": "2.4.5",
   "scipy": "1.16.3"
@@ -12,7 +12,9 @@
   "robustness_w2.py": "ok",
   "test_w2.py": "ok",
   "lifetime_validation/benchmark_lindblad.py": "ok",
-  "reproducibility/test_compare.py": "ok"
+  "reproducibility/test_compare.py": "ok",
+  "reproducibility/validate_ledger.py": "ok",
+  "reproducibility/test_validate_ledger.py": "ok"
  },
  "json_sha256": {
   "results_w2.json": {
@@ -20,16 +22,16 @@
    "regenerated": "01b1d9ad2e2d79eb58215eb206fb48e763179889d047f95570574ada76ec37d2"
   },
   "results_w2_fullM.json": {
-   "reference": "9d9e401cadd5295cf2e31cceb0d5e3119003a7a83b7984d75654942007707ffc",
-   "regenerated": "9d9e401cadd5295cf2e31cceb0d5e3119003a7a83b7984d75654942007707ffc"
+   "reference": "40d0a5a2c2e9ba10b0189b0448f2f296e0f590a0bb77ce594e74e6e0013aa8b7",
+   "regenerated": "40d0a5a2c2e9ba10b0189b0448f2f296e0f590a0bb77ce594e74e6e0013aa8b7"
   },
   "results_test_w2.json": {
-   "reference": "8f0980ae5a7b8626e721ba0591ad9ff651e8338cacfc0adf74ce700aa219650f",
-   "regenerated": "8f0980ae5a7b8626e721ba0591ad9ff651e8338cacfc0adf74ce700aa219650f"
+   "reference": "a25f1b7e2249d24372b6a83813cf43b0aa2809ca2fcdd5abeb0e146d9eed7d30",
+   "regenerated": "a25f1b7e2249d24372b6a83813cf43b0aa2809ca2fcdd5abeb0e146d9eed7d30"
   },
   "lifetime_validation/benchmark_results.json": {
    "reference": "75e94f342ca32026f61bb219a38a85a680b8f191651e4e557ed0d231ee2af945",
-   "regenerated": "75e94f342ca32026f61bb219a38a85a680b8f191651e4e557ed0d231ee2af945"
+   "regenerated": "b2ca63d426c014d71e650c69eb67dd587fde5580a03f92c55a5c2385b0f837f1"
   }
  },
  "audit_result": "PASS"
