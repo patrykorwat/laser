@@ -44,12 +44,15 @@ def decay_point(args):
     def prog(seg, nfev, steps):
         print(f"    [{iso} {omtag} rf={ra:.2f}] segment {seg}/3 done: nfev={nfev} steps={steps} "
               f"({time.time()-t_start:.0f}s)", flush=True)
-    return rw.run_full_lindblad(w, float(ra), TAU, progress=prog)
+    # scan tolerance: rtol=1e-7 is enough for a selectivity scan; the frozen reference
+    # (atomic_u235.py / FULL audit) keeps rtol=1e-9
+    return rw.run_full_lindblad(w, float(ra), TAU, rtol=1e-7, progress=prog)
 
 if __name__ == "__main__":
     R = {"params": {**{f"{iso}_{k}": v for iso, pp in ISOTOPES.items() for k, v in pp.items()},
-                    "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"},
-         "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
+                    "tau_ns": TAU, "decay_rtol": 1e-7,
+                    "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"},
+         "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>; scan rtol=1e-7 (reference atomic_u235.py keeps 1e-9)"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
     nproc = min(2, os.cpu_count() or 4)   # Pool(2): ~2GB/worker; more workers thrash the 14GB host (shared with other tenants)
     t0 = time.time()
@@ -72,31 +75,22 @@ if __name__ == "__main__":
             R[f"unitary_{omtag}_{iso}"] = {"best_Pm": round(float(best[iso][0]), 5),
                                            "best_rf_area": round(float(best[iso][1]), 3)}
         log(f"unitary {omtag}: best " + ", ".join(f"{iso}: Pm={best[iso][0]:.4f} @rf={best[iso][1]:.2f}" for iso in ISOTOPES))
-        djobs = [(iso, omtag, best[iso][1]) for iso in ISOTOPES]
-        with Pool(nproc) as pool:
-            ds = []
-            for k, d in enumerate(pool.imap(decay_point, djobs), 1):
-                ds.append(d)
-                log(f"decay {omtag}: {k}/{len(djobs)} done")
-        for iso, d in zip(ISOTOPES, ds):
-            log(f"decay {omtag} {iso}: Pm={d['Pm']:.4f} nfev={d['solver_nfev']} steps={d['solver_steps']}")
-            R[f"decay_tau232_{omtag}_{iso}"] = {
-                "rf_area": round(float(best[iso][1]), 3), "Pm": round(d["Pm"], 6),
-                "n_emit_total": round(d["n_emit_total"], 6), "n_emit_optical": round(d["n_emit_optical"], 6),
-                "n_emit_RF": round(d["n_emit_RF"], 6), "solver_nfev": d["solver_nfev"], "solver_steps": d["solver_steps"]}
-        json.dump(R, open(os.path.join(HERE, "results_isotope_selectivity.partial.json"), "w"), indent=1, default=float)
-        log(f"checkpoint written: results_isotope_selectivity.partial.json ({len(R)} keys)")
-    # selectivity: Pm(U235)/Pm(U233) at the U235-optimal operating point
-    for omtag in ["Om50GHz", "OmA10"]:
+        # decay + selectivity at the U235-optimal operating point (2 runs per omtag, 4 total)
         ra = best["U235"][1]
         djobs = [(iso, omtag, ra) for iso in ISOTOPES]
         with Pool(nproc) as pool:
             ds = []
             for k, d in enumerate(pool.imap(decay_point, djobs), 1):
                 ds.append(d)
-                log(f"selectivity {omtag}: decay {k}/{len(djobs)} done")
+                log(f"decay {omtag}: {k}/{len(djobs)} done")
         p235, p233 = ds[0]["Pm"], ds[1]["Pm"]
         S = p235 / p233 if p233 > 0 else None
+        for iso, d in zip(ISOTOPES, ds):
+            log(f"decay {omtag} {iso} @rf={ra:.2f}: Pm={d['Pm']:.4f} nfev={d['solver_nfev']} steps={d['solver_steps']}")
+            R[f"decay_tau232_{omtag}_{iso}_at_U235opt"] = {
+                "rf_area": round(float(ra), 3), "Pm": round(d["Pm"], 6),
+                "n_emit_total": round(d["n_emit_total"], 6), "n_emit_optical": round(d["n_emit_optical"], 6),
+                "n_emit_RF": round(d["n_emit_RF"], 6), "solver_nfev": d["solver_nfev"], "solver_steps": d["solver_steps"]}
         R[f"selectivity_{omtag}_at_U235_opt"] = {"rf_area": round(float(ra), 3),
             "Pm_U235": round(p235, 6), "Pm_U233": round(p233, 6), "S_235_over_233": S and round(S, 3)}
         log(f"[sel {omtag}] at U235-optimal rf={ra:.2f}: Pm(U235)={p235:.4f} Pm(U233)={p233:.4f} S={S and round(S,2)}")
