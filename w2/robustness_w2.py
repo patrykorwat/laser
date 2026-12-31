@@ -150,7 +150,12 @@ def run_full_lindblad(w2, rf_area, tau, rtol=1e-9, progress=None):
             dn = G * float(np.real(np.trace(Pm @ r)))
             return np.concatenate([dr.ravel(), [dn]])
         y0 = np.concatenate([rho.ravel(), [0.0]])
-        sol = solve_ivp(f, [0, T], y0, method="DOP853", rtol=rtol, atol=1e-11)
+        # t_eval=[T]: store ONLY the endpoint. Without it solve_ivp keeps every accepted
+        # step (sol.y grows by ~N^2*16 bytes/step), which OOM-killed the ATX workers
+        # (kernel log 2027-01-01 00:32, ~9.7 GB RSS) on long RF segments. Numerics are
+        # unchanged: same method/rtol/atol, same internal steps, only the stored output
+        # is reduced (we never used intermediate points).
+        sol = solve_ivp(f, [0, T], y0, method="DOP853", rtol=rtol, atol=1e-11, t_eval=[T])
         if not sol.success:
             raise RuntimeError(sol.message)
         return sol.y[:-1, -1].reshape(N, N), float(np.real(sol.y[-1, -1])), int(sol.nfev), int(len(sol.t) - 1)
