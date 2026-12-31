@@ -88,9 +88,13 @@ fi
 
 echo "== writing audit manifest (mode=$MODE, total ${TOTAL}s)"
 python3 - "$SHA" "$PY_VER" "$FAIL" "$REF" "$NEW" "$MODE" "$TOTAL" "$HOST_METRICS_START" "$HOST_METRICS_END" <<'PYEOF'
-import json, sys, hashlib, platform, datetime
+import json, sys, hashlib, platform, datetime, os
 sha, pyver, fail, ref, new, mode, total, host_start, host_end = sys.argv[1:10]
 def sha256(p):
+    # files not yet generated/committed (e.g. results_isotope_selectivity.json before its
+    # first FULL run) are recorded as null instead of crashing the manifest writer
+    if not os.path.exists(p):
+        return None
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 files = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
          "lifetime_validation/benchmark_results.json", "results_atomic_U235.json", "results_isotope_selectivity.json"]
@@ -114,19 +118,25 @@ man = {
 if mode == "full":
     man["json_sha256"] = {f: {"reference": sha256(f"{ref}/w2/{f}"),
                               "regenerated": sha256(f"{new}/w2/{f}"),
-                              "bit_identical": sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}")}
+                              "bit_identical": (sha256(f"{ref}/w2/{f}") is not None
+                                                and sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}"))}
                          for f in files}
     # bit_identical = SHA256 equal (byte-for-byte); otherwise the comparator has already
     # verified numeric equivalence within OBSERVABLE_TOLERANCES -> "within_tolerance".
     man["reproducibility_scope"] = {
-        "bit_identical_files": [f for f in files if sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}")],
-        "within_tolerance_files": [f for f in files if sha256(f"{ref}/w2/{f}") != sha256(f"{new}/w2/{f}")],
+        "bit_identical_files": [f for f in files if man["json_sha256"][f]["bit_identical"]],
+        "within_tolerance_files": [f for f in files
+                                   if man["json_sha256"][f]["reference"] is not None
+                                   and man["json_sha256"][f]["regenerated"] is not None
+                                   and not man["json_sha256"][f]["bit_identical"]],
+        "missing_files": [f for f in files if man["json_sha256"][f]["reference"] is None
+                          or man["json_sha256"][f]["regenerated"] is None],
         "note": "bit_identical and within_tolerance are DIFFERENT claims; do not report them as the same kind of reproducibility",
     }
 else:
     man["json_sha256"] = {f: {"reference": sha256(f"{ref}/w2/{f}"), "regenerated": None}
                          for f in files}
-    man["reproducibility_scope"] = {"note": "FAST mode: JSONs not regenerated; reference SHA256 only"}
+    man["reproducibility_scope"] = {"note": "FAST mode: JSONs not regenerated; reference SHA256 only (null = not yet generated/committed)"}
 out = f"{new}/w2/reproducibility/last_audit_manifest.json"
 json.dump(man, open(out, "w"), indent=1)
 print("manifest written:", man["audit_result"])
