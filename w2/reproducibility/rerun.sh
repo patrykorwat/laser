@@ -1,19 +1,34 @@
 #!/bin/bash
 # Independent reproducibility audit for w2/ (issues #12/#13/#16/#19).
-# Usage: bash rerun.sh [COMMIT_SHA]   (default: HEAD)
+# Usage: bash rerun.sh [COMMIT_SHA] [--fast|--full]   (default: HEAD, --full)
+#
+# Modes:
+#   --full (default, reference audit): env check + ALL scripts (model regeneration) +
+#     JSON comparison + manifest. Run after model/input changes and before publication.
+#   --fast (daily static/test audit): env check + fast checks only (comparator tests,
+#     ledger validation, doc/issue-status validation, artifact consistency). Does NOT
+#     re-run the model; manifest is explicitly labeled as NOT full reproducibility.
+#
+# Both modes run the FAST checks FIRST (fail-fast: a broken comparator/ledger/docs
+# aborts before any expensive computation). Each script's duration is measured and
+# stored in the manifest (duration_seconds) so the slow steps are visible.
+#
 # Fail-fast: set -euo pipefail. Any failure aborts with non-zero exit.
 # 1. warns if the worktree is dirty (audit still uses the immutable SHA snapshot),
 # 2. exports the EXACT commit twice via `git archive` (REF = reference, NEW = run copy),
 # 3. validates environment against the requirements.txt FROM THE AUDITED SNAPSHOT ($REF),
 #    incl. interpreter version,
-# 4. runs all w2 scripts in NEW,
-# 5. compares REF vs NEW JSONs with compare_results.py (strict types, no NaN/Inf,
-#    explicit tolerance schema),
-# 6. writes a machine-readable audit manifest (SHA256 of all JSONs, per-script status).
+# 4. runs w2 scripts in NEW (mode-dependent),
+# 5. FULL only: compares REF vs NEW JSONs with compare_results.py (strict types,
+#    no NaN/Inf, explicit tolerance schema),
+# 6. writes a machine-readable audit manifest (SHA256 of all JSONs, per-script
+#    status + duration_seconds, audit_type).
 set -euo pipefail
 W2="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$W2/.." && pwd)"
 SHA="$(git -C "$REPO" rev-parse "${1:-HEAD}")"
+MODE="full"
+for a in "$@"; do case "$a" in --fast) MODE="fast";; --full) MODE="full";; esac; done
 if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
   echo "WORKTREE DIRTY — auditing committed snapshot $SHA only (uncommitted changes excluded)"
 fi
@@ -45,53 +60,73 @@ for pin in "${PINS[@]}"; do
 done
 
 cd "$NEW/w2"
-SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py atomic_u235.py reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py reproducibility/check_results_consistency.py"
+FAST_SCRIPTS="reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py reproducibility/check_results_consistency.py"
+HEAVY_SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py atomic_u235.py"
+if [ "$MODE" = "fast" ]; then
+  SCRIPTS="$FAST_SCRIPTS"
+else
+  SCRIPTS="$FAST_SCRIPTS $HEAVY_SCRIPTS"   # fast checks FIRST: fail fast before heavy compute
+fi
 STATUSFILE="$NEW/w2/reproducibility/script_status.txt"; : > "$STATUSFILE"
 FAIL=0
+T0="$(date +%s)"
 for s in $SCRIPTS; do
   echo "-- $s"
-  if python3 "$s" > "$NEW/w2/${s//\//_}.log" 2>&1; then echo "$s ok" >> "$STATUSFILE"; else echo "$s FAILED" >> "$STATUSFILE"; echo "SCRIPT FAILED: $s"; FAIL=1; fi
+  t0="$(date +%s)"
+  if python3 "$s" > "$NEW/w2/${s//\//_}.log" 2>&1; then st=ok; else st=FAILED; echo "SCRIPT FAILED: $s"; FAIL=1; fi
+  echo "$s $st $(( $(date +%s) - t0 ))" >> "$STATUSFILE"
 done
+TOTAL=$(( $(date +%s) - T0 ))
 
-echo "== comparing reference vs regenerated JSONs"
-if ! python3 "$REF/w2/reproducibility/compare_results.py" "$REF/w2" "$NEW/w2"; then FAIL=1; fi
+if [ "$MODE" = "full" ]; then
+  echo "== comparing reference vs regenerated JSONs"
+  if ! python3 "$REF/w2/reproducibility/compare_results.py" "$REF/w2" "$NEW/w2"; then FAIL=1; fi
+fi
 
-echo "== writing audit manifest"
-python3 - "$SHA" "$PY_VER" "$FAIL" "$REF" "$NEW" <<'PYEOF'
+echo "== writing audit manifest (mode=$MODE, total ${TOTAL}s)"
+python3 - "$SHA" "$PY_VER" "$FAIL" "$REF" "$NEW" "$MODE" "$TOTAL" <<'PYEOF'
 import json, sys, hashlib, platform, datetime
-sha, pyver, fail, ref, new = sys.argv[1:6]
+sha, pyver, fail, ref, new, mode, total = sys.argv[1:8]
 def sha256(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 files = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
          "lifetime_validation/benchmark_results.json", "results_atomic_U235.json"]
 scripts = {}
 for line in open(f"{new}/w2/reproducibility/script_status.txt"):
-    s, st = line.split()
-    scripts[s] = st
+    s, st, dur = line.split()
+    scripts[s] = {"status": st, "duration_seconds": int(dur)}
 man = {
     "commit_audited": sha,
+    "audit_type": ("FULL (model re-run + JSON comparison)" if mode == "full"
+                   else "FAST (static/test audit only — model NOT re-run; this is NOT full reproducibility)"),
     "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "python": pyver,
     "platform": platform.platform(),
     "packages": {p: __import__(p).__version__ for p in ("numpy", "scipy")},
     "scripts": scripts,
-    "json_sha256": {f: {"reference": sha256(f"{ref}/w2/{f}"),
-                        "regenerated": sha256(f"{new}/w2/{f}"),
-                        "bit_identical": sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}")}
-                   for f in files},
+    "total_duration_seconds": int(total),
+    "audit_result": "FAIL" if fail == "1" else "PASS",
+}
+if mode == "full":
+    man["json_sha256"] = {f: {"reference": sha256(f"{ref}/w2/{f}"),
+                              "regenerated": sha256(f"{new}/w2/{f}"),
+                              "bit_identical": sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}")}
+                         for f in files}
     # bit_identical = SHA256 equal (byte-for-byte); otherwise the comparator has already
     # verified numeric equivalence within OBSERVABLE_TOLERANCES -> "within_tolerance".
-    "reproducibility_scope": {
+    man["reproducibility_scope"] = {
         "bit_identical_files": [f for f in files if sha256(f"{ref}/w2/{f}") == sha256(f"{new}/w2/{f}")],
         "within_tolerance_files": [f for f in files if sha256(f"{ref}/w2/{f}") != sha256(f"{new}/w2/{f}")],
         "note": "bit_identical and within_tolerance are DIFFERENT claims; do not report them as the same kind of reproducibility",
-    },
-    "audit_result": "FAIL" if fail == "1" else "PASS",
-}
+    }
+else:
+    man["json_sha256"] = {f: {"reference": sha256(f"{ref}/w2/{f}"), "regenerated": None}
+                         for f in files}
+    man["reproducibility_scope"] = {"note": "FAST mode: JSONs not regenerated; reference SHA256 only"}
 out = f"{new}/w2/reproducibility/last_audit_manifest.json"
 json.dump(man, open(out, "w"), indent=1)
 print("manifest written:", man["audit_result"])
 PYEOF
 cp "$NEW/w2/reproducibility/last_audit_manifest.json" "$REPO/w2/reproducibility/last_audit_manifest.json"
 
-if [ "$FAIL" = 0 ]; then echo "REPRODUCIBILITY AUDIT: PASS (commit $SHA)"; else echo "REPRODUCIBILITY AUDIT: FAIL"; exit 1; fi
+if [ "$FAIL" = 0 ]; then echo "REPRODUCIBILITY AUDIT ($MODE): PASS (commit $SHA, ${TOTAL}s)"; else echo "REPRODUCIBILITY AUDIT ($MODE): FAIL"; exit 1; fi
