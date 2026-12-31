@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CMP = os.path.join(HERE, "compare_results.py")
 
 ALL_FILES = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
-             "results_atomic_U235.json", "lifetime_validation/benchmark_results.json"]
+             "results_atomic_U235.json", "results_isotope_selectivity.json", "lifetime_validation/benchmark_results.json"]
 
 
 def run_case(a_obj, b_obj, raw_b=None):

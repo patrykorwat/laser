@@ -61,7 +61,7 @@ done
 
 cd "$NEW/w2"
 FAST_SCRIPTS="reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py reproducibility/check_results_consistency.py"
-HEAVY_SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py atomic_u235.py"
+HEAVY_SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py atomic_u235.py atomic_isotope_selectivity.py"
 if [ "$MODE" = "fast" ]; then
   SCRIPTS="$FAST_SCRIPTS"
 else
@@ -93,7 +93,7 @@ sha, pyver, fail, ref, new, mode, total, host_start, host_end = sys.argv[1:10]
 def sha256(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 files = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
-         "lifetime_validation/benchmark_results.json", "results_atomic_U235.json"]
+         "lifetime_validation/benchmark_results.json", "results_atomic_U235.json", "results_isotope_selectivity.json"]
 scripts = {}
 for line in open(f"{new}/w2/reproducibility/script_status.txt"):
     s, st, wall, cpu = line.split()

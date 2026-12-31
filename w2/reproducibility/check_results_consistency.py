@@ -42,9 +42,14 @@ def check_decay_case(tag, d):
 
 
 au = json.load(open(os.path.join(W2, "results_atomic_U235.json")))
+iso = json.load(open(os.path.join(W2, "results_isotope_selectivity.json")))
 for k, v in au.items():
     if isinstance(v, dict) and "n_emit_total" in v:
         check_decay_case(f"results_atomic_U235.json::{k}", v)
+
+for k, v in iso.items():
+    if isinstance(v, dict) and "n_emit_total" in v:
+        check_decay_case(f"results_isotope_selectivity.json::{k}", v)
 
 fm = json.load(open(os.path.join(W2, "results_w2_fullM.json")))
 for tag, d in (fm.get("decay_all_segments") or {}).items():
