@@ -1,0 +1,111 @@
+"""Fast regression tests for W2 pipeline data flow — NO simulations, NO solver, NO ATX.
+
+Covers:
+  - variant isolation of scan optima (the `best` loop-variable bug: a shared `best`
+    let the last omtag overwrite earlier ones, so selectivity_Om50GHz could use
+    OmA10's optimum). Tests the PRODUCTION functions from pipeline_utils that
+    atomic_isotope_selectivity.py actually calls.
+  - atomic safe JSON checkpoint writes (roundtrip / old file preserved on error / no temp litter).
+  - data-level variant alignment of a results_isotope_selectivity.json-style dict.
+
+Run: python3 w2/test_pipeline_integrity.py   (or pytest w2/test_pipeline_integrity.py)
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from pipeline_utils import (aggregate_scan, selectivity_rf_area,
+                            safe_dump_json, check_variant_alignment)
+
+# production module must use the very functions tested here (import runs no sims:
+# heavy work is under __main__)
+import atomic_isotope_selectivity as ais
+
+
+def _fake_scan():
+    """Two variants with distinct, unambiguous optima.
+
+    Om50GHz: U235 best at ra=1.0 (Pm=0.90), U233 best at ra=2.0 (Pm=0.80)
+    OmA10:    U235 best at ra=5.0 (Pm=0.30), U233 best at ra=6.0 (Pm=0.95)
+    A shared leftover `best` after the loop would hold OmA10 values (5.0/6.0).
+    """
+    jobs, ps = [], []
+    for ra, p235, p233 in [(0.2, 0.10, 0.05), (1.0, 0.90, 0.20), (3.0, 0.50, 0.80), (6.28, 0.40, 0.60)]:
+        jobs.append(("U235", "Om50GHz", ra)); ps.append(p235)
+        jobs.append(("U233", "Om50GHz", ra)); ps.append(p233)
+    for ra, p235, p233 in [(0.2, 0.05, 0.10), (5.0, 0.30, 0.50), (6.0, 0.10, 0.95), (6.28, 0.20, 0.40)]:
+        jobs.append(("U235", "OmA10", ra)); ps.append(p235)
+        jobs.append(("U233", "OmA10", ra)); ps.append(p233)
+    return jobs, ps
+
+
+class TestVariantIsolation(unittest.TestCase):
+    def test_production_uses_tested_functions(self):
+        self.assertIs(ais.aggregate_scan, aggregate_scan)
+        self.assertIs(ais.selectivity_rf_area, selectivity_rf_area)
+
+    def test_aggregate_scan_isolates_variants(self):
+        jobs, ps = _fake_scan()
+        b = aggregate_scan(jobs, ps)
+        self.assertEqual(b["Om50GHz"]["U235"], (0.90, 1.0))
+        self.assertEqual(b["Om50GHz"]["U233"], (0.80, 3.0))
+        self.assertEqual(b["OmA10"]["U235"], (0.30, 5.0))
+        self.assertEqual(b["OmA10"]["U233"], (0.95, 6.0))
+
+    def test_selectivity_uses_own_variant_not_last_loop_iteration(self):
+        jobs, ps = _fake_scan()
+        b = aggregate_scan(jobs, ps)
+        # regression: with the old shared-`best` bug, Om50GHz selectivity would use 5.0 (OmA10's U235 optimum)
+        self.assertEqual(selectivity_rf_area(b, "Om50GHz", "U235"), 1.0)
+        self.assertEqual(selectivity_rf_area(b, "OmA10", "U235"), 5.0)
+        self.assertNotEqual(selectivity_rf_area(b, "Om50GHz", "U235"),
+                            selectivity_rf_area(b, "OmA10", "U235"))
+
+
+class TestSafeDumpJson(unittest.TestCase):
+    def test_roundtrip(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.json")
+            safe_dump_json(p, {"a": 1, "b": [1.5, 2]}, indent=1)
+            with open(p) as f: self.assertEqual(json.load(f), {"a": 1, "b": [1.5, 2]})
+            self.assertEqual([f for f in os.listdir(d) if f.endswith(".tmp")], [])
+
+    def test_error_preserves_old_file_and_cleans_tmp(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "r.json")
+            safe_dump_json(p, {"good": True})
+            with self.assertRaises(TypeError):
+                safe_dump_json(p, {"bad": object()})   # not serializable, no default=
+            with open(p) as f: self.assertEqual(json.load(f), {"good": True})  # old version intact
+            self.assertEqual([f for f in os.listdir(d) if f.endswith(".tmp")], [])  # no litter
+
+
+class TestVariantAlignment(unittest.TestCase):
+    def _aligned(self):
+        return {
+            "unitary_Om50GHz_U235": {"best_Pm": 0.9, "best_rf_area": 1.0},
+            "unitary_Om50GHz_U233": {"best_Pm": 0.8, "best_rf_area": 3.0},
+            "unitary_OmA10_U235": {"best_Pm": 0.3, "best_rf_area": 5.0},
+            "decay_tau232_Om50GHz_U235": {"rf_area": 1.0, "Pm": 0.7},
+            "selectivity_Om50GHz_at_U235_opt": {"rf_area": 1.0, "Pm_U235": 0.7, "Pm_U233": 0.6, "S_235_over_233": 1.1},
+        }
+
+    def test_aligned_passes(self):
+        self.assertEqual(check_variant_alignment(self._aligned()), [])
+
+    def test_mismatch_detected(self):
+        r = self._aligned()
+        r["selectivity_Om50GHz_at_U235_opt"]["rf_area"] = 5.0   # OmA10's value leaked in
+        errs = check_variant_alignment(r)
+        self.assertTrue(any("selectivity_Om50GHz" in e for e in errs), errs)
+
+    def test_old_results_without_new_keys_not_rejected(self):
+        self.assertEqual(check_variant_alignment({"params": {}, "note": "old file"}), [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

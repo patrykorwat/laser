@@ -33,6 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))   # full_M_model: hfs, dipole, spin_ops
 from full_M_model import hfs, dipole, spin_ops  # NB: this chdirs to w1/
 os.chdir(HERE)
+sys.path.insert(0, HERE)
+from pipeline_utils import safe_dump_json
 OUT = os.path.join(HERE, "results_w2_fullM.json")
 
 XF = 0.007
@@ -309,5 +311,5 @@ if __name__ == "__main__":
     # CONDITIONAL on #30-verified A(7M7)). The earlier block here used withdrawn wrong
     # isotope/level assignments (371.28 MHz = U-233 7M7; -68.3457 MHz = 5K5) and was removed
     # (issue #27, commits a390518/8e9badc).
-    json.dump(R, open(OUT, "w"), indent=1, default=float)
+    safe_dump_json(OUT, R, indent=1, default=float)
     print("saved", OUT)

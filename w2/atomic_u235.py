@@ -15,8 +15,10 @@ except ValueError:
     Pool = get_context().Pool          # portable fallback (e.g. Windows)
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
+sys.path.insert(0, HERE)
 os.chdir(HERE)
 import robustness_w2 as rw
+from pipeline_utils import safe_dump_json
 
 AgU = -0.060559                    # GHz, LIT-013 MEASUREMENT
 BgU = 4.10415                      # GHz, LIT-014 MEASUREMENT (B 5L6 235U = 4104.15(20) MHz)
@@ -80,5 +82,5 @@ if __name__ == "__main__":
                 "S": S and round(S, 2), "xp": xp and round(xp, 5),
                 "solver_nfev": f1["solver_nfev"], "solver_steps": f1["solver_steps"]}
             print(f"[U235] {omtag} Am={am}: decay Pm(I>0)={f1['Pm']:.4f} Pm(I=0)={f0['Pm']:.2e} S={S and round(S,1)}", flush=True)
-    json.dump(R, open("results_atomic_U235.json", "w"), indent=1, default=float)
+    safe_dump_json("results_atomic_U235.json", R, indent=1, default=float)
     print("saved results_atomic_U235.json", flush=True)

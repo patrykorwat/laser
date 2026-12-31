@@ -6,11 +6,13 @@ against the exact solution:
     |rho_eg(t)| = |rho_eg(0)| exp(-G t / 2)
 for two initial states. PASS if max deviation < 1e-6. Output: benchmark_results.json
 """
-import os, json
+import os, sys, json
 import numpy as np
 from scipy.integrate import solve_ivp
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+sys.path.insert(0, os.path.dirname(HERE))
+from pipeline_utils import safe_dump_json
 
 G = 1.0 / 17.2          # 1/ns, tau = 17.2 ns (the FeH-TDA model value)
 N = 2
@@ -74,5 +76,5 @@ R["cases"]["driven_optical_bloch_steady_state"] = dict(s=s, rho_ee_num=pe_ss_num
 print(f"driven Bloch: s={s:.0f} rho_ee num={pe_ss_num:.6f} ana={pe_ss_ana:.6f} dev={dss:.2e} -> {'PASS' if case_ok else 'FAIL'}")
 
 R["all_pass"] = bool(ok)
-json.dump(R, open("benchmark_results.json", "w"), indent=1)
+safe_dump_json("benchmark_results.json", R, indent=1)
 print("all_pass:", ok, "-> benchmark_results.json")

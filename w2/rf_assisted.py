@@ -10,7 +10,9 @@ from scipy.linalg import expm
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(os.path.dirname(HERE), 'sim2605')
 sys.path.insert(0, ROOT)
+sys.path.insert(0, HERE)
 os.chdir(HERE)
+from pipeline_utils import safe_dump_json
 from sim import System
 from wigner import wigner_6j   # noqa: E402  (wigner.py lives in sim2605/)
 
@@ -60,6 +62,5 @@ mx = max(abs(Pm_W2(s0, ra, tau, Om)) for ra in [1.0, np.pi, 2 * np.pi]
 print(f"  Pm(I=0) max over RF params: {mx:.2e}")
 R["W2_RF_assisted"] = rows
 R["W2_I0_max"] = mx
-with open("results_w2.json", "w") as f:
-    json.dump(R, f, indent=1)
+safe_dump_json("results_w2.json", R, indent=1)
 print("saved w2/results_w2.json")

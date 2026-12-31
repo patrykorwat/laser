@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
 from sim import System                      # F-only scalar model (historical layer)
 from wigner import wigner_6j
 from full_M_model import hfs, dipole, spin_ops
+sys.path.insert(0, HERE)
+from pipeline_utils import safe_dump_json
 os.chdir(HERE)
 
 OUT = os.path.join(HERE, "results_test_w2.json")
@@ -230,5 +232,5 @@ check("full_lindblad_emission_consistency", seg_nonneg and ident,
       n_emit_total=float(full["n_emit_total"]))
 
 R["all_pass"] = all(v["pass"] for v in R["tests"].values())
-json.dump(R, open(OUT, "w"), indent=1)
+safe_dump_json(OUT, R, indent=1)
 print("all_pass:", R["all_pass"], "-> saved", OUT)

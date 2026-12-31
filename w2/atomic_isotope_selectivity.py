@@ -12,9 +12,11 @@ Output written BY THIS SCRIPT ONLY: results_isotope_selectivity.json
 import os, sys, json, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))          # for pipeline_utils
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
 os.chdir(HERE)
 import robustness_w2 as rw
+from pipeline_utils import safe_dump_json, aggregate_scan, selectivity_rf_area
 from multiprocessing import get_context
 try:
     Pool = get_context("fork").Pool
@@ -27,13 +29,14 @@ ISOTOPES = {
     "U235": dict(Ag=-0.060559, Bg=4.10415, Am=-0.17039, Bm=2.6305),   # LIT-013/014/015/017
     "U233": dict(Ag=0.13133, Bg=3.0743, Am=0.37128, Bm=1.9801),       # LIT-019/018 (Gangrsky Table 1)
 }
+OMTAGS = ["Om50GHz", "OmA10"]
 
 def unitary_point(args):
     iso, omtag, ra = args
     kw = dict(Om_GHz=50.0) if omtag == "Om50GHz" else dict(Om_over_A=10.0)
     p = ISOTOPES[iso]
     w = rw.W2(6, 7, 3.5, Ag=p["Ag"], Am=p["Am"], Bg=p["Bg"], Bm=p["Bm"], **kw)
-    return rw.W2(6, 7, 3.5, Ag=p["Ag"], Am=p["Am"], Bg=p["Bg"], Bm=p["Bm"], **kw).run(float(ra))[0]
+    return w.run(float(ra))[0]
 
 def decay_point(args):
     iso, omtag, ra = args
@@ -44,21 +47,21 @@ def decay_point(args):
     def prog(seg, nfev, steps):
         print(f"    [{iso} {omtag} rf={ra:.2f}] segment {seg}/3 done: nfev={nfev} steps={steps} "
               f"({time.time()-t_start:.0f}s)", flush=True)
-    # scan tolerance: rtol=1e-7 is enough for a selectivity scan; the frozen reference
-    # (atomic_u235.py / FULL audit) keeps rtol=1e-9
-    return rw.run_full_lindblad(w, float(ra), TAU, rtol=1e-7, progress=prog)
+    return rw.run_full_lindblad(w, float(ra), TAU, progress=prog)
 
 if __name__ == "__main__":
     R = {"params": {**{f"{iso}_{k}": v for iso, pp in ISOTOPES.items() for k, v in pp.items()},
-                    "tau_ns": TAU, "decay_rtol": 1e-7,
-                    "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"},
-         "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>; scan rtol=1e-7 (reference atomic_u235.py keeps 1e-9)"}
+                    "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"},
+         "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
     nproc = min(2, os.cpu_count() or 4)   # Pool(2): ~2GB/worker; more workers thrash the 14GB host (shared with other tenants)
     t0 = time.time()
     def log(msg):
         print(f"[{(time.time()-t0)/60:6.1f} min] {msg}", flush=True)
-    for omtag in ["Om50GHz", "OmA10"]:
+    # per-variant optima are stored in best_by_omtag — a shared `best` variable would let
+    # the last omtag overwrite earlier ones (regression-tested in test_pipeline_integrity.py)
+    best_by_omtag = {}
+    for omtag in OMTAGS:
         jobs = [(iso, omtag, ra) for iso in ISOTOPES for ra in ras]
         ps = []
         with Pool(nproc) as pool:
@@ -66,36 +69,42 @@ if __name__ == "__main__":
                 ps.append(p)
                 if k % 4 == 0 or k == len(jobs):
                     log(f"unitary {omtag}: {k}/{len(jobs)} done")
-        best = {}
-        for i, (iso, omtag_, ra) in enumerate(jobs):
-            best.setdefault(iso, (0.0, 0.2))
-            if ps[i] > best[iso][0]:
-                best[iso] = (ps[i], ra)
+        best_by_omtag.update(aggregate_scan(jobs, ps))
+        best = best_by_omtag[omtag]
         for iso in ISOTOPES:
             R[f"unitary_{omtag}_{iso}"] = {"best_Pm": round(float(best[iso][0]), 5),
                                            "best_rf_area": round(float(best[iso][1]), 3)}
         log(f"unitary {omtag}: best " + ", ".join(f"{iso}: Pm={best[iso][0]:.4f} @rf={best[iso][1]:.2f}" for iso in ISOTOPES))
-        # decay + selectivity at the U235-optimal operating point (2 runs per omtag, 4 total)
-        ra = best["U235"][1]
-        djobs = [(iso, omtag, ra) for iso in ISOTOPES]
+        djobs = [(iso, omtag, best[iso][1]) for iso in ISOTOPES]
         with Pool(nproc) as pool:
             ds = []
             for k, d in enumerate(pool.imap(decay_point, djobs), 1):
                 ds.append(d)
                 log(f"decay {omtag}: {k}/{len(djobs)} done")
-        p235, p233 = ds[0]["Pm"], ds[1]["Pm"]
-        S = p235 / p233 if p233 > 0 else None
         for iso, d in zip(ISOTOPES, ds):
-            log(f"decay {omtag} {iso} @rf={ra:.2f}: Pm={d['Pm']:.4f} nfev={d['solver_nfev']} steps={d['solver_steps']}")
-            R[f"decay_tau232_{omtag}_{iso}_at_U235opt"] = {
-                "rf_area": round(float(ra), 3), "Pm": round(d["Pm"], 6),
+            log(f"decay {omtag} {iso}: Pm={d['Pm']:.4f} nfev={d['solver_nfev']} steps={d['solver_steps']}")
+            R[f"decay_tau232_{omtag}_{iso}"] = {
+                "rf_area": round(float(best[iso][1]), 3), "Pm": round(d["Pm"], 6),
                 "n_emit_total": round(d["n_emit_total"], 6), "n_emit_optical": round(d["n_emit_optical"], 6),
                 "n_emit_RF": round(d["n_emit_RF"], 6), "solver_nfev": d["solver_nfev"], "solver_steps": d["solver_steps"]}
+        # incremental checkpoint: partial results survive a kill/restart (atomic write)
+        safe_dump_json(os.path.join(HERE, "results_isotope_selectivity.partial.json"), R, indent=1, default=float)
+        log(f"checkpoint written: results_isotope_selectivity.partial.json ({len(R)} keys)")
+    # selectivity: Pm(U235)/Pm(U233) at the U235-optimal point OF EACH VARIANT (best_by_omtag, not a leftover loop variable)
+    for omtag in OMTAGS:
+        ra = selectivity_rf_area(best_by_omtag, omtag, "U235")
+        djobs = [(iso, omtag, ra) for iso in ISOTOPES]
+        with Pool(nproc) as pool:
+            ds = []
+            for k, d in enumerate(pool.imap(decay_point, djobs), 1):
+                ds.append(d)
+                log(f"selectivity {omtag}: decay {k}/{len(djobs)} done")
+        p235, p233 = ds[0]["Pm"], ds[1]["Pm"]
+        S = p235 / p233 if p233 > 0 else None
         R[f"selectivity_{omtag}_at_U235_opt"] = {"rf_area": round(float(ra), 3),
             "Pm_U235": round(p235, 6), "Pm_U233": round(p233, 6), "S_235_over_233": S and round(S, 3)}
         log(f"[sel {omtag}] at U235-optimal rf={ra:.2f}: Pm(U235)={p235:.4f} Pm(U233)={p233:.4f} S={S and round(S,2)}")
-        # incremental checkpoint: partial results survive a kill/restart
-        json.dump(R, open(os.path.join(HERE, "results_isotope_selectivity.partial.json"), "w"), indent=1, default=float)
+        safe_dump_json(os.path.join(HERE, "results_isotope_selectivity.partial.json"), R, indent=1, default=float)
         log(f"checkpoint written: results_isotope_selectivity.partial.json ({len(R)} keys)")
-    json.dump(R, open(os.path.join(HERE, "results_isotope_selectivity.json"), "w"), indent=1, default=float)
+    safe_dump_json(os.path.join(HERE, "results_isotope_selectivity.json"), R, indent=1, default=float)
     log("saved results_isotope_selectivity.json")
