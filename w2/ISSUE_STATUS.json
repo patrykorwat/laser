@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after adding W3 issues #34-#42",
+ "generated": "via gh issue list after closing W3 issues #34-#42 (commit 5018ed2)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -34,14 +34,14 @@
   "31": "CLOSED",
   "32": "CLOSED",
   "33": "CLOSED",
-  "34": "OPEN",
-  "35": "OPEN",
-  "36": "OPEN",
-  "37": "OPEN",
-  "38": "OPEN",
-  "39": "OPEN",
-  "40": "OPEN",
-  "41": "OPEN",
-  "42": "OPEN"
+  "34": "CLOSED",
+  "35": "CLOSED",
+  "36": "CLOSED",
+  "37": "CLOSED",
+  "38": "CLOSED",
+  "39": "CLOSED",
+  "40": "CLOSED",
+  "41": "CLOSED",
+  "42": "CLOSED"
  }
 }
