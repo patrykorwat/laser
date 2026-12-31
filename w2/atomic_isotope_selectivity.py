@@ -47,7 +47,7 @@ if __name__ == "__main__":
                     "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"},
          "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
-    nproc = min(3, os.cpu_count() or 4)   # 3 workers x ~3.2GB fits in 14GB RAM (22 workers thrash swap)
+    nproc = min(2, os.cpu_count() or 4)   # Pool(2): ~2GB/worker; more workers thrash the 14GB host (shared with other tenants)
     for omtag in ["Om50GHz", "OmA10"]:
         jobs = [(iso, omtag, ra) for iso in ISOTOPES for ra in ras]
         with Pool(nproc) as pool:
