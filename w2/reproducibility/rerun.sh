@@ -70,13 +70,16 @@ fi
 STATUSFILE="$NEW/w2/reproducibility/script_status.txt"; : > "$STATUSFILE"
 FAIL=0
 T0="$(date +%s)"
+HOST_METRICS_START="$(cat /proc/loadavg 2>/dev/null || echo 'n/a') | nproc=$(nproc 2>/dev/null || echo '?') | cgroup_cpu_max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo 'n/a')"
 for s in $SCRIPTS; do
   echo "-- $s"
-  t0="$(date +%s)"
-  if python3 "$s" > "$NEW/w2/${s//\//_}.log" 2>&1; then st=ok; else st=FAILED; echo "SCRIPT FAILED: $s"; FAIL=1; fi
-  echo "$s $st $(( $(date +%s) - t0 ))" >> "$STATUSFILE"
+  if python3 "$REF/w2/reproducibility/run_measured.py" "$s" > "$NEW/w2/${s//\//_}.log" 2>&1; then st=ok; else st=FAILED; echo "SCRIPT FAILED: $s"; FAIL=1; fi
+  meas="$(grep '^MEASURED' "$NEW/w2/${s//\//_}.log" | tail -1)"
+  wall="$(echo "$meas" | sed -n 's/.*wall=\([0-9.]*\).*/\1/p')"; cpu="$(echo "$meas" | sed -n 's/.*cpu=\([0-9.]*\).*/\1/p')"
+  echo "$s $st ${wall:-0} ${cpu:-0}" >> "$STATUSFILE"
 done
 TOTAL=$(( $(date +%s) - T0 ))
+HOST_METRICS_END="$(cat /proc/loadavg 2>/dev/null || echo 'n/a') | nproc=$(nproc 2>/dev/null || echo '?') | cgroup_cpu_max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo 'n/a')"
 
 if [ "$MODE" = "full" ]; then
   echo "== comparing reference vs regenerated JSONs"
@@ -84,17 +87,17 @@ if [ "$MODE" = "full" ]; then
 fi
 
 echo "== writing audit manifest (mode=$MODE, total ${TOTAL}s)"
-python3 - "$SHA" "$PY_VER" "$FAIL" "$REF" "$NEW" "$MODE" "$TOTAL" <<'PYEOF'
+python3 - "$SHA" "$PY_VER" "$FAIL" "$REF" "$NEW" "$MODE" "$TOTAL" "$HOST_METRICS_START" "$HOST_METRICS_END" <<'PYEOF'
 import json, sys, hashlib, platform, datetime
-sha, pyver, fail, ref, new, mode, total = sys.argv[1:8]
+sha, pyver, fail, ref, new, mode, total, host_start, host_end = sys.argv[1:10]
 def sha256(p):
     return hashlib.sha256(open(p, "rb").read()).hexdigest()
 files = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
          "lifetime_validation/benchmark_results.json", "results_atomic_U235.json"]
 scripts = {}
 for line in open(f"{new}/w2/reproducibility/script_status.txt"):
-    s, st, dur = line.split()
-    scripts[s] = {"status": st, "duration_seconds": int(dur)}
+    s, st, wall, cpu = line.split()
+    scripts[s] = {"status": st, "wall_seconds": float(wall), "cpu_seconds": float(cpu)}
 man = {
     "commit_audited": sha,
     "audit_type": ("FULL (model re-run + JSON comparison)" if mode == "full"
@@ -104,7 +107,8 @@ man = {
     "platform": platform.platform(),
     "packages": {p: __import__(p).__version__ for p in ("numpy", "scipy")},
     "scripts": scripts,
-    "total_duration_seconds": int(total),
+    "total_wall_seconds": int(total),
+    "host": {"loadavg_nproc_cgroup_start": host_start, "loadavg_nproc_cgroup_end": host_end},
     "audit_result": "FAIL" if fail == "1" else "PASS",
 }
 if mode == "full":

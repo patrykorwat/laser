@@ -109,6 +109,9 @@ class W2:
                 raise RuntimeError(f"solve_ivp failed: {sol.message}")
             rho = sol.y[:-1, -1].reshape(self.N, self.N)
             self.n_emit_expected_RF = float(np.real(sol.y[-1, -1]))
+            # solver cost metrics: nfev = RHS evaluations, steps = accepted steps (different!)
+            self.last_solver_nfev = int(sol.nfev)
+            self.last_solver_steps = int(len(sol.t) - 1)
         else:
             Om_rf = 2 * np.pi * _RF["om2pi"]
             URF = expm(-1j * (0.5 * Om_rf * self.Hrf + self.Hf) * t_rf)   # same H as decay branch
@@ -147,7 +150,7 @@ def run_full_lindblad(w2, rf_area, tau, rtol=1e-9):
         sol = solve_ivp(f, [0, T], y0, method="DOP853", rtol=rtol, atol=1e-11)
         if not sol.success:
             raise RuntimeError(sol.message)
-        return sol.y[:-1, -1].reshape(N, N), float(np.real(sol.y[-1, -1]))
+        return sol.y[:-1, -1].reshape(N, N), float(np.real(sol.y[-1, -1])), int(sol.nfev), int(len(sol.t) - 1)
 
     t_pi = np.pi / w2.Om
     Om_rf = 2 * np.pi * _RF["om2pi"]
@@ -156,11 +159,12 @@ def run_full_lindblad(w2, rf_area, tau, rtol=1e-9):
     H_rf = 0.5 * Om_rf * w2.Hrf + w2.Hf
     rho = w2.rho0.copy()
     n1 = 0.0; n2 = 0.0; n3 = 0.0
-    rho, d1 = step(rho, H_opt, t_pi); n1 += d1
-    rho, d2 = step(rho, H_rf, t_rf); n2 += d2
-    rho, d3 = step(rho, H_opt, t_pi); n3 += d3
+    rho, d1, f1, s1 = step(rho, H_opt, t_pi); n1 += d1
+    rho, d2, f2, s2 = step(rho, H_rf, t_rf); n2 += d2
+    rho, d3, f3, s3 = step(rho, H_opt, t_pi); n3 += d3
     return dict(Pm=float(np.real(np.trace(Pm @ rho))), loss=float(1 - np.real(np.trace(rho))),
-                n_emit_total=n1 + n2 + n3, n_emit_optical=n1 + n3, n_emit_RF=n2)
+                n_emit_total=n1 + n2 + n3, n_emit_optical=n1 + n3, n_emit_RF=n2,
+                solver_nfev=f1 + f2 + f3, solver_steps=s1 + s2 + s3)
 
 
 def doppler_avg(w2, rf_area, sD, nodes=9, **kw):
@@ -290,7 +294,8 @@ if __name__ == "__main__":
                       n_emit_total=round(full_i1["n_emit_total"], 5),
                       n_emit_optical=round(full_i1["n_emit_optical"], 6),
                       n_emit_RF=round(full_i1["n_emit_RF"], 5), S=S and round(S, 2),
-                      xp=xp and round(xp, 5)),
+                      xp=xp and round(xp, 5),
+                      solver_nfev=full_i1["solver_nfev"], solver_steps=full_i1["solver_steps"]),
             rf_only_decay=dict(Pm_Igt0=round(rf_i1, 6), Pm_I0=round(rf_i0, 8),
                                n_emit_RF=round(ne_rf, 5), n_emit_RF_I0=round(ne0_rf, 6)))
         print(f"(#3) {tag} tau={tau_ns}: full-Lindblad Pm(I>0)={full_i1['Pm']:.4f} "

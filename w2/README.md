@@ -19,6 +19,16 @@ all RF parameters. No dark interval.
 - `THEORY.md` — independent definition, model hierarchy, validation criteria, open items
 - `figs/fig_workaround_compare.png` — W1 vs W2 vs patented baseline comparison
 
+## Audit modes (FAST vs FULL)
+
+- `bash w2/reproducibility/rerun.sh <SHA> --fast` — sub-second static/test gate: comparator
+  tests, evidence-ledger + docs validation, artifact consistency. Does NOT re-run the model;
+  the manifest says so explicitly. Use as the daily quality gate.
+- `bash w2/reproducibility/rerun.sh <SHA> --full` — reference audit: re-runs all model
+  scripts on ATX, compares JSONs, manifest with per-script wall/cpu seconds and host metrics.
+  Run after model/input/dependency changes and before publication. FAST is never reported
+  as full reproducibility.
+
 ## Run (from repo root)
 ```bash
 python3 w2/rf_assisted.py

@@ -77,7 +77,8 @@ if __name__ == "__main__":
                 "rf_area": round(float(best_ra[(omtag, am)]), 3), "Pm_Igt0": round(f1["Pm"], 6),
                 "Pm_I0": round(f0["Pm"], 8), "n_emit_total": round(f1["n_emit_total"], 6),
                 "n_emit_optical": round(f1["n_emit_optical"], 6), "n_emit_RF": round(f1["n_emit_RF"], 6),
-                "S": S and round(S, 2), "xp": xp and round(xp, 5)}
+                "S": S and round(S, 2), "xp": xp and round(xp, 5),
+                "solver_nfev": f1["solver_nfev"], "solver_steps": f1["solver_steps"]}
             print(f"[U235] {omtag} Am={am}: decay Pm(I>0)={f1['Pm']:.4f} Pm(I=0)={f0['Pm']:.2e} S={S and round(S,1)}", flush=True)
     json.dump(R, open("results_atomic_U235.json", "w"), indent=1, default=float)
     print("saved results_atomic_U235.json", flush=True)
