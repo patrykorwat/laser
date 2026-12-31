@@ -7,8 +7,8 @@ its `results_atomic_U235*.json` are **withdrawn** (#27).
 |---|---|---|---|---|---|---|---|---|
 | ⁵L°₆ ground | 0 cm⁻¹ | 6 | 7/2 | **−60.559 ± 0.003** | nonzero | stable | Opt. Lett. 4, 35 (laser-rf); Gerstenkorn–Luc (B) | MEASUREMENT (LIT-013/014) |
 | ⁵K₅ | 620.323 cm⁻¹ | 5 | 7/2 | −68.3457 (per review; verify in #30) | ? | ? | LA-UR-24-33228; NIST U I tables | LITERATURE, value to re-verify |
-| ⁷M₇ | 16 900.386 cm⁻¹ | 7 | 7/2 | in Gangrsky table — **TBD (#30)** | ? | **232 ± 25 ns** | Ramanujam, PRL 39, 1192 (1977) (τ); Gangrsky, Z. Phys. D 42, 1–4 (1997) (A,B) | τ MEASUREMENT (LIT-016); A pending |
-| ⁷L₆ | 17 362 cm⁻¹ | 6 | 7/2 | in Gangrsky table — TBD | ? | ? | Gangrsky Z. Phys. D 42 (1997) | LITERATURE, pending |
+| ⁷M₇ | 16 900.386 cm⁻¹ | 7 | 7/2 | **A = −170.39(5) MHz, B = 2630.5(5.6) MHz** (Gangrsky Table 1, transcribed from PDF — see section below) | 2630.5(5.6) MHz | **232 ± 25 ns** | Ramanujam, PRL 39, 1192 (1977) (τ, LIT-016); Gangrsky, Z. Phys. D 42, 1–4 (1997) Table 1 (A,B; LIT-015/017) | all MEASUREMENT (#30 closed) |
+| ⁷L₆ | 17 362 cm⁻¹ | 6 | 7/2 | A = −95.45(77) MHz, B = 2843(38) MHz (Gangrsky Table 1, 235U) | 2843(38) MHz | ? | Gangrsky Z. Phys. D 42 (1997) Table 1 | MEASUREMENT (235U); not used in W2 |
 
 ## Assignment errors found in 3ccce32 (now corrected in the ledger)
 
@@ -21,7 +21,7 @@ its `results_atomic_U235*.json` are **withdrawn** (#27).
 Every ledger row: isotope, term symbol, level energy, J, I, ground/excited, value, unit,
 uncertainty, source, evidence_type. Cross-checked by a second reader (#30).
 
-## Second-reader verification attempt (issue #30, 2026-12-30)
+## Second-reader verification attempt (issue #30, 2026-12-30) — SUPERSEDED by direct PDF transcription below
 
 Independent re-check of A(7M7 16900.386 cm-1, 235U) and B constants, without relying on
 the first transcription:
@@ -34,7 +34,7 @@ the first transcription:
 | 371.28 MHz | belongs to A(5L6 ground, 233U) per Childs et al. (osti.gov purl/20417720); NOT 7M7 of any isotope | osti.gov/etdeweb |
 | Search-result snippets claiming "A(7M7,235U) = -60.559 MHz, B = 4104.15 MHz" | REJECTED as hallucinated merge: those are the 5L6 ground-235U values (LIT-013/LIT-014) | cross-check vs LIT-013/014 |
 
-Conclusion: A(7M7, 235U) remains **TBD** — no reliable open source provides the direct table
+Conclusion (at the time): A(7M7, 235U) appeared **TBD** from open snippets — later resolved by direct PDF transcription (next section); the snippet-based value -109.6 MHz was erroneous
 value. Best available constraint: A(235U,7M7) = A(233U,7M7) / (-2.1722), but A(233U,7M7)
 itself is not available from open sources either. Mitigation already in place: the W2
 sensitivity scan over A_m in [-200, -60.6] MHz (results_atomic_U235.json, d3ff4ab) shows weak

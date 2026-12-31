@@ -60,7 +60,10 @@ class W2:
             Hf[self.ng:, self.ng:] = 2 * np.pi * (hfs(Jm, I, self.Am) + (hq(Jm, I, self.Bm) if self.Bm else 0))
         self.Pm = np.zeros((self.N, self.N)); self.Pm[self.ng:, self.ng:] = np.eye(self.nm)
         self.Hf = Hf - 2 * np.pi * delta * self.Pm
-        self.Om = 2 * np.pi * (Om_over_A * self.Ag if Om_over_A is not None else Om_GHz)
+        # Rabi frequency must be POSITIVE: Om_over_A is a ratio to |A_g| (A_g can be
+        # negative, e.g. -60.559 MHz for U-235 ground). Negative Om would give t_pi < 0
+        # and integrate the Lindblad equation BACKWARD in time (breaks positivity of rho).
+        self.Om = 2 * np.pi * (Om_over_A * abs(self.Ag) if Om_over_A is not None else Om_GHz)
         _jz, _jp, _jm, _m = spin_ops(I)
         Ix = 0.5 * (_jp + _jm)   # spin_ops returns (Jz, J+, J-, m): index 0 is Jz, NOT Ix
         Hrf = np.zeros((self.N, self.N), complex)

@@ -12,7 +12,7 @@ supported by published literature, and which remain hypotheses?**
 
 | Level | Status |
 |---|---|
-| 1. Code verification — does the code solve the equations? | substantially complete (`test_w2.py` 12/12, `test_compare.py` 5/5) |
+| 1. Code verification — does the code solve the equations? | substantially complete (`test_w2.py` 15/15, `test_compare.py` 6/6) |
 | 2. Mathematical validation — consistent and stable model? | in progress (stage 1 audit open) |
 | 3. Literature-based validation — parameters match published knowledge? | not completed (#6 open; #24 closed; #25 open; #26 open; #27 closed; #28 open; #29 open; #30 closed) |
 | 4. Predictive validation — robust to uncertainties and alternative models? | not completed (stage 5 open) |
@@ -26,7 +26,7 @@ Levels 1–4 suffice for a serious theoretical publication.
 |---|---|---|---|
 | 0 | Freeze current state | `VALIDATION_BASELINE.md`, commit tag, archived JSONs, env pins | **this commit** |
 | 1 | Mathematical audit | `MATHEMATICAL_MODEL.md`, `HAMILTONIAN_AUDIT.md`, `LINDblad_AUDIT.md`, `ASSUMPTIONS.md` | open |
-| 2 | Numerical validation | full-state convergence, trace/Hermiticity/PSD, analytic benchmarks, SHA-pinned reproducibility | mostly done (`test_w2.py` 12/12, `reproducibility/`) |
+| 2 | Numerical validation | full-state convergence, trace/Hermiticity/PSD, analytic benchmarks, SHA-pinned reproducibility | mostly done (`test_w2.py` 15/15, `reproducibility/`) |
 | 3 | Open-system scope audit | `w2/open_system_validation/` — what the Lindblad model does/doesn't represent; issue #3 | closed (#3) |
 | 4 | Literature & data provenance | `EVIDENCE_LEDGER.csv`, `LITERATURE_REVIEW.md`; issue #6 | open (#6) |
 | 5 | Uncertainty analysis | numerical vs model vs input-data vs epistemic uncertainty; intervals | open |

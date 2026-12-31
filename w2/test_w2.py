@@ -213,6 +213,22 @@ check("parallel_scan_equals_serial", _seq_ok and _max_dp == 0.0,
       "Pool.map result identical (order + values) to sequential _unitary_point on the same tasks",
       max_abs_dPm=float(_max_dp))
 
+# 10. Om_over_A must give POSITIVE Rabi frequency even for negative A_g (issue: negative
+#     Om -> t_pi < 0 -> backward Lindblad -> negative emission). Regression for atomic-U OmA10.
+w_neg = rw.W2(6, 7, 3.5, Om_over_A=10.0, Ag=-0.060559, Am=-0.17039, Bg=4.10415, Bm=2.6305)
+check("Om_over_A_positive_for_negative_Ag", w_neg.Om > 0 and np.pi / w_neg.Om > 0,
+      "Om = 2*pi*Om_over_A*|Ag| > 0 and t_pi > 0", Om_GHz=float(w_neg.Om / (2 * np.pi)), t_pi_ns=float(np.pi / w_neg.Om))
+
+# 11. emission accounting in run_full_lindblad: per-segment emissions non-negative
+#     (within solver tolerance) and n_emit_total = n_emit_optical + n_emit_RF exactly.
+full = rw.run_full_lindblad(w_neg, 5.067, 232.0)
+seg_nonneg = full["n_emit_optical"] > -1e-9 and full["n_emit_RF"] > -1e-9
+ident = abs(full["n_emit_total"] - (full["n_emit_optical"] + full["n_emit_RF"])) < 1e-12
+check("full_lindblad_emission_consistency", seg_nonneg and ident,
+      "n_emit_optical >= 0, n_emit_RF >= 0, total = optical + RF",
+      n_emit_optical=float(full["n_emit_optical"]), n_emit_RF=float(full["n_emit_RF"]),
+      n_emit_total=float(full["n_emit_total"]))
+
 R["all_pass"] = all(v["pass"] for v in R["tests"].values())
 json.dump(R, open(OUT, "w"), indent=1)
 print("all_pass:", R["all_pass"], "-> saved", OUT)

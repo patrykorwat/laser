@@ -23,7 +23,7 @@ separate I=0 from I>0 isotopologues, under realistic physical constraints?
 | Doppler | broadband Ω tolerates 300 K in-model (Pm(I=0) ~ (σ_D/Ω)² ~ 1.7e-5) | model-only; beam σ_D unmeasured |
 | Collisions | not in W2 code; W1 budget says ≲0.1 torr | W1 model estimate |
 | Polarization purity | stretched σ⁺ assumed (A2) | not demonstrated |
-| Hyperfine completeness | A-term only; **B term missing** (#25) | literature has B for U-235 |
+| Hyperfine completeness | A and B terms implemented (hq) and B values measured for 5L6/7M7 (LIT-014/017); B for other levels unmeasured (#25 stays open for full-level coverage) | Gangrsky 1997 Table 1 |
 | Optical strength | dipole normalized to max; no absolute A-coefficient (#26) | missing |
 | Branching/quenching | single m→g manifold (#28) | unknown |
 | Separation step | ideal (xp conditional) | assumed σ_ion, unproven |
@@ -34,13 +34,12 @@ separate I=0 from I>0 isotopologues, under realistic physical constraints?
 - Pm(I=0)=0 exactly for any RF parameters (algebraic identity; tested to 0.0).
 - Full-M unitary: Pm(I>0) = 0.74–0.95 on abstract systems at 50 GHz; broadband and
   Doppler-tolerant in-model (`results_w2_fullM.json`).
-- Solver/benchmarks: 12/12 tests, 3/3 benchmarks, full-state convergence 3.9e-10, audit PASS.
+- Solver/benchmarks: 15/15 tests, 3/3 benchmarks, full-state convergence 3.9e-10, audit PASS.
 
-## Real-system check: atomic ²³⁵U with literature parameters (`results_atomic_U235.json`, run on ATX 100.115.1.27) — CONDITIONAL: A(7M7) unverified (#30), B omitted (#25); do not cite as validated
+## Real-system check: atomic ²³⁵U with literature parameters (`results_atomic_U235.json`, run on ATX 100.115.1.27) — A(7M7,235U)=-170.39(5) MHz and B measured (Gangrsky 1997 Table 1, #24/#30 closed); dipole still normalized to max element (#26); branching unknown (#28)
 
 Parameters: (J_g,J_m,I)=(6,7,7/2), A_g=−60.559(3) MHz (Opt. Lett. 4, 35 — MEASUREMENT),
-B_g≈4.104 GHz (UNVERIFIED, #30), A_m scanned over the unverified literature range
-[−200, −60.6] MHz (#30), τ_m=232±25 ns (PRL 39, 1192 — MEASUREMENT), 591.5 nm line.
+B_g=4104.15(20) MHz (LIT-014 MEASUREMENT), A_m=-170.39(5) MHz (LIT-015 MEASUREMENT, scanned ±~10 MHz), B_m=2630.5(5.6) MHz (LIT-017 MEASUREMENT), τ_m=232±25 ns (PRL 39, 1192 — LIT-016 MEASUREMENT), 591.5 nm line.
 
 - **Unitary, 50 GHz:** Pm(I>0) = 0.77, **Pm(I=0) = 0 exact**, insensitive to A_m over the scan.
 - **Full Lindblad, τ=232 ns, 50 GHz:** Pm(I>0)≈0.73, Pm(I=0)≈0.27–0.29 → S≈2.5–2.7, xp≈1.7–1.9%.

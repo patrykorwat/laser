@@ -76,6 +76,19 @@
    "pass": true,
    "detail": "Pool.map result identical (order + values) to sequential _unitary_point on the same tasks",
    "max_abs_dPm": 0.0
+  },
+  "Om_over_A_positive_for_negative_Ag": {
+   "pass": true,
+   "detail": "Om = 2*pi*Om_over_A*|Ag| > 0 and t_pi > 0",
+   "Om_GHz": 0.6055900000000001,
+   "t_pi_ns": 0.825641110322165
+  },
+  "full_lindblad_emission_consistency": {
+   "pass": true,
+   "detail": "n_emit_optical >= 0, n_emit_RF >= 0, total = optical + RF",
+   "n_emit_optical": 0.0012347039939343428,
+   "n_emit_RF": 0.06277530676462681,
+   "n_emit_total": 0.06401001075856115
   }
  },
  "all_pass": true
