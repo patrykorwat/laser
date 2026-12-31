@@ -2,7 +2,7 @@
 
 Uses measured hyperfine constants from Gangrsky Z. Phys. D 42 (1997) Table 1 (primary PDF):
   5L6 ground: A(235U) = -60.559(3) MHz, B(235U) = 4104.15(20) MHz  (LIT-013/014)
-              A(233U) = 131.33(10) MHz, B(233U) = 3074.3(4.8) MHz (LIT-018g)
+              A(233U) = 131.33(10) MHz, B(233U) = 3074.3(4.8) MHz (LIT-019)
   7M7 16900 cm-1: A(235U) = -170.39(5) MHz, B(235U) = 2630.5(5.6) MHz (LIT-015/017)
                    A(233U) = +371.28(13) MHz, B(233U) = 1980.1(6.1) MHz (LIT-018)
   tau(7M7) = 232(25) ns (LIT-016, isotope-agnostic total lifetime measurement)
@@ -25,7 +25,7 @@ XF = rw.XF
 TAU = 232.0
 ISOTOPES = {
     "U235": dict(Ag=-0.060559, Bg=4.10415, Am=-0.17039, Bm=2.6305),   # LIT-013/014/015/017
-    "U233": dict(Ag=0.13133, Bg=3.0743, Am=0.37128, Bm=1.9801),       # LIT-018g/018 (Gangrsky Table 1)
+    "U233": dict(Ag=0.13133, Bg=3.0743, Am=0.37128, Bm=1.9801),       # LIT-019/018 (Gangrsky Table 1)
 }
 
 def unitary_point(args):
