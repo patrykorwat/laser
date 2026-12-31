@@ -158,7 +158,9 @@ def run_full_lindblad(w2, rf_area, tau, rtol=1e-9, progress=None):
         sol = solve_ivp(f, [0, T], y0, method="DOP853", rtol=rtol, atol=1e-11, t_eval=[T])
         if not sol.success:
             raise RuntimeError(sol.message)
-        return sol.y[:-1, -1].reshape(N, N), float(np.real(sol.y[-1, -1])), int(sol.nfev), int(len(sol.t) - 1)
+        # with t_eval=[T], sol.t has 1 point -> solver_steps is not recoverable; report -1
+        # (solver_nfev remains the meaningful cost metric)
+        return sol.y[:-1, -1].reshape(N, N), float(np.real(sol.y[-1, -1])), int(sol.nfev), -1
 
     t_pi = np.pi / w2.Om
     Om_rf = 2 * np.pi * _RF["om2pi"]
