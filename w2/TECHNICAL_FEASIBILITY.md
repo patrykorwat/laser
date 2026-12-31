@@ -46,14 +46,17 @@ B_g=4104.15(20) MHz (LIT-014 MEASUREMENT), A_m=-170.39(5) MHz (LIT-015 MEASUREME
   The RF π at 10 MHz (50 ns) is ~20% of τ_m — this is the bottleneck; ≳100 MHz RF (t_RF≈8 ns)
   would cut Pm(I=0) to the few-% level in-model.
 - Ω/A_g=10: worse (S≈0.7–1.3) — the hyperfine-resolved point is not competitive for real U.
-- n_emit_optical ≈ 5e-5 at 50 GHz (negligible); small negative values (≈−0.002) at Ω/A=10
-  are solver noise around zero — documented, not physical.
+- n_emit_optical ≈ 5e-5 at 50 GHz (negligible); at Ω/A=10 ≈ 1.2e-3, non-negative after the
+  negative-Om fix (58c366e: Om = 2*pi*Om_over_A*|Ag|; the earlier negative values came from
+  t_pi < 0, i.e. backward Lindblad integration, not solver noise). Emission balance
+  n_emit_total = n_emit_optical + n_emit_RF is test-enforced (test_w2.py).
 
 ## What is NOT established (levels 3–4)
 
-- A(⁷M₇,²³⁵U) and B(⁷M₇) not yet transcribed from Gangrsky under #30 (scan shows weak
-  sensitivity); branching/quenching unknown (#28); separation step assumed (#26).
-- No uncertainty analysis yet (roadmap stage 5); no independent literature mapping (#30).
+- A(⁷M₇,²³⁵U) = −170.39(5) MHz and B(⁷M₇,²³⁵U) = 2630.5(5.6) MHz ARE transcribed from the
+  primary PDF (Gangrsky Z. Phys. D 42 (1997) Table 1; #24/#30 closed); remaining gaps:
+  branching/quenching unknown (#28), dipole only normalized to max element (#26),
+  B unmeasured for levels outside 5L6/7M7 (#25), no uncertainty analysis yet (roadmap stage 5).
 
 ## Verdict
 

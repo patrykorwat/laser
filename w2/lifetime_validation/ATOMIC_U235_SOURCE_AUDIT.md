@@ -5,10 +5,10 @@ its `results_atomic_U235*.json` are **withdrawn** (#27).
 
 | Level (U I) | Energy | J | I (²³⁵U) | A (MHz) | B | τ | Source | Status |
 |---|---|---|---|---|---|---|---|---|
-| ⁵L°₆ ground | 0 cm⁻¹ | 6 | 7/2 | **−60.559 ± 0.003** | nonzero | stable | Opt. Lett. 4, 35 (laser-rf); Gerstenkorn–Luc (B) | MEASUREMENT (LIT-013/014) |
-| ⁵K₅ | 620.323 cm⁻¹ | 5 | 7/2 | −68.3457 (per review; verify in #30) | ? | ? | LA-UR-24-33228; NIST U I tables | LITERATURE, value to re-verify |
-| ⁷M₇ | 16 900.386 cm⁻¹ | 7 | 7/2 | **A = −170.39(5) MHz, B = 2630.5(5.6) MHz** (Gangrsky Table 1, transcribed from PDF — see section below) | 2630.5(5.6) MHz | **232 ± 25 ns** | Ramanujam, PRL 39, 1192 (1977) (τ, LIT-016); Gangrsky, Z. Phys. D 42, 1–4 (1997) Table 1 (A,B; LIT-015/017) | all MEASUREMENT (#30 closed) |
-| ⁷L₆ | 17 362 cm⁻¹ | 6 | 7/2 | A = −95.45(77) MHz, B = 2843(38) MHz (Gangrsky Table 1, 235U) | 2843(38) MHz | ? | Gangrsky Z. Phys. D 42 (1997) Table 1 | MEASUREMENT (235U); not used in W2 |
+| ⁵L°₆ ground | 0 cm⁻¹ | 6 | 7/2 | **−60.559 ± 0.003** | **4104.15 ± 0.20** | stable | Childs Opt. Lett. 4, 35 (1979); Gangrsky Table 1 | MEASUREMENT (LIT-013/014) |
+| ⁵K₅ | 620.323 cm⁻¹ | 5 | 7/2 | −68.3457 | ? | ? | Childs Opt. Lett. 4, 63 (1979) DOI 10.1364/OL.4.000063 | MEASUREMENT (LIT-008) |
+| ⁷M₇ | 16 900.386 cm⁻¹ | 7 | 7/2 | **−170.39 ± 0.05** | **2630.5 ± 5.6** | **232 ± 25 ns** | Ramanujam, PRL 39, 1192 (1977) (τ, LIT-016); Gangrsky, Z. Phys. D 42, 1–4 (1997) Table 1 (A,B; LIT-015/017) | all MEASUREMENT (#30 closed) |
+| ⁷L₆ | 17 362 cm⁻¹ | 6 | 7/2 | −95.45 ± 0.77 | 2843 ± 38 | ? | Gangrsky Z. Phys. D 42 (1997) Table 1 | MEASUREMENT (235U); not used in W2 |
 
 ## Assignment errors found in 3ccce32 (now corrected in the ledger)
 

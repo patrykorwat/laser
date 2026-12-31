@@ -28,7 +28,7 @@ W2 needs simultaneously: open-shell (J_g, J_m, I), strong optical g→m, metasta
 
 | Candidate | Open shell + hyperfine | τ_m ≫ 50 ns | Strong optical line | Verdict |
 |---|---|---|---|---|
-| Atomic U I / ²³⁵U | ground ⁵L°₆ J=6, I=7/2, **A=−60.559(3) MHz** (Opt. Lett. 4, 35); ⁷M₇ 16900 cm⁻¹ A value in Gangrsky table — not yet transcribed (#30); **B≠0, not modelled (#25)** | **τ=232±25 ns measured** (⁷M₇, PRL 39, 1192 (1977)) | 591.5 nm line (U I; the 9.21 GHz isotope shift is U III — different ion, #26) | **interesting level with measured lifetime, but fit to full W2 model NOT shown** |
+| Atomic U I / ²³⁵U | ground ⁵L°₆ J=6, I=7/2, **A=−60.559(3) MHz** (Opt. Lett. 4, 35); ⁷M₇ 16900 cm⁻¹ **A=−170.39(5) MHz, B=2630.5(5.6) MHz** (Gangrsky Z. Phys. D 42 (1997) Table 1, transcribed from primary PDF, #30 closed); B term implemented via hq() and included for modelled levels (#25 remains open only for unmeasured levels) | **τ=232±25 ns measured** (⁷M₇, PRL 39, 1192 (1977)) | 591.5 nm line (U I; the 9.21 GHz isotope shift is U III — different ion, #26) | **interesting level with measured lifetime, but fit to full W2 model NOT shown** |
 | HfF⁺ | yes (eEDM ion) | yes (Q³Δ₁ τ=2.1 s) | yes | not a U carrier |
 | ThO | yes | yes (H³Δ₁ τ=4.2 ms) | yes | not a U carrier |
 | UF₆ | **no** (closed shell 5f⁰) | — | — | excluded |
@@ -40,7 +40,7 @@ parameters (commit 3ccce32) used wrong A assignments** (371.28 MHz is U-233 ⁷M
 −68.3457 MHz is U-235 ⁵K₅) and hand-assembled JSONs — those results are **withdrawn**
 (issues #24, #27). Correct status: interesting level identified, lifetime measured, hyperfine
 partially mapped; fit to the full W2 model NOT yet demonstrated. Open: #24–#30. Update: W2 was re-run on the corrected ground-state parameters
-(A_g=−60.559(3) MHz, B_g≈4.104 GHz UNVERIFIED, τ=232 ns, A_m scanned over the unverified
+(A_g=−60.559(3) MHz, B_g=4104.15(20) MHz MEASUREMENT (LIT-014), τ=232 ns, A_m=−170.39(5) MHz MEASUREMENT (LIT-015), scanned over
 range) — `../results_atomic_U235.json`, written by `atomic_u235.py` itself (#27 compliance):
 unitary Pm(I>0)=0.77 with Pm(I=0)=0 exact at 50 GHz; with τ=232 ns, S≈2.5–2.7 at 10 MHz RF
 (RF-length-limited).
