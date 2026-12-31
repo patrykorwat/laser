@@ -1,6 +1,6 @@
 {
- "commit_audited": "722f7fdfdf454cefd71d34545ffb0c065f293f47",
- "utc": "2026-12-30T23:36:24.554017+00:00",
+ "commit_audited": "619c3c2185e89d1c2b106cfffae39b834fc1545c",
+ "utc": "2026-12-31T08:46:42.244965+00:00",
  "python": "3.14.4",
  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
  "packages": {
@@ -29,8 +29,8 @@
    "bit_identical": true
   },
   "results_test_w2.json": {
-   "reference": "bc3fbd5f6e1ba004b0e7cb86983951540f5590dd7b55d8a635808ade3fc79caa",
-   "regenerated": "bc3fbd5f6e1ba004b0e7cb86983951540f5590dd7b55d8a635808ade3fc79caa",
+   "reference": "d24393b4be9adffc6b8036f1316b2d19d613ea35a17b5a261e8d9a2c8ac548f1",
+   "regenerated": "d24393b4be9adffc6b8036f1316b2d19d613ea35a17b5a261e8d9a2c8ac548f1",
    "bit_identical": true
   },
   "lifetime_validation/benchmark_results.json": {
@@ -39,8 +39,8 @@
    "bit_identical": false
   },
   "results_atomic_U235.json": {
-   "reference": "a552afdb65491d274b84be7d96687497fe77e468f3089308c1bf08e17fa62e6b",
-   "regenerated": "a552afdb65491d274b84be7d96687497fe77e468f3089308c1bf08e17fa62e6b",
+   "reference": "c54b3e9230bbb1c635b43c5157b30569e4903d6be9a76399d0b8892f82b877ff",
+   "regenerated": "c54b3e9230bbb1c635b43c5157b30569e4903d6be9a76399d0b8892f82b877ff",
    "bit_identical": true
   }
  },
