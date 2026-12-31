@@ -21,7 +21,7 @@ OBSERVABLE_TOLERANCES = {
     "/loss": (0.0, 1e-9),
 }
 DEFAULT_TOL = (1e-6, 1e-12)   # (rtol, atol) for physical observables
-FILES = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json",
+FILES = ["results_w2.json", "results_w2_fullM.json", "results_test_w2.json", "results_atomic_U235.json",
          "lifetime_validation/benchmark_results.json"]
 
 

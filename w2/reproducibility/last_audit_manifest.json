@@ -1,6 +1,6 @@
 {
- "commit_audited": "b4529e080a65126db6d1d9fff3625bc805720766",
- "utc": "2026-12-30T14:47:10.218813+00:00",
+ "commit_audited": "722f7fdfdf454cefd71d34545ffb0c065f293f47",
+ "utc": "2026-12-30T23:36:24.554017+00:00",
  "python": "3.14.4",
  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
  "packages": {
@@ -12,6 +12,7 @@
   "robustness_w2.py": "ok",
   "test_w2.py": "ok",
   "lifetime_validation/benchmark_lindblad.py": "ok",
+  "atomic_u235.py": "ok",
   "reproducibility/test_compare.py": "ok",
   "reproducibility/validate_ledger.py": "ok",
   "reproducibility/test_validate_ledger.py": "ok"
@@ -19,20 +20,41 @@
  "json_sha256": {
   "results_w2.json": {
    "reference": "01b1d9ad2e2d79eb58215eb206fb48e763179889d047f95570574ada76ec37d2",
-   "regenerated": "01b1d9ad2e2d79eb58215eb206fb48e763179889d047f95570574ada76ec37d2"
+   "regenerated": "01b1d9ad2e2d79eb58215eb206fb48e763179889d047f95570574ada76ec37d2",
+   "bit_identical": true
   },
   "results_w2_fullM.json": {
    "reference": "40d0a5a2c2e9ba10b0189b0448f2f296e0f590a0bb77ce594e74e6e0013aa8b7",
-   "regenerated": "40d0a5a2c2e9ba10b0189b0448f2f296e0f590a0bb77ce594e74e6e0013aa8b7"
+   "regenerated": "40d0a5a2c2e9ba10b0189b0448f2f296e0f590a0bb77ce594e74e6e0013aa8b7",
+   "bit_identical": true
   },
   "results_test_w2.json": {
    "reference": "bc3fbd5f6e1ba004b0e7cb86983951540f5590dd7b55d8a635808ade3fc79caa",
-   "regenerated": "bc3fbd5f6e1ba004b0e7cb86983951540f5590dd7b55d8a635808ade3fc79caa"
+   "regenerated": "bc3fbd5f6e1ba004b0e7cb86983951540f5590dd7b55d8a635808ade3fc79caa",
+   "bit_identical": true
   },
   "lifetime_validation/benchmark_results.json": {
    "reference": "75e94f342ca32026f61bb219a38a85a680b8f191651e4e557ed0d231ee2af945",
-   "regenerated": "b2ca63d426c014d71e650c69eb67dd587fde5580a03f92c55a5c2385b0f837f1"
+   "regenerated": "b2ca63d426c014d71e650c69eb67dd587fde5580a03f92c55a5c2385b0f837f1",
+   "bit_identical": false
+  },
+  "results_atomic_U235.json": {
+   "reference": "a552afdb65491d274b84be7d96687497fe77e468f3089308c1bf08e17fa62e6b",
+   "regenerated": "a552afdb65491d274b84be7d96687497fe77e468f3089308c1bf08e17fa62e6b",
+   "bit_identical": true
   }
+ },
+ "reproducibility_scope": {
+  "bit_identical_files": [
+   "results_w2.json",
+   "results_w2_fullM.json",
+   "results_test_w2.json",
+   "results_atomic_U235.json"
+  ],
+  "within_tolerance_files": [
+   "lifetime_validation/benchmark_results.json"
+  ],
+  "note": "bit_identical and within_tolerance are DIFFERENT claims; do not report them as the same kind of reproducibility"
  },
  "audit_result": "PASS"
 }
