@@ -46,26 +46,38 @@ if __name__ == "__main__":
                     "line_nm": 591.5, "line_note": "U I line; dipole normalized to max element (#26)"},
          "note": "results written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
+    nproc = min(8, os.cpu_count() or 4)
+    # phase 1: all unitary scans (parallel per config), remember best rf area
+    best_ra = {}
     for omtag in ["Om50GHz", "OmA10"]:
         for am in AmU_SCAN:
             jobs = [(3.5, omtag, ra, am) for ra in ras]
-            with Pool(min(20, os.cpu_count() or 4)) as pool:
+            with Pool(nproc) as pool:
                 ps = pool.map(unitary_point, jobs)
             best = int(np.argmax(ps))
+            best_ra[(omtag, am)] = ras[best]
             p0 = unitary_point((0, omtag, ras[best], am))
             key = f"unitary_{omtag}_Am{am}"
             R[key] = {"best_Pm": round(float(ps[best]), 5), "best_rf_area": round(float(ras[best]), 3),
                       "Pm_I0": p0, "rows": [round(float(p), 5) for p in ps]}
-            with Pool(2) as pool:
-                f1, f0 = pool.map(decay_point, [(3.5, omtag, ras[best], am), (0, omtag, ras[best], am)])
+    # phase 2: ALL decay runs (full Lindblad, I>0 and I=0) in ONE pool -> ~6x faster than serial
+    # decay args in fixed order: [I>0 for all (omtag,am)] then [I=0 for all (omtag,am)]
+    decay_args = [(3.5, omtag, best_ra[(omtag, am)], am) for omtag in ["Om50GHz", "OmA10"] for am in AmU_SCAN] + \
+                 [(0, omtag, best_ra[(omtag, am)], am) for omtag in ["Om50GHz", "OmA10"] for am in AmU_SCAN]
+    with Pool(nproc) as pool:
+        decay_res = pool.map(decay_point, decay_args)
+    half = len(decay_res) // 2
+    for i, omtag in enumerate(["Om50GHz", "OmA10"]):
+        for j, am in enumerate(AmU_SCAN):
+            f1 = decay_res[i * len(AmU_SCAN) + j]
+            f0 = decay_res[half + i * len(AmU_SCAN) + j]
             S = f1["Pm"] / f0["Pm"] if f0["Pm"] > 0 else None
             xp = S * XF / ((S - 1) * XF + 1) if S else None
             R[f"decay_tau232_{omtag}_Am{am}"] = {
-                "rf_area": round(float(ras[best]), 3), "Pm_Igt0": round(f1["Pm"], 6),
+                "rf_area": round(float(best_ra[(omtag, am)]), 3), "Pm_Igt0": round(f1["Pm"], 6),
                 "Pm_I0": round(f0["Pm"], 8), "n_emit_total": round(f1["n_emit_total"], 6),
                 "n_emit_optical": round(f1["n_emit_optical"], 6), "n_emit_RF": round(f1["n_emit_RF"], 6),
                 "S": S and round(S, 2), "xp": xp and round(xp, 5)}
-            print(f"[U235] {omtag} Am={am}: unit Pm(I>0)={ps[best]:.4f} Pm(I=0)={p0:.1e} | "
-                  f"decay Pm(I>0)={f1['Pm']:.4f} Pm(I=0)={f0['Pm']:.2e} S={S and round(S,1)}", flush=True)
+            print(f"[U235] {omtag} Am={am}: decay Pm(I>0)={f1['Pm']:.4f} Pm(I=0)={f0['Pm']:.2e} S={S and round(S,1)}", flush=True)
     json.dump(R, open("results_atomic_U235.json", "w"), indent=1, default=float)
     print("saved results_atomic_U235.json", flush=True)
