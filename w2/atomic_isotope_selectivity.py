@@ -40,7 +40,11 @@ def decay_point(args):
     kw = dict(Om_GHz=50.0) if omtag == "Om50GHz" else dict(Om_over_A=10.0)
     p = ISOTOPES[iso]
     w = rw.W2(6, 7, 3.5, Ag=p["Ag"], Am=p["Am"], Bg=p["Bg"], Bm=p["Bm"], **kw)
-    return rw.run_full_lindblad(w, float(ra), TAU)
+    t_start = time.time()
+    def prog(seg, nfev, steps):
+        print(f"    [{iso} {omtag} rf={ra:.2f}] segment {seg}/3 done: nfev={nfev} steps={steps} "
+              f"({time.time()-t_start:.0f}s)", flush=True)
+    return rw.run_full_lindblad(w, float(ra), TAU, progress=prog)
 
 if __name__ == "__main__":
     R = {"params": {**{f"{iso}_{k}": v for iso, pp in ISOTOPES.items() for k, v in pp.items()},
@@ -80,6 +84,8 @@ if __name__ == "__main__":
                 "rf_area": round(float(best[iso][1]), 3), "Pm": round(d["Pm"], 6),
                 "n_emit_total": round(d["n_emit_total"], 6), "n_emit_optical": round(d["n_emit_optical"], 6),
                 "n_emit_RF": round(d["n_emit_RF"], 6), "solver_nfev": d["solver_nfev"], "solver_steps": d["solver_steps"]}
+        json.dump(R, open(os.path.join(HERE, "results_isotope_selectivity.partial.json"), "w"), indent=1, default=float)
+        log(f"checkpoint written: results_isotope_selectivity.partial.json ({len(R)} keys)")
     # selectivity: Pm(U235)/Pm(U233) at the U235-optimal operating point
     for omtag in ["Om50GHz", "OmA10"]:
         ra = best["U235"][1]
@@ -94,5 +100,8 @@ if __name__ == "__main__":
         R[f"selectivity_{omtag}_at_U235_opt"] = {"rf_area": round(float(ra), 3),
             "Pm_U235": round(p235, 6), "Pm_U233": round(p233, 6), "S_235_over_233": S and round(S, 3)}
         log(f"[sel {omtag}] at U235-optimal rf={ra:.2f}: Pm(U235)={p235:.4f} Pm(U233)={p233:.4f} S={S and round(S,2)}")
+        # incremental checkpoint: partial results survive a kill/restart
+        json.dump(R, open(os.path.join(HERE, "results_isotope_selectivity.partial.json"), "w"), indent=1, default=float)
+        log(f"checkpoint written: results_isotope_selectivity.partial.json ({len(R)} keys)")
     json.dump(R, open(os.path.join(HERE, "results_isotope_selectivity.json"), "w"), indent=1, default=float)
     log("saved results_isotope_selectivity.json")

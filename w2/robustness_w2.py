@@ -124,9 +124,10 @@ class W2:
                 self.n_emit_expected_RF)
 
 
-def run_full_lindblad(w2, rf_area, tau, rtol=1e-9):
+def run_full_lindblad(w2, rf_area, tau, rtol=1e-9, progress=None):
     """W2 sequence with Lindblad decay in ALL THREE segments (optical pi, RF, optical pi).
-    Returns dict(Pm, n_emit_total, n_emit_optical, n_emit_RF). Issue #3."""
+    Returns dict(Pm, n_emit_total, n_emit_optical, n_emit_RF). Issue #3.
+    progress(seg_index_1based, nfev, steps) is called after each segment if given."""
     from scipy.integrate import solve_ivp
     ng, N = w2.ng, w2.N
     G = 1.0 / tau
@@ -160,8 +161,11 @@ def run_full_lindblad(w2, rf_area, tau, rtol=1e-9):
     rho = w2.rho0.copy()
     n1 = 0.0; n2 = 0.0; n3 = 0.0
     rho, d1, f1, s1 = step(rho, H_opt, t_pi); n1 += d1
+    if progress: progress(1, f1, s1)
     rho, d2, f2, s2 = step(rho, H_rf, t_rf); n2 += d2
+    if progress: progress(2, f2, s2)
     rho, d3, f3, s3 = step(rho, H_opt, t_pi); n3 += d3
+    if progress: progress(3, f3, s3)
     return dict(Pm=float(np.real(np.trace(Pm @ rho))), loss=float(1 - np.real(np.trace(rho))),
                 n_emit_total=n1 + n2 + n3, n_emit_optical=n1 + n3, n_emit_RF=n2,
                 solver_nfev=f1 + f2 + f3, solver_steps=s1 + s2 + s3)
