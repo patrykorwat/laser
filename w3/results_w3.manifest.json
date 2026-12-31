@@ -1,0 +1,13 @@
+{
+ "artifact": "w3/results_w3.json",
+ "artifact_sha256": "a81356dd477ba444f7371640817ce411e4df1cc42d25e85d8ad6889bb966202c",
+ "generated_by": "w3/cpt_steady.py",
+ "commit": "unknown",
+ "utc": "unknown",
+ "python": "unknown",
+ "dependencies": {
+  "numpy": "unknown"
+ },
+ "input_dataset": "cpt_steady.SYSTEMS + OM_GHZ + GAMMA (demonstration inputs; see EVIDENCE_LEDGER.csv)",
+ "note": "historical artifact committed before manifests existed; only artifact_sha256 is computed, the rest is unknown (issue #37)"
+}

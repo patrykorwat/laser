@@ -60,7 +60,9 @@ for pin in "${PINS[@]}"; do
 done
 
 cd "$NEW/w2"
-FAST_SCRIPTS="reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py reproducibility/check_results_consistency.py test_pipeline_integrity.py"
+FAST_SCRIPTS="reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py reproducibility/check_results_consistency.py test_pipeline_integrity.py ../w3/test_w3.py ../w3/check_results.py ../w3/check_manifest.py"
+# NOTE: w3/cpt_steady.py (the W3 model) is NEVER in any audit list — FAST and FULL run
+# structural/doc checks only; the model is rerun only at explicitly frozen milestones.
 HEAVY_SCRIPTS="rf_assisted.py robustness_w2.py test_w2.py lifetime_validation/benchmark_lindblad.py atomic_u235.py atomic_isotope_selectivity.py"
 if [ "$MODE" = "fast" ]; then
   SCRIPTS="$FAST_SCRIPTS"
