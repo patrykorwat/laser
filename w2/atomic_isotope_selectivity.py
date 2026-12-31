@@ -9,7 +9,7 @@ Uses measured hyperfine constants from Gangrsky Z. Phys. D 42 (1997) Table 1 (pr
 Same optical/RF sequence for both isotopes; dipole normalized to max element (#26).
 Output written BY THIS SCRIPT ONLY: results_isotope_selectivity.json
 """
-import os, sys, json
+import os, sys, json, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
@@ -48,10 +48,17 @@ if __name__ == "__main__":
          "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
     nproc = min(2, os.cpu_count() or 4)   # Pool(2): ~2GB/worker; more workers thrash the 14GB host (shared with other tenants)
+    t0 = time.time()
+    def log(msg):
+        print(f"[{(time.time()-t0)/60:6.1f} min] {msg}", flush=True)
     for omtag in ["Om50GHz", "OmA10"]:
         jobs = [(iso, omtag, ra) for iso in ISOTOPES for ra in ras]
+        ps = []
         with Pool(nproc) as pool:
-            ps = pool.map(unitary_point, jobs)
+            for k, p in enumerate(pool.imap(unitary_point, jobs), 1):
+                ps.append(p)
+                if k % 4 == 0 or k == len(jobs):
+                    log(f"unitary {omtag}: {k}/{len(jobs)} done")
         best = {}
         for i, (iso, omtag_, ra) in enumerate(jobs):
             best.setdefault(iso, (0.0, 0.2))
@@ -60,26 +67,32 @@ if __name__ == "__main__":
         for iso in ISOTOPES:
             R[f"unitary_{omtag}_{iso}"] = {"best_Pm": round(float(best[iso][0]), 5),
                                            "best_rf_area": round(float(best[iso][1]), 3)}
+        log(f"unitary {omtag}: best " + ", ".join(f"{iso}: Pm={best[iso][0]:.4f} @rf={best[iso][1]:.2f}" for iso in ISOTOPES))
         djobs = [(iso, omtag, best[iso][1]) for iso in ISOTOPES]
         with Pool(nproc) as pool:
-            ds = pool.map(decay_point, djobs)
+            ds = []
+            for k, d in enumerate(pool.imap(decay_point, djobs), 1):
+                ds.append(d)
+                log(f"decay {omtag}: {k}/{len(djobs)} done")
         for iso, d in zip(ISOTOPES, ds):
+            log(f"decay {omtag} {iso}: Pm={d['Pm']:.4f} nfev={d['solver_nfev']} steps={d['solver_steps']}")
             R[f"decay_tau232_{omtag}_{iso}"] = {
                 "rf_area": round(float(best[iso][1]), 3), "Pm": round(d["Pm"], 6),
                 "n_emit_total": round(d["n_emit_total"], 6), "n_emit_optical": round(d["n_emit_optical"], 6),
                 "n_emit_RF": round(d["n_emit_RF"], 6), "solver_nfev": d["solver_nfev"], "solver_steps": d["solver_steps"]}
-            print(f"[{omtag}] {iso}: best_Pm={best[iso][0]:.4f} @rf={best[iso][1]:.2f} | decay Pm={d['Pm']:.4f} "
-                  f"n_emit={d['n_emit_total']:.4f} nfev={d['solver_nfev']}", flush=True)
     # selectivity: Pm(U235)/Pm(U233) at the U235-optimal operating point
     for omtag in ["Om50GHz", "OmA10"]:
         ra = best["U235"][1]
         djobs = [(iso, omtag, ra) for iso in ISOTOPES]
         with Pool(nproc) as pool:
-            ds = pool.map(decay_point, djobs)
+            ds = []
+            for k, d in enumerate(pool.imap(decay_point, djobs), 1):
+                ds.append(d)
+                log(f"selectivity {omtag}: decay {k}/{len(djobs)} done")
         p235, p233 = ds[0]["Pm"], ds[1]["Pm"]
         S = p235 / p233 if p233 > 0 else None
         R[f"selectivity_{omtag}_at_U235_opt"] = {"rf_area": round(float(ra), 3),
             "Pm_U235": round(p235, 6), "Pm_U233": round(p233, 6), "S_235_over_233": S and round(S, 3)}
-        print(f"[sel {omtag}] at U235-optimal rf={ra:.2f}: Pm(U235)={p235:.4f} Pm(U233)={p233:.4f} S={S and round(S,2)}", flush=True)
+        log(f"[sel {omtag}] at U235-optimal rf={ra:.2f}: Pm(U235)={p235:.4f} Pm(U233)={p233:.4f} S={S and round(S,2)}")
     json.dump(R, open(os.path.join(HERE, "results_isotope_selectivity.json"), "w"), indent=1, default=float)
-    print("saved results_isotope_selectivity.json", flush=True)
+    log("saved results_isotope_selectivity.json")
