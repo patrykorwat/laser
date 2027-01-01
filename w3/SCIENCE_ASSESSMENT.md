@@ -1,0 +1,64 @@
+# W3 — independent scientific assessment (stage 4)
+
+**Date:** 2027-01-01. **Baseline:** `5018ed2` (engineering issues #34–#42 closed; frozen).
+Assessed independently of W2 (#43) and W1 (#45) — no status is inherited from them.
+Read-only: no simulations run; checks executed: `test_w3.py` 17/17 PASS, `check_results.py` PASS,
+`check_manifest.py` PASS.
+
+## 1. What the model actually computes
+
+`cpt_steady.py` builds the Lindblad **steady state** (not a pulse sequence) of an F-basis
+`sim2605.sim.System`: cw drive `H = π·Ω_GHz·V` (all 6j channels in phase, V normalized by c_rms)
+plus decay m→g with jump operators `L = √(Γ·w)·|g_i⟩⟨m_j|`, branching `w = C²_ij/Σ_i C²_ij`
+(column-normalized |c|²). Steady state via `lstsq` on the Liouvillian with a trace constraint.
+Inputs are demonstration values: Ω/2π = 50 GHz, Γ = 10⁻³/ns (τ = 1 µs), five abstract
+(Jg,Jm,I) systems (`EVIDENCE_LEDGER.csv` W3L-004/005/007).
+
+## 2. What is mathematically solid
+
+- **Dark-state mechanism is linear algebra, and the code reflects it:** for ng > nm the kernel of
+  Cᵀ is nonempty (I > 0); the steady state puts I > 0 population into it. The numerics confirm:
+  Pm(I>0) ≈ 7.6e-11 / 9.7e-11 for (5,4,9/2), (3,2,5/2); Pm(I=0) = 0.5 (saturated two-level);
+  S_ss = 6.5e9 / 5.2e9. For ng = nm: S_ss = 1 (`results_w3.json`).
+- **The tiny Pm(I>0) is a numerical floor, not a physical measurement** — already flagged in
+  `LIMITATIONS.md`; S_ss ~ 1e9–1e11 should be read as "suppressed to solver precision", and the
+  exact steady-state dark-state condition is the meaningful statement.
+- Schema/integrity: read-only validator PASS; manifest with SHA-256 PASS; import-safe module
+  (no side effects); baseline hashes in `BASELINE.md`; FAST CI runs the W3 checks without
+  executing the model.
+
+## 3. What is assumed, not established
+
+- No real atom, transition, or absolute dipole strength: systems and rates are demonstration
+  inputs; V is c_rms-normalized (no Einstein A) — same class of limitation as W2 #26, assessed
+  here independently.
+- Branching |c|² per column is a model assumption (W3L-006); real branching unknown (#28 analog).
+- Steady state presupposes cw pumping forever and a decay channel fast enough to pump
+  (Γ ≳ kHz–MHz); the separation step must act within τ_m — none of this is modeled.
+- Isotope selectivity is **not** what W3 computes: the contrast is I=0 vs I>0 dark states; an
+  isotope shift would enter only as a detuning of the drive, which is not scanned here — unknown.
+- Shared machinery with W1/W2 (`sim2605`, abstract systems, normalized couplings): agreement
+  between variants would corroborate the code, not the physics (shared assumptions).
+
+## 4. Reproducibility status
+
+- Artifact frozen with SHA-256 (`BASELINE.md`, `results_w3.manifest.json`); historical provenance
+  (commit/env of the original run) honestly marked `unknown`.
+- FAST audit (ATX, `daae1f9`): PASS incl. W3 checks. FULL re-run happens only at frozen
+  milestones; W3 model is never run in CI.
+
+## 5. Verdict
+
+W3 is a **correctly computed, well-documented steady-state model result**: CPT dark-state
+suppression of I>0 for ng>nm is real within the model and numerically confirmed. It is **not**
+evidence about any physical system or about isotope separation feasibility: no carrier, no
+absolute strengths, no branching, no time-dependent/separation dynamics. Its value is as a
+mechanism-level model output, exactly as `README.md` ("show / do not show") and
+`LIMITATIONS.md` state.
+
+## 6. What would change the verdict (evidence gaps, no instructions)
+
+- a real transition with measured hyperfine constants and absolute strength for a ng>nm system;
+- measured branching ratios and a measured τ_m for the m state;
+- a modeled (not just steady-state) pumping + separation timeline.
+All currently `unknown` in `EVIDENCE_LEDGER.csv`.

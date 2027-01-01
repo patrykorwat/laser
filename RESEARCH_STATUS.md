@@ -67,6 +67,11 @@ No model was run, no input changed, no issue closed. Unknowns are marked unknown
   S_ss ≈ 5.2–6.5×10⁹; for ng = nm, S_ss = 1 — `w3/results_w3.json`, `w3/README.md`.
   **Model output at demonstration inputs** (Ω/2π = 50 GHz, Γ = 10⁻³/ns — both MODEL_ASSUMPTION,
   `w3/EVIDENCE_LEDGER.csv` W3L-004/005), not a measurement, no real atom attached.
+- **Stage-4 independent assessment (issue #46, `w3/SCIENCE_ASSESSMENT.md`):** steady-state Lindblad
+  model computed correctly (validator 17/17, manifest PASS); dark-state suppression is real
+  *within the model* (linear-algebra mechanism, Pm(I>0) at the numerical floor); but no carrier,
+  no absolute transition strength, no measured branching, no time-dependent separation dynamics,
+  and isotope shift is not scanned — so W3 is a mechanism-level model output, not physical evidence.
 
 ## 2. Which results are repeatable and numerically trustworthy
 
