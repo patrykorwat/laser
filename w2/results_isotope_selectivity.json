@@ -1,0 +1,79 @@
+{
+ "params": {
+  "U235_Ag": -0.060559,
+  "U235_Bg": 4.10415,
+  "U235_Am": -0.17039,
+  "U235_Bm": 2.6305,
+  "U233_Ag": 0.13133,
+  "U233_Bg": 3.0743,
+  "U233_Am": 0.37128,
+  "U233_Bm": 1.9801,
+  "tau_ns": 232.0,
+  "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"
+ },
+ "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>",
+ "unitary_Om50GHz_U235": {
+  "best_Pm": 0.7721,
+  "best_rf_area": 5.067
+ },
+ "unitary_Om50GHz_U233": {
+  "best_Pm": 0.77518,
+  "best_rf_area": 4.661
+ },
+ "decay_tau232_Om50GHz_U235": {
+  "rf_area": 5.067,
+  "Pm": 0.729849,
+  "n_emit_total": 0.293164,
+  "n_emit_optical": 5.3e-05,
+  "n_emit_RF": 0.293111,
+  "solver_nfev": 49443,
+  "solver_steps": 0
+ },
+ "decay_tau232_Om50GHz_U233": {
+  "rf_area": 4.661,
+  "Pm": 0.741074,
+  "n_emit_total": 0.271652,
+  "n_emit_optical": 5.3e-05,
+  "n_emit_RF": 0.271599,
+  "solver_nfev": 95355,
+  "solver_steps": 0
+ },
+ "unitary_OmA10_U235": {
+  "best_Pm": 0.27514,
+  "best_rf_area": 5.067
+ },
+ "unitary_OmA10_U233": {
+  "best_Pm": 0.25125,
+  "best_rf_area": 6.283
+ },
+ "decay_tau232_OmA10_U235": {
+  "rf_area": 5.067,
+  "Pm": 0.236177,
+  "n_emit_total": 0.064005,
+  "n_emit_optical": 0.001235,
+  "n_emit_RF": 0.062771,
+  "solver_nfev": 39315,
+  "solver_steps": 0
+ },
+ "decay_tau232_OmA10_U233": {
+  "rf_area": 6.283,
+  "Pm": 0.212192,
+  "n_emit_total": 0.058724,
+  "n_emit_optical": 0.000512,
+  "n_emit_RF": 0.058212,
+  "solver_nfev": 91011,
+  "solver_steps": 0
+ },
+ "selectivity_Om50GHz_at_U235_opt": {
+  "rf_area": 5.067,
+  "Pm_U235": 0.729849,
+  "Pm_U233": 0.73087,
+  "S_235_over_233": 0.999
+ },
+ "selectivity_OmA10_at_U235_opt": {
+  "rf_area": 5.067,
+  "Pm_U235": 0.236177,
+  "Pm_U233": 0.201247,
+  "S_235_over_233": 1.174
+ }
+}

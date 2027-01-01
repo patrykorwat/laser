@@ -1,12 +1,14 @@
 # RESEARCH_STATUS.md — W2 + W3 scientific assessment (read-only; no simulations run)
 
-**Date:** 2027-01-01. **W3 baseline:** commit `5018ed2` (issues #34–#42 closed). **W2 HEAD at writing:**
-`cb85d29` (+ `95ad23e`). A W2 isotope-selectivity run (`atomic_isotope_selectivity.py`, 233U vs 235U on
-measured Gangrsky parameters) was **in progress on ATX** during this assessment and is NOT yet included;
-its results are pending, not assumed. **Update (same day):** the Om50GHz variant has now completed with
-a **negative isotope-selectivity result** — S₂₃₅/₂₃₃ = 0.999 (Pm(U-235)=0.7298, Pm(U-233)=0.7309 at the
-²³⁵U-optimal RF area, τ=232 ns); OmA10 is still pending and `results_isotope_selectivity.json` is not yet
-committed. See §1 (W2) and §7.
+**Date:** 2027-01-01. **W3 baseline:** commit `5018ed2` (issues #34–#42 closed).
+**Update 2027-01-01 ~14:50 CET:** the isotope-selectivity run (`sel7`) **finished** —
+`w2/results_isotope_selectivity.json` committed with run log `w2/results_isotope_selectivity.run.log`;
+executing commit on ATX: `cb85d29` (includes the `t_eval=[T]` memory fix; the only later change,
+`solver_steps=-1`, is metadata-only and does not affect results). Validation: 14/14 decay cases PASS
+(non-negativity + emission balance), variant-alignment check PASS. **Result (same day):** at the ²³⁵U-optimal point (RF area 5.067, τ=232 ns,
+measured Gangrsky A/B) the model gives **S₂₃₅/₂₃₃ = 0.999 (Om50GHz)** — i.e. no isotope selectivity —
+and **S₂₃₅/₂₃₃ = 1.174 (OmA10)**. Both are static-RF-coupling model outputs (see #43 caveat), not
+resonant-RF evidence. See §1 (W2) and §7.
 
 Method: this document only reads code, docs, saved JSONs, ledgers and references already in the repo.
 No model was run, no input changed, no issue closed. Unknowns are marked unknown.
@@ -157,7 +159,7 @@ all S/xp numbers remain model-internal.
 | `w2/results_w2.json` | HISTORICAL F-only scalar | kept for history |
 | `w2/results_w2_fullM.json` | CURRENT full-M abstract model outputs | audit PASS at `619c3c2` |
 | `w2/results_atomic_U235.json` | atomic-U on measured A/B, τ=232 ns | current; S≈2.5 at 50 GHz/10 MHz RF |
-| `w2/results_isotope_selectivity.json` | 233U/235U contrast | **Om50GHz DONE: S=0.999 (negative); OmA10 pending — JSON not yet committed** |
+| `w2/results_isotope_selectivity.json` | 233U/235U contrast on measured A/B, τ=232 ns | **DONE (sel7, executed at `cb85d29` on ATX)**: S=0.999 (Om50GHz), S=1.174 (OmA10); #43 caveat applies |
 | `w2/results_test_w2.json`, `w2/lifetime_validation/benchmark_results.json` | test/benchmark evidence | PASS |
 | `w3/results_w3.json` | W3 model output, demo inputs | frozen at `5018ed2`, validator PASS |
 | `w2/lifetime_validation/EVIDENCE_LEDGER.csv` | literature/assumption ledger | validated; LIT-006/011/012 superseded rows kept |
