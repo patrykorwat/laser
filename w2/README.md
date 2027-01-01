@@ -2,6 +2,8 @@
 
 **License:** code Apache-2.0, docs/data CC BY 4.0 — see [../LICENSES.md](../LICENSES.md). Full analysis: [../sim2605/REPORT.md](../sim2605/REPORT.md).
 
+**Spec-lock #43 (contract v2 + aneks v2.1, issue #43):** the frozen semantics of this model — K criterion (τ/t_RF ≥ K, K=100), t_RF = π/Ω_RF (rad/s; `static_transverse` vs `resonant_rwa`), three disjoint `b_state`s, `unknown` serialization, β = Aki·τk ≤ 1 guard, applicability aggregation — are implemented as pure functions in [contract.py](contract.py) (no simulation) and unit-tested in [test_contract.py](test_contract.py) (runs in FAST). `reproducibility/validate_ledger.py` enforces the β guard, the blocker registry, and rejects silent-zero patterns (`fillna(0…)`, `or 0.0`, `.get(<phys>, 0.0)`); `check_results_consistency.py` validates the optional contract metadata schema on results (pre-#43 results without the new keys remain valid). All current W2 results are labeled `static_transverse_coupling` — they are NOT the resonant-RF model (#43).
+
 **Theory & validation criteria:** [THEORY.md](THEORY.md) — W2 is defined independently of W1; the only physical anchor is the exact dark RF channel for I=0 (U_RF = 1 ⇒ Pm(I=0) = 0 algebraically).
 
 **Idea:** optical broadband π pulse → RF π pulse on a hyperfine ΔF′=±1 transition inside

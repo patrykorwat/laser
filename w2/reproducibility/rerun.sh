@@ -60,7 +60,7 @@ for pin in "${PINS[@]}"; do
 done
 
 cd "$NEW/w2"
-FAST_SCRIPTS="reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py reproducibility/check_results_consistency.py test_pipeline_integrity.py ../w3/test_w3.py ../w3/test_steady_state_diagnostics.py ../w3/check_results.py ../w3/check_manifest.py"
+FAST_SCRIPTS="reproducibility/test_compare.py reproducibility/validate_ledger.py reproducibility/test_validate_ledger.py reproducibility/check_results_consistency.py test_pipeline_integrity.py test_contract.py ../w3/test_w3.py ../w3/test_steady_state_diagnostics.py ../w3/check_results.py ../w3/check_manifest.py"
 # NOTE on audit scope: w3/cpt_steady.py is NOT run as a standalone script in any audit list.
 # FAST does execute LIMITED W3 model calculations inside test_steady_state_diagnostics.py
 # (steady_state lstsq on 3 small demo systems + run_all() comparison against the committed

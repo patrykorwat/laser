@@ -196,6 +196,73 @@ def check_status_registry(errs):
     return errs
 
 
+def check_beta_guard(data, errs):
+    """#43 contract point (h): for any active ledger pair (A_ki, tau_k) of the same
+    level, Aki*tau_k = beta <= 1 must hold (FAIL if beta - u(beta) > 1; WARN inside
+    1 sigma). Currently no Aki LIT-* rows exist (quarantine #56), so this is a
+    structural guard; unit-tested in w2/test_contract.py."""
+    if not data:
+        return errs
+    import re as _re
+    active = [r for r in data if r["evidence_type"] not in INACTIVE]
+    aki = {}   # level -> (value, u)
+    tau = {}
+    for r in active:
+        p = r["parameter"]
+        lvl = _re.search(r"(cm-1|[0-9][A-Z][0-9])", p)
+        lvl = lvl.group(1) if lvl else p[:40]
+        try:
+            val = float(r["value"])
+        except ValueError:
+            continue
+        u = None
+        m = _re.search(r"\+-\s*([0-9.]+)", r["uncertainty"] or "")
+        if m:
+            u = float(m.group(1))
+        unit = r["unit"].strip().lower()
+        if _re.search(r"Aki|Einstein A|transition probability", p, _re.I):
+            if unit in ("mhz", "ghz"):       # normalize to s^-1
+                f = 1e6 if unit == "mhz" else 1e9
+                val *= f
+                u = u * f if u is not None else None
+            aki[lvl] = (val, u, r["claim_id"])
+        if _re.search(r"lifetime|tau", p, _re.I):
+            if "ns" in unit:                  # normalize to s
+                val *= 1e-9
+                u = u * 1e-9 if u is not None else None
+            tau[lvl] = (val, u, r["claim_id"])
+    sys.path.insert(0, os.path.join(REPO, "w2"))
+    try:
+        import contract as C
+        for lvl, (a, ua, cid_a) in aki.items():
+            if lvl in tau:
+                t, ut, cid_t = tau[lvl]
+                res, beta, _ = C.beta_guard(a, t, ua, ut)
+                if res == "FAIL":
+                    errs.append("beta guard FAIL: %s x %s (level %s): beta=%.4g > 1 beyond 1 sigma"
+                                % (cid_a, cid_t, lvl, beta))
+    finally:
+        sys.path.pop(0)
+    return errs
+
+
+def check_forbidden_zero_patterns(repo, errs):
+    """#43 contract point (g): silent-zero patterns in w2 production code are FAIL:
+    fillna(0...), `or 0.0`, .get(<phys>, 0.0)/.get(..., 0). Test files excluded."""
+    import re as _re
+    w2 = os.path.join(repo, "w2")
+    pat = _re.compile(r"fillna\(0|or 0\.0|\.get\([^,]+,\s*0(\.0)?\s*\)")
+    # contract.py defines the patterns themselves and is excluded from its own scan
+    for fn in sorted(os.listdir(w2)):
+        if not fn.endswith(".py") or fn.startswith("test_") or fn == "contract.py":
+            continue
+        path = os.path.join(w2, fn)
+        for i, line in enumerate(open(path, encoding="utf-8"), 1):
+            if pat.search(line):
+                errs.append("%s:%d silent-zero pattern: %s" % (os.path.relpath(path, repo), i, line.strip()[:100]))
+    return errs
+
+
 def validate(repo=REPO):
     global LEDGER, STATUS, W2DOCS
     old = (LEDGER, STATUS, W2DOCS)
@@ -210,6 +277,8 @@ def validate(repo=REPO):
         errs = check_ledger(hdr, data, errs)
         errs = check_docs(data, errs)
         errs = check_status_registry(errs)
+        errs = check_beta_guard(data, errs)
+        errs = check_forbidden_zero_patterns(repo, errs)
         return errs
     finally:
         LEDGER, STATUS, W2DOCS = old

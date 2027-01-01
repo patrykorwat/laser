@@ -71,6 +71,57 @@ for tag, d in (fm.get("decay_all_segments") or {}).items():
         if isinstance(seg, dict) and "full" in seg:
             check_decay_case(f"results_w2_fullM.json::decay_all_segments::{tag}::{tau}::full", seg["full"])
 
+
+# --- #43 spec-lock: optional contract metadata schema (anex v2.1 point f/g) ---
+# Backward compatible: records WITHOUT the new keys (all pre-#43 results) stay valid.
+# Records WITH the keys must use the closed enums and the unknown-object format.
+def check_contract_schema(tag, rec):
+    if not isinstance(rec, dict):
+        return
+    for key, allowed in (("assumption", {"measured", "scan", "model", "unknown"}),
+                         ("source", None),  # LIT-\d{3} | "scan" | "unknown"
+                         ("convention", {"air", "vacuum", "n/a"}),
+                         ("b_state", {"measured_nonzero", "measured_zero", "unknown"}),
+                         ("rf_coupling_mode", {"static_transverse", "resonant_rwa"}),
+                         ("applicability", {"applicable", "conditional", "invalid"}),
+                         ("closed_cycle", {True, False})):
+        if key not in rec:
+            continue
+        v = rec[key]
+        if allowed is None:
+            import re as _re
+            if not (v == "scan" or v == "unknown" or _re.fullmatch(r"LIT-\d{3}", str(v))):
+                errs.append(f"{tag}: bad source {v!r}")
+        elif v not in allowed:
+            errs.append(f"{tag}: {key}={v!r} not in enum {sorted(map(str, allowed))}")
+    for key in ("eta_loss", "tau", "tau_rad"):
+        if key in rec and isinstance(rec[key], dict):
+            q = rec[key]
+            if set(q) != {"value", "uncertainty", "status"}:
+                errs.append(f"{tag}: {key} object must have exactly value/uncertainty/status, got {sorted(q)}")
+            elif q["status"] not in {"measured", "scan", "model", "unknown", "stable"}:
+                errs.append(f"{tag}: {key}.status={q['status']!r} not in qty enum")
+            elif q["status"] == "unknown" and q["value"] is not None:
+                errs.append(f"{tag}: {key} status unknown but value not null")
+    if "eta_loss" in rec and not (rec["eta_loss"] == "unknown" or isinstance(rec["eta_loss"], (int, float))):
+        errs.append(f"{tag}: eta_loss must be float in [0,1] or 'unknown', got {rec['eta_loss']!r}")
+
+
+def walk_records(obj, tag):
+    if isinstance(obj, dict):
+        check_contract_schema(tag, obj)
+        for k, v in obj.items():
+            walk_records(v, f"{tag}::{k}")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            walk_records(v, f"{tag}[{i}]")
+
+
+walk_records(au, "results_atomic_U235.json")
+if iso is not None:
+    walk_records(iso, "results_isotope_selectivity.json")
+walk_records(fm, "results_w2_fullM.json")
+
 if errs:
     print(f"RESULTS CONSISTENCY: FAIL ({len(errs)} problems in {checked} cases)")
     for e in errs:
