@@ -122,6 +122,53 @@ if iso is not None:
     walk_records(iso, "results_isotope_selectivity.json")
 walk_records(fm, "results_w2_fullM.json")
 
+
+# --- #43 contract point (h.v): PHYSICAL beta guard on RESULTS (not only ledger) ---
+# Finds records carrying both an Aki-like and a tau-like key and applies
+# contract.beta_guard; records with tau_total & tau_rad get tau_total_le_tau_rad
+# (1-sigma Delta/u(Delta) rule). Prints the checked-pair count (0 = none present).
+import sys as _sys
+_sys.path.insert(0, W2)
+import contract as _C
+
+beta_pairs = 0
+
+
+def check_beta_in_record(tag, rec):
+    global beta_pairs
+    if not isinstance(rec, dict):
+        return
+    a = rec.get("a_ki", rec.get("Aki", rec.get("aki")))
+    t = rec.get("tau_k", rec.get("tau_total", rec.get("tau")))
+    if a is not None and t is not None and isinstance(a, (int, float)) and isinstance(t, (int, float)):
+        beta_pairs += 1
+        res, beta, _ = _C.beta_guard(a, t)
+        if res == "FAIL":
+            errs.append(f"{tag}: beta guard FAIL: Aki*tau = {beta:.4g} > 1")
+    tt, tr = rec.get("tau_total"), rec.get("tau_rad")
+    if isinstance(tt, (int, float)) and isinstance(tr, (int, float)):
+        beta_pairs += 1
+        res = _C.tau_total_le_tau_rad(tt, rec.get("u_tau_total"), tr, rec.get("u_tau_rad"))
+        if res == "FAIL":
+            errs.append(f"{tag}: tau_total > tau_rad beyond 1 sigma")
+
+
+def walk_beta(obj, tag):
+    if isinstance(obj, dict):
+        check_beta_in_record(tag, obj)
+        for k, v in obj.items():
+            walk_beta(v, f"{tag}::{k}")
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            walk_beta(v, f"{tag}[{i}]")
+
+
+walk_beta(au, "results_atomic_U235.json")
+if iso is not None:
+    walk_beta(iso, "results_isotope_selectivity.json")
+walk_beta(fm, "results_w2_fullM.json")
+print(f"beta_guard(results): {beta_pairs} pairs checked")
+
 if errs:
     print(f"RESULTS CONSISTENCY: FAIL ({len(errs)} problems in {checked} cases)")
     for e in errs:

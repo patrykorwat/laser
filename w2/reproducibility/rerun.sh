@@ -32,6 +32,8 @@ for a in "$@"; do case "$a" in --fast) MODE="fast";; --full) MODE="full";; esac;
 if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
   echo "WORKTREE DIRTY — auditing committed snapshot $SHA only (uncommitted changes excluded)"
 fi
+echo "worktree porcelain lines: $(git -C "$REPO" status --porcelain | wc -l) (0 = clean)"
+echo "audit start UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 REF="$(mktemp -d /tmp/w2_ref_XXXX)"; NEW="$(mktemp -d /tmp/w2_new_XXXX)"
 trap 'rm -rf "$REF" "$NEW"' EXIT
 git -C "$REPO" archive "$SHA" | tar -x -C "$REF"
@@ -91,6 +93,7 @@ if [ "$MODE" = "full" ]; then
   if ! python3 "$REF/w2/reproducibility/compare_results.py" "$REF/w2" "$NEW/w2"; then FAIL=1; fi
 fi
 
+echo "audit end UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "== writing audit manifest (mode=$MODE, total ${TOTAL}s)"
 python3 - "$SHA" "$PY_VER" "$FAIL" "$REF" "$NEW" "$MODE" "$TOTAL" "$HOST_METRICS_START" "$HOST_METRICS_END" <<'PYEOF'
 import json, sys, hashlib, platform, datetime, os

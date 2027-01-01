@@ -227,15 +227,18 @@ def check_beta_guard(data, errs):
                 u = u * f if u is not None else None
             aki[lvl] = (val, u, r["claim_id"])
         if _re.search(r"lifetime|tau", p, _re.I):
-            if "ns" in unit:                  # normalize to s
-                val *= 1e-9
-                u = u * 1e-9 if u is not None else None
+            f = {"ns": 1e-9, "us": 1e-6, "µs": 1e-6, "ms": 1e-3, "s": 1.0}.get(unit)
+            if f is not None and f != 1.0:    # normalize to s
+                val *= f
+                u = u * f if u is not None else None
             tau[lvl] = (val, u, r["claim_id"])
     sys.path.insert(0, os.path.join(REPO, "w2"))
+    n_pairs = 0
     try:
         import contract as C
         for lvl, (a, ua, cid_a) in aki.items():
             if lvl in tau:
+                n_pairs += 1
                 t, ut, cid_t = tau[lvl]
                 res, beta, _ = C.beta_guard(a, t, ua, ut)
                 if res == "FAIL":
@@ -243,6 +246,8 @@ def check_beta_guard(data, errs):
                                 % (cid_a, cid_t, lvl, beta))
     finally:
         sys.path.pop(0)
+    print("beta_guard: %d Aki x tau pairs checked%s"
+          % (n_pairs, " (0 pairs = quarantine #56 active, no Aki LIT-* rows)" if n_pairs == 0 else ""))
     return errs
 
 

@@ -1,132 +1,177 @@
-"""Spec-lock #43 contract (v2 + aneks v2.1) — pure functions, NO simulation, NO solver.
+"""Spec-lock #43 contract (v2 + aneks v2.1 + doprecyzowania review kroku 6) — pure
+functions, NO simulation, NO solver.
 
-Implements the frozen contract posted on issue #43:
-  (a) K criterion  tau/t_RF >= K  with 1-sigma uncertainty model
-  (c) t_RF = pi/Omega_RF (rad/s, hbar=1); static vs resonant_rwa modes; Omega=0 -> invalid
-  (f) b_state: measured_nonzero | measured_zero | unknown  (three disjoint states)
-  (g) "unknown" serialization: {"value": null, "status": "unknown"}; None never auto-unknown
-  (h) beta guard: Aki*tau_k <= 1 (+ sum_i A_ki*tau_k <= 1), edge cases per aneks v2.1
-  (d) applicability aggregation: invalid > conditional/indeterminate > applicable
+Status model (unified, closed enums — review krok 6):
+  FIELD_STATUS  (per field / criterion): valid | invalid | conditional | unknown | not_applicable
+  VERDICT       (tau/t_RF criterion):   PASS | FAIL | conditional | unknown | invalid
+    - INCONCLUSIVE is an alias of conditional (data exist but do not decide);
+      unknown = input data missing. They are NOT interchangeable.
+  APPLICABILITY (per result row):        applicable | conditional | invalid
+  Aggregation (deterministic): invalid > conditional > applicable;
+    unknown maps to conditional; not_applicable is neutral (aggregation of only
+    not_applicable / empty list = not_applicable). "applicable" is a qualification
+    of the result, not a field status.
 
-Units: angular frequency rad/s (hbar=1); time canonical unit in artifacts = seconds (s).
+Units: angular frequency rad/s (hbar=1); time canonical unit in artifacts = s.
+Omega_RF denotes the Rabi/coupling angular frequency (rad/s) — NOT the RF carrier
+frequency and NOT the B1 field amplitude (factor-2 risk documented on #43).
+rf_coupling_mode enum: "static_transverse_coupling" | "resonant_rwa".
 """
 import math
+import re
 
 K_DEFAULT = 100.0            # K := 1/eps_max, eps_max = 1% (contract constant, u(K)=0 always)
 FLOAT_TOL = 1.0 + 1e-12
 
-STATUSES = ("valid", "invalid", "conditional", "unknown", "not_applicable")
-VERDICTS = ("PASS", "FAIL", "INCONCLUSIVE", "unknown")          # tau/t_RF verdicts
-RF_MODES = ("static_transverse", "resonant_rwa")
+FIELD_STATUS = ("valid", "invalid", "conditional", "unknown", "not_applicable")
+VERDICTS = ("PASS", "FAIL", "conditional", "unknown", "invalid")
+RF_MODES = ("static_transverse_coupling", "resonant_rwa")
 B_STATES = ("measured_nonzero", "measured_zero", "unknown")
 QTY_STATUS = ("measured", "scan", "model", "unknown", "stable")
 APPLICABILITY = ("applicable", "conditional", "invalid")
 GUARD = ("PASS", "WARN", "WARN_NO_UNCERTAINTY", "FAIL", "unknown")
 
 
-def t_pi(omega_rf_rad_s, mode="static_transverse"):
-    """(c) pi-pulse time. Returns (t_s, status).
-
-    t_pi = pi/Omega_RF for both modes (rad/s); the MEANING of Omega differs:
-      resonant_rwa:     H(t)/hbar = Omega cos(wt) sigma_x -> RWA gives (Omega/2) sigma_x
-      static_transverse: H/hbar = (Omega/2) sigma_x constant (no RWA cancellation)
-    Omega = 0 -> invalid; Omega unknown -> unknown. Never infinity-as-PASS.
-    """
+def t_pi(omega_rf_rad_s, mode="static_transverse_coupling"):
+    """(c) pi-pulse time, BOTH modes explicitly:
+      resonant_rwa:            H(t)/hbar = Omega*cos(wt)*sigma_x -> RWA: (Omega/2) sigma_x
+                               -> t_pi = pi/Omega          (the 1/2 of RWA cancels the 2 of Omega/2)
+      static_transverse_coupling: H/hbar = (Omega/2) sigma_x constant (NO cancellation)
+                               -> rotation at Omega -> t_pi = pi/Omega
+    Argument is the Rabi/coupling angular frequency Omega [rad/s].
+    Omega = 0 -> invalid (absolute priority over stable); None/NaN/Inf/negative -> unknown/invalid.
+    Returns (t_s, status)."""
     if mode not in RF_MODES:
         raise ValueError("unknown rf mode: %r" % (mode,))
     if omega_rf_rad_s is None:
         return None, "unknown"
-    if omega_rf_rad_s == 0:
-        return None, "invalid"
-    if omega_rf_rad_s < 0:
+    if isinstance(omega_rf_rad_s, float) and math.isnan(omega_rf_rad_s):
+        return None, "unknown"
+    if not math.isfinite(omega_rf_rad_s) or omega_rf_rad_s <= 0:
         return None, "invalid"
     return math.pi / omega_rf_rad_s, "valid"
 
 
-def _u_v(tau_s, u_tau_s, t_rf_s, u_t_rf_s):
-    """(a.ii) u(v) for v = tau/t_RF, independent 1-sigma propagation."""
-    return math.sqrt((u_tau_s / t_rf_s) ** 2 + (tau_s * u_t_rf_s / t_rf_s ** 2) ** 2)
+def _u_v(tau_s, u_tau_s, t_rf_s, u_t_rf_s, cov_tau_t=0.0):
+    """(a) u(v) for v = tau/t_RF, first-order, WITH covariance term:
+    u(v)^2 = (u_tau/t)^2 + (tau*u_t/t^2)^2 - 2*(tau/t^3)*cov(tau, t)."""
+    return math.sqrt((u_tau_s / t_rf_s) ** 2 + (tau_s * u_t_rf_s / t_rf_s ** 2) ** 2
+                     - 2.0 * tau_s * cov_tau_t / t_rf_s ** 3)
 
 
 def tau_over_t_rf(tau_s, t_rf_s, u_tau_s=0.0, u_t_rf_s=0.0, k=K_DEFAULT,
-                  tau_kind="total", stable=False):
-    """(a) verdict for tau/t_RF >= K. Returns (verdict, v, u_v).
-
-    tau_kind: "total" (preferred) or "rad_only".
-    stable=True marks a stable level (tau = inf): v = inf -> PASS (u=0).
-    Rules: FAIL iff v < K; PASS iff v-u >= K (requires known u); else INCONCLUSIVE.
-    u unknown (None) -> never PASS (max INCONCLUSIVE). rad_only degrades only
-    PASS -> conditional verdict (FAIL stands, since tau_total <= tau_rad).
-    """
-    if stable:
+                  tau_kind="total", stable=False, cov_tau_t=0.0):
+    """(a) verdict for tau/t_RF >= K, 1-sigma inequalities (review krok 6):
+      PASS  iff v - u(v) >= K
+      FAIL  iff v + u(v) <  K        (with u unknown: FAIL iff v < K — hard bound)
+      conditional (intermediate band, or u unknown with v >= K; never PASS without u)
+    Priority: t_RF invalid (incl. Omega=0) -> "invalid", even for a stable level.
+    tau_kind="rad_only" degrades only PASS -> conditional (tau_total <= tau_rad,
+    so a FAIL on tau_rad remains a FAIL).
+    stable=True: tau = inf -> v = inf -> PASS (u = 0), only if t_RF valid.
+    Returns (verdict, v, u_v)."""
+    if t_rf_s is None or (isinstance(t_rf_s, float) and math.isnan(t_rf_s)):
+        return "unknown", None, None
+    if not math.isfinite(t_rf_s) or t_rf_s <= 0:
+        return "invalid", None, None
+    if stable:                                # stable only after t_RF validity (Omega=0 wins)
         return "PASS", math.inf, 0.0
-    if tau_s is None or t_rf_s is None:
+    if tau_s is None:
         return "unknown", None, None
-    t_s, t_status = t_rf_s if isinstance(t_rf_s, tuple) else (t_rf_s, "valid")
-    if t_rf_s is None or t_rf_s <= 0:
-        return "unknown", None, None
+    if math.isnan(tau_s) or math.isinf(tau_s) or tau_s <= 0:
+        raise ValueError("tau must be positive and finite (stable levels use stable=True)")
     v = tau_s / t_rf_s
-    if u_tau_s is not None and u_t_rf_s is not None:
-        u = _u_v(tau_s, u_tau_s, t_rf_s, u_t_rf_s)
-    else:
-        u = None
-    if v < k:
-        verdict = "FAIL"
-    elif u is None:
-        verdict = "INCONCLUSIVE"          # u unknown -> never PASS (anex 3.iv)
-    elif v - u >= k:
+    if u_tau_s is None or u_t_rf_s is None:
+        # u unknown: never PASS; hard FAIL only if v < K
+        return ("FAIL" if v < k else "conditional"), v, None
+    u = _u_v(tau_s, u_tau_s, t_rf_s, u_t_rf_s, cov_tau_t)
+    if v - u >= k:
         verdict = "PASS"
+    elif v + u < k:
+        verdict = "FAIL"
     else:
-        verdict = "INCONCLUSIVE"
+        verdict = "conditional"
     if tau_kind == "rad_only" and verdict == "PASS":
-        verdict = "conditional"           # aneks 3.v: only PASS degrades; FAIL stands
+        verdict = "conditional"
     return verdict, v, u
 
 
 def b_state(B, u_B):
-    """(f) three disjoint B states. Raises ValueError on data error (B!=0, u=0)."""
-    if B is None:
+    """(f) FULL matrix (review krok 6). Missing u(B) is NOT u(B)=0:
+      B None            -> unknown
+      u_B None          -> unknown            (no uncertainty field at all)
+      u_B < 0 or NaN    -> ValueError (invalid data)
+      B NaN             -> ValueError
+      u_B == 0, B == 0  -> measured_zero      (exact zero admissible)
+      u_B == 0, B != 0  -> ValueError (data error)
+      |B| <= u_B        -> measured_zero      (k = 1 sigma boundary)
+      else              -> measured_nonzero
+    unknown is never exported as 0.0."""
+    if B is None or u_B is None:
         return "unknown"
-    if u_B is None:
-        return "unknown"
-    if u_B < 0:
-        raise ValueError("negative uncertainty")
+    if isinstance(B, float) and math.isnan(B):
+        raise ValueError("B is NaN")
+    if isinstance(u_B, float) and (math.isnan(u_B) or u_B < 0):
+        raise ValueError("invalid u(B)")
     if u_B == 0.0 and B != 0.0:
-        raise ValueError("data error: B != 0 with u(B) = 0 (anex 2)")
+        raise ValueError("data error: B != 0 with u(B) = 0")
     return "measured_zero" if abs(B) <= u_B else "measured_nonzero"
 
 
-def to_artifact(value, uncertainty=None, status="unknown"):
-    """(g) explicit serialization: None -> {"value": None, "status": "unknown"}.
-
-    None is never AUTOMATICALLY interpreted as unknown; conversion happens here,
-    explicitly, at the serialization boundary.
-    """
+def to_artifact(value, uncertainty=None, status=None):
+    """(g) EXPLICIT serialization (review krok 6): status is REQUIRED — a bare None
+    never silently becomes unknown. value=None requires status="unknown".
+    tau=inf is serialized as the tagged string "+Infinity" with status="stable"
+    (standard JSON has no Infinity literal)."""
+    if status is None:
+        raise ValueError("explicit status required (None is never auto-unknown)")
     if status not in QTY_STATUS:
         raise ValueError("bad qty status: %r" % (status,))
     if value is None:
+        if status != "unknown":
+            raise ValueError("value None requires status 'unknown'")
         return {"value": None, "status": "unknown"}
+    if isinstance(value, float) and math.isinf(value):
+        if status != "stable":
+            raise ValueError("infinite value requires status 'stable'")
+        return {"value": "+Infinity", "status": "stable", "uncertainty": None}
+    if isinstance(value, float) and math.isnan(value):
+        raise ValueError("NaN is not a data value; use status 'unknown'")
     return {"value": value, "uncertainty": uncertainty, "status": status}
 
 
 def beta_guard(a_ki, tau_k, u_a=None, u_tau=None, cov=0.0):
-    """(h) beta = A_ki * tau_k guard for one line. Returns (result, beta, u_beta).
+    """(h) beta = A_ki * tau_k <= 1 for one line. Returns (result, beta, u_beta).
 
-    Independent A,tau: u(beta)^2 = (tau*u_A)^2 + (A*u_tau)^2 + 2*A*tau*cov.
-    FAIL iff beta - u > 1 (u known) OR beta > 1+tol with u unknown (anex 5.i).
-    WARN if beta > 1 but beta - u <= 1. WARN_NO_UNCERTAINTY in (1, 1+tol] without u.
-    unknown inputs -> "unknown" (but never masks beta > 1+tol, see 5.i).
-    """
+    u(beta)^2 = (tau*u_A)^2 + (A*u_tau)^2 + 2*A*tau*cov(A,tau); |cov| > u_A*u_tau
+    (Cauchy-Schwarz violation) -> ValueError. Negative under-root -> ValueError.
+    FAIL iff beta - u > 1 (u known) OR beta > 1+tol with u unknown (anex 5.i);
+    WARN if 1 < beta <= 1+tol without u, or beta > 1 with beta-u <= 1.
+    A<0, tau<=0, NaN/Inf inputs -> ValueError (never pass silently)."""
+    for x, name in ((a_ki, "A"), (tau_k, "tau")):
+        if x is None:
+            continue
+        if isinstance(x, float) and (math.isnan(x) or math.isinf(x)):
+            raise ValueError("%s is NaN/Inf" % name)
     if a_ki is None or tau_k is None:
         return "unknown", None, None
+    if a_ki < 0 or tau_k <= 0:
+        raise ValueError("A_ki >= 0 and tau_k > 0 required")
     beta = a_ki * tau_k
     if u_a is None or u_tau is None:
         if beta > FLOAT_TOL:
-            return "FAIL", beta, None      # evidently unphysical, u unknown -> FAIL
+            return "FAIL", beta, None
         if beta > 1.0:
             return "WARN_NO_UNCERTAINTY", beta, None
         return "unknown", beta, None
-    u_beta = math.sqrt((tau_k * u_a) ** 2 + (a_ki * u_tau) ** 2 + 2.0 * a_ki * tau_k * cov)
+    if u_a < 0 or u_tau < 0:
+        raise ValueError("negative uncertainty")
+    if abs(cov) > u_a * u_tau:
+        raise ValueError("Cauchy-Schwarz violation: |cov| > u_A*u_tau")
+    var = (tau_k * u_a) ** 2 + (a_ki * u_tau) ** 2 + 2.0 * a_ki * tau_k * cov
+    if var < 0:
+        raise ValueError("negative variance under root")
+    u_beta = math.sqrt(var)
     if beta - u_beta > 1.0:
         return "FAIL", beta, u_beta
     if beta > 1.0:
@@ -134,19 +179,28 @@ def beta_guard(a_ki, tau_k, u_a=None, u_tau=None, cov=0.0):
     return "PASS", beta, u_beta
 
 
-def beta_sum_guard(a_list, tau_k, u_list=None):
-    """(h.ii) sum_i A_ki * tau_k <= 1 over all known lines of level k."""
+def beta_sum_guard(a_list, tau_k, u_a_list=None, u_tau=None, cov_sum_tau=0.0):
+    """(h.ii) sum_i A_ki * tau_k <= 1 over all known lines of level k.
+    Branches share tau_k, so betas are CORRELATED through tau: propagate on the
+    product (sum A)*tau, NOT as naive sum of u(beta_i)^2:
+      u(s)^2 = tau^2 * sum u_A^2 + (sum A)^2 * u_tau^2 + 2*(sum A)*tau*cov(sum A, tau)."""
     if tau_k is None or any(a is None for a in a_list):
         return "unknown", None, None
-    s = sum(a_list) * tau_k
-    if u_list is None:
+    if tau_k <= 0 or any(a < 0 for a in a_list):
+        raise ValueError("tau_k > 0 and A_ki >= 0 required")
+    s_a = sum(a_list)
+    s = s_a * tau_k
+    if u_a_list is None or u_tau is None:
         if s > FLOAT_TOL:
             return "FAIL", s, None
         if s > 1.0:
             return "WARN_NO_UNCERTAINTY", s, None
         return "unknown", s, None
-    # independent lines: u(sum A) = sqrt(sum u_A^2)
-    u_s = math.sqrt(sum(u * u for u in u_list)) * tau_k
+    var = tau_k ** 2 * sum(u * u for u in u_a_list) + s_a ** 2 * u_tau ** 2 \
+        + 2.0 * s_a * tau_k * cov_sum_tau
+    if var < 0:
+        raise ValueError("negative variance under root")
+    u_s = math.sqrt(var)
     if s - u_s > 1.0:
         return "FAIL", s, u_s
     if s > 1.0:
@@ -154,41 +208,79 @@ def beta_sum_guard(a_list, tau_k, u_list=None):
     return "PASS", s, u_s
 
 
-def tau_total_le_tau_rad(tau_total, u_tot, tau_rad, u_rad):
-    """(h.iii) tau_total <= tau_rad with 1-sigma rule: WARN within combined u, FAIL beyond."""
+def tau_total_le_tau_rad(tau_total, u_tot, tau_rad, u_rad, cov=0.0):
+    """(h.iii) tau_total <= tau_rad, 1-sigma rule on Delta = tau_total - tau_rad:
+      u(Delta) = sqrt(u_tot^2 + u_rad^2 - 2*cov); Delta <= 0 -> PASS;
+      0 < Delta <= u(Delta) -> WARN; Delta > u(Delta) -> FAIL.
+    u unknown: FAIL only if Delta > tol (hard), else unknown."""
     if tau_total is None or tau_rad is None:
         return "unknown"
-    diff = tau_rad - tau_total
+    d = tau_total - tau_rad
     if u_tot is None or u_rad is None:
-        return "FAIL" if diff < -FLOAT_TOL else "unknown"
-    u = math.sqrt(u_tot * u_tot + u_rad * u_rad)
-    if diff < -u:
-        return "FAIL"
-    if diff < 0:
+        # u unknown: hard FAIL only on a clear violation (> 1 ppm of tau_rad), else unknown
+        tol = 1e-6 * abs(tau_rad) if tau_rad else 0.0
+        return "FAIL" if d > tol else "unknown"
+    u = math.sqrt(max(u_tot ** 2 + u_rad ** 2 - 2.0 * cov, 0.0))
+    if d <= 0:
+        return "PASS"
+    if d <= u:
         return "WARN"
-    return "PASS"
+    return "FAIL"
+
+
+def choose_tau_source(sources):
+    """(a.vii) pick measured tau_total: smallest relative uncertainty; u unknown ->
+    u_rel = +inf (never 0); tie -> NUMERICALLY highest LIT id (LIT-10 > LIT-9)."""
+    best = None
+    for lit_id, tau, u in sources:
+        u_rel = math.inf if (u is None or u < 0 or tau is None or tau <= 0) else u / tau
+        m = re.match(r"LIT-(\d+)$", lit_id)
+        num = int(m.group(1)) if m else -1
+        key = (u_rel, -num)                    # tie -> NUMERICALLY highest LIT id wins
+        if best is None or key < best[0]:
+            best = (key, lit_id, tau, u)
+    return best[1] if best else None
+
+
+def incomplete_sum_A(lines, list_complete):
+    """(b) THREE DISJOINT cases of sum A (full partition — review krok 6):
+      (1) list_complete=False (incomplete transition list)  -> tau_rad unknown
+      (2) list_complete=True, all A with uncertainties       -> tau_rad = 1/sum(A), u propagated
+      (3) list_complete=True, some A missing (None entries)  -> tau_rad unknown
+    Returns (tau_rad_s, u_tau_rad_s, status, case). 1/sum_known is NEVER exported as a value."""
+    if not list_complete:
+        return None, None, "unknown", 1
+    if any(a is None for a, _ in lines):
+        return None, None, "unknown", 3
+    s = sum(a for a, _ in lines)
+    if s <= 0:
+        raise ValueError("sum A <= 0")
+    tau = 1.0 / s
+    u_a2 = sum(u * u for _, u in lines if u is not None)
+    u = None if any(u is None for _, u in lines) else tau ** 2 * math.sqrt(u_a2)
+    return tau, u, "measured", 2
 
 
 def aggregate_applicability(statuses):
-    """(d/6) deterministic aggregation: invalid > conditional/indeterminate > applicable."""
+    """(d/6) deterministic: invalid > conditional > applicable; unknown->conditional;
+    not_applicable neutral; all-not_applicable/empty -> not_applicable."""
     s = set(statuses)
+    if not s or s <= {"not_applicable"}:
+        return "not_applicable"
     if "invalid" in s:
         return "invalid"
-    if s & {"conditional", "indeterminate", "unknown", "INCONCLUSIVE"}:
+    if s & {"conditional", "unknown", "INCONCLUSIVE", "indeterminate"}:
         return "conditional"
     return "applicable"
 
 
-FORBIDDEN_PATTERNS = ("fillna(0", "or 0.0")
-
-
 def scan_forbidden_patterns(text):
-    """(g) static scan for silent-zero patterns; also .get(<phys>, 0.0)/.get(..., 0)."""
-    import re
+    """(g) silent-zero patterns: fillna(0...), `or 0.0`, `or 0` (int), .get(<phys>, 0.0/0),
+    nan_to_num(...) defaults. Returns list of (lineno, line)."""
+    import re as _re
     hits = []
+    pat = _re.compile(r"fillna\(0|or 0\.0|or 0\b|\.get\([^,]+,\s*0(\.0)?\s*\)|nan_to_num")
     for i, line in enumerate(text.splitlines(), 1):
-        if "fillna(0" in line or "or 0.0" in line:
-            hits.append((i, line.strip()))
-        if re.search(r"\.get\([^,]+,\s*0(\.0)?\s*\)", line):
+        if pat.search(line):
             hits.append((i, line.strip()))
     return hits
