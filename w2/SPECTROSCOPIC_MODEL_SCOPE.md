@@ -24,5 +24,5 @@
 ## U I vs U III
 
 Neutral-atom (U I) and doubly-ionized (U III) data are different electronic systems and must
-not be mixed (#26). The 9.21 GHz isotope shift in the ledger is U III 591.313 nm; U I values
+not be mixed (#26). The 921(3) mK = 27.61(9) GHz isotope shift in the ledger is U III 591.313 nm (mK = millikayser = 10⁻³ cm⁻¹); U I values
 come from NIST U I tables / PRL 39, 1192 / Opt. Lett. 4, 35 / Z. Phys. D 42.

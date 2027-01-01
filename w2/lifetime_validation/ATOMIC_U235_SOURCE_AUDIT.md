@@ -14,7 +14,7 @@ its `results_atomic_U235*.json` are **withdrawn** (#27).
 
 - `AgU = 0.37128 GHz` — actually U-233 ⁷M₇, not U-235 ground → replaced by −60.559 MHz.
 - `AmU = −0.0683457 GHz` — actually U-235 ⁵K₅ (J=5), not ⁷M₇ → set to None (blocked) until #30.
-- LIT-009 isotope shift 9.21 GHz is **U III** 591.313 nm — must not be cited for U I (#26).
+- LIT-009 isotope shift 921(3) mK = **27.61(9) GHz** is **U III** 591.313 nm — must not be cited for U I (#26). (mK = millikayser = 10⁻³ cm⁻¹; an earlier "9.21 GHz" in this repo was a unit-conversion error — 9.20(3) GHz is the *per-amu* value.)
 
 ## Rules (acceptance for #24)
 

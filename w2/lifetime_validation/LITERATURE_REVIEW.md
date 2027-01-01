@@ -28,7 +28,7 @@ W2 needs simultaneously: open-shell (J_g, J_m, I), strong optical g→m, metasta
 
 | Candidate | Open shell + hyperfine | τ_m ≫ 50 ns | Strong optical line | Verdict |
 |---|---|---|---|---|
-| Atomic U I / ²³⁵U | ground ⁵L°₆ J=6, I=7/2, **A=−60.559(3) MHz** (Opt. Lett. 4, 35); ⁷M₇ 16900 cm⁻¹ **A=−170.39(5) MHz, B=2630.5(5.6) MHz** (Gangrsky Z. Phys. D 42 (1997) Table 1, transcribed from primary PDF, #30 closed); B term implemented via hq() and included for modelled levels (#25 remains open only for unmeasured levels) | **τ=232±25 ns measured** (⁷M₇, PRL 39, 1192 (1977)) | 591.5 nm line (U I; the 9.21 GHz isotope shift is U III — different ion, #26) | **interesting level with measured lifetime, but fit to full W2 model NOT shown** |
+| Atomic U I / ²³⁵U | ground ⁵L°₆ J=6, I=7/2, **A=−60.559(3) MHz** (Opt. Lett. 4, 35); ⁷M₇ 16900 cm⁻¹ **A=−170.39(5) MHz, B=2630.5(5.6) MHz** (Gangrsky Z. Phys. D 42 (1997) Table 1, transcribed from primary PDF, #30 closed); B term implemented via hq() and included for modelled levels (#25 remains open only for unmeasured levels) | **τ=232±25 ns measured** (⁷M₇, PRL 39, 1192 (1977)) | 591.5 nm line (U I; the 921(3) mK = 27.61(9) GHz isotope shift is U III — different ion, #26) | **interesting level with measured lifetime, but fit to full W2 model NOT shown** |
 | HfF⁺ | yes (eEDM ion) | yes (Q³Δ₁ τ=2.1 s) | yes | not a U carrier |
 | ThO | yes | yes (H³Δ₁ τ=4.2 ms) | yes | not a U carrier |
 | UF₆ | **no** (closed shell 5f⁰) | — | — | excluded |
