@@ -150,6 +150,52 @@ def check_docs(data, errs):
     return errs
 
 
+BLOCKER_CLASSES = ("validation-blocking", "applicability-limiting", "non-blocking")
+BLOCKER_FIELDS = ("parent", "class", "missing", "scope", "removal_criterion", "status", "last_verified_sha")
+
+
+def check_status_registry(errs):
+    """Validate the optional blockers/children registry in ISSUE_STATUS.json.
+
+    Enums: blockers.class in BLOCKER_CLASSES; status in {OPEN, CLOSED}.
+    Invariants: referenced issues exist; an OPEN blocker must have an OPEN
+    parent (parent stays OPEN while a data-blocker child is open).
+    """
+    if not os.path.exists(STATUS):
+        return errs
+    doc = json.load(open(STATUS))
+    issues = doc.get("issues", {})
+    blockers = doc.get("blockers", {})
+    children = doc.get("children", {})
+    for bid, b in blockers.items():
+        if bid not in issues:
+            errs.append("blockers: #%s not present in issues" % bid)
+        if b.get("class") not in BLOCKER_CLASSES:
+            errs.append("blockers: #%s invalid class %r (enum: %s)" % (bid, b.get("class"), list(BLOCKER_CLASSES)))
+        if b.get("status") not in ("OPEN", "CLOSED"):
+            errs.append("blockers: #%s invalid status %r" % (bid, b.get("status")))
+        parent = str(b.get("parent", ""))
+        if parent not in issues:
+            errs.append("blockers: #%s parent #%s not in issues" % (bid, parent))
+        elif b.get("status") == "OPEN" and issues.get(parent) != "OPEN":
+            errs.append("blockers: #%s OPEN but parent #%s is %s (parent must stay OPEN)"
+                        % (bid, parent, issues.get(parent)))
+        for f in BLOCKER_FIELDS:
+            if b.get(f) in (None, ""):
+                errs.append("blockers: #%s missing field %r" % (bid, f))
+    for parent, kids in children.items():
+        if parent not in issues:
+            errs.append("children: parent #%s not in issues" % parent)
+        for k in kids:
+            k = str(k)
+            if k not in issues:
+                errs.append("children: #%s lists unknown child #%s" % (parent, k))
+            elif k in blockers and str(blockers[k].get("parent")) != parent:
+                errs.append("children: #%s lists #%s but blocker parent is #%s"
+                            % (parent, k, blockers[k].get("parent")))
+    return errs
+
+
 def validate(repo=REPO):
     global LEDGER, STATUS, W2DOCS
     old = (LEDGER, STATUS, W2DOCS)
@@ -163,6 +209,7 @@ def validate(repo=REPO):
         hdr, data, errs = load_ledger(LEDGER)
         errs = check_ledger(hdr, data, errs)
         errs = check_docs(data, errs)
+        errs = check_status_registry(errs)
         return errs
     finally:
         LEDGER, STATUS, W2DOCS = old

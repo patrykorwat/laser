@@ -1,5 +1,5 @@
 {
- "generated": "synced with GitHub tracker in Krok-0 commit (after #29 CLOSED and creation of #49-#56; splits: #49 FIX + #56 data-blocker, #50 data + #53 fix, #51 fix + #54 data-blocker, #52 data + #55 fix). Policy: ISSUE_POLICY.md",
+ "generated": "Krok-0 sync + registry extension (blockers/children with class enums, enforced by validate_ledger.check_status_registry). Verified at 33ecca5. Policy: ISSUE_POLICY.md",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -57,5 +57,61 @@
   "54": "OPEN",
   "55": "OPEN",
   "56": "OPEN"
+ },
+ "blockers": {
+  "50": {
+   "parent": "6",
+   "class": "applicability-limiting",
+   "missing": "state with tau >> t_RF (MISS-001..004); quantitative criterion tau/t_RF >= K to be fixed by the #43 spec-lock",
+   "scope": "all W2 decay rows and S values that assume a tau; scanned tau values are model scans, not measurements",
+   "removal_criterion": "measured tau_total (with uncertainty) for a specific level, or an explicit 'unknown' flag exported in results (see #53); K defined by accepted #43 contract",
+   "status": "OPEN",
+   "last_verified_sha": "33ecca5"
+  },
+  "52": {
+   "parent": "28",
+   "class": "applicability-limiting",
+   "missing": "measured branching ratios / quenching rates for 7M7 (LIT-016 total lifetime only; BRANCHING_DATA.md: real branching ratios missing)",
+   "scope": "all W2 decay/loss modeling; closed-cycle assumption must stay explicit (flag+docs implemented by #55)",
+   "removal_criterion": "LIT-* entries with measured branching ratios (with uncertainties) for every level in the W2 model, or a formally narrowed model scope accepted by reviewers",
+   "status": "OPEN",
+   "last_verified_sha": "33ecca5"
+  },
+  "54": {
+   "parent": "25",
+   "class": "validation-blocking",
+   "missing": "measured quadrupole B for U-235 levels beyond 5L6 (LIT-014), 7M7 (LIT-017), 7L6 (LIT-022)",
+   "scope": "completeness claim of the physical hyperfine structure in #25; W2 runs using only 5L6/7M7 are unaffected",
+   "removal_criterion": "LIT-* B measurements per level entering the W2 Hamiltonian, or a documented final level set with flagged omissions (engineering wiring fixed by #51)",
+   "status": "OPEN",
+   "last_verified_sha": "33ecca5"
+  },
+  "56": {
+   "parent": "26",
+   "class": "validation-blocking",
+   "missing": "primary Aki measurement with uncertainty for 7M7 16900.386 cm-1; NIST Handbook value is a compilation (PKE80/M00); sum-Aki over 7M7 channels unknown; circularity vs tau_k unchecked",
+   "scope": "any quantitative claim needing absolute transition strengths; quarantine: no compiled NIST numbers enter EVIDENCE_LEDGER.csv while OPEN",
+   "removal_criterion": "primary-source Aki (e.g. LA-8251-MS or newer lab measurement) with uncertainty and method + sum over E1 channels, entered as LIT-* with air/vac convention; ledger guard Aki*tau_k = beta <= 1",
+   "status": "OPEN",
+   "last_verified_sha": "33ecca5"
+  }
+ },
+ "children": {
+  "25": [
+   "51",
+   "54"
+  ],
+  "26": [
+   "49",
+   "56"
+  ],
+  "6": [
+   "53",
+   "50"
+  ],
+  "28": [
+   "55",
+   "52"
+  ]
  }
 }
