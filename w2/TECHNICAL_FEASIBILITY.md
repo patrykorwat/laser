@@ -32,7 +32,7 @@ separate I=0 from I>0 isotopologues, under realistic physical constraints?
 ## Model-status caveat (issue #43)
 
 The requirement ledger above compares against W2 code that implements the RF segment as a
-**static transverse I_x coupling** (time-independent H). Model-derived thresholds are
+**time-independent normalized transverse I_x coupling** (unit-rms normalized, not a calibrated field). Model-derived thresholds are
 therefore statements about that static-field model, not about a resonant RF drive.
 
 ## What is proven (levels 1–2, code+math)

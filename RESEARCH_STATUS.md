@@ -12,11 +12,14 @@ Method: this document only reads code, docs, saved JSONs, ledgers and references
 No model was run, no input changed, no issue closed. Unknowns are marked unknown.
 
 > ## ⚠ MODEL-STATUS FINDING (issue #43, 2027-01-01)
-> Code audit of `w2/robustness_w2.py`: the RF segment uses a **time-independent Hamiltonian**
-> `H = ½Ω_RF·H_rf + H_f` (`H_rf` = unit-rms `I_x` on the m-block) identically in `expm()` and in
-> the Lindblad RHS — no RF carrier, no time dependence, no RF rotating-frame detuning term.
+> Code audit of `w2/robustness_w2.py`: the RF segment uses a **time-independent normalized transverse coupling term (`I_x`)**
+> added to `H_f`: `H = ½Ω_RF·H_rf + H_f` (`H_rf` = unit-rms `I_x` on the m-block), identically in
+> `expm()` and the Lindblad RHS, and likewise in `rf_assisted.py` — no RF carrier, no time
+> dependence, no RF rotating-frame detuning term. (The term is normalized to unit RMS, so it is
+> a mathematical operator, not a physically calibrated field amplitude.)
 > **Consequence: every W2 number below (including S≈2.5 and the pending S≈0.999) is a solution of
-> the static transverse-field model, NOT of a resonant RF drive.** The results are kept and are
+> the time-independent normalized-I_x model — by construction nearly insensitive to A/B in the RF
+> coupling itself — NOT of a resonant RF drive.** The results are kept and are
 > numerically valid for that Hamiltonian, but they must not be cited as physical evidence for
 > the resonant-RF mechanism. The I=0 dark-channel identity (Pm(I=0)=0) remains exact within the
 > model. W3 (separate CPT model) is unaffected by this specific issue; W1 needs a separate review.

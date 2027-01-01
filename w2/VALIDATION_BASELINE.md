@@ -16,8 +16,9 @@
 
 ## Model-status caveat (issue #43)
 
-All W2 artifacts below are outputs of the **static transverse-field (I_x) RF model**
-(time-independent RF Hamiltonian; no resonant carrier in code). Provenance classes describe
+All W2 artifacts below are outputs of the **time-independent normalized transverse coupling (I_x) model**
+(time-independent RF operator, unit-rms normalized — not a physically calibrated field;
+no resonant carrier in code; same in `rf_assisted.py`). Provenance classes describe
 *which model produced the numbers*, not physical validation of a resonant RF mechanism.
 
 ## Result provenance classes (never mix)
