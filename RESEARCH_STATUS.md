@@ -18,8 +18,10 @@ No model was run, no input changed, no issue closed. Unknowns are marked unknown
 > dependence, no RF rotating-frame detuning term. (The term is normalized to unit RMS, so it is
 > a mathematical operator, not a physically calibrated field amplitude.)
 > **Consequence: every W2 number below (including S≈2.5 and the pending S≈0.999) is a solution of
-> the time-independent normalized-I_x model — by construction nearly insensitive to A/B in the RF
-> coupling itself — NOT of a resonant RF drive.** The results are kept and are
+> the time-independent RF-coupling model — NOT of a resonant RF drive.** Note the A/B distinction:
+> the RF coupling matrix itself does not depend on A/B, but `H_f` does, so the full evolution is
+> not necessarily insensitive to A/B (S≈0.999 is consistent with weak A/B dependence of the coupling,
+> not a proof of it). The results are kept and are
 > numerically valid for that Hamiltonian, but they must not be cited as physical evidence for
 > the resonant-RF mechanism. The I=0 dark-channel identity (Pm(I=0)=0) remains exact within the
 > model. W3 (separate CPT model) is unaffected by this specific issue; W1 needs a separate review.

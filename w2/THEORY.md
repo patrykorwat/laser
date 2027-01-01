@@ -5,13 +5,15 @@ independent hypothesis. It deliberately does **not** import quantum numbers, lif
 transition strengths or purity targets from W1; where a number is shared it is listed
 as a model input, not as a result.
 
-> **MODEL STATUS (issue #43, 2027-01-01):** the RF segment in `robustness_w2.py` (and likewise in `rf_assisted.py`) is
-> implemented as a **time-independent normalized transverse coupling term (`I_x`)** added to
-> `H_f`: `H = ½Ω_RF·H_rf + H_f` with `H_rf` = unit-rms-normalized `I_x` on the m-block, used
-> identically in `expm()` (unitary) and in the Lindblad RHS. There is no explicit RF carrier / time-dependent field / RF rotating-frame
+> **MODEL STATUS (issue #43, 2027-01-01):** both W2 implementations (`robustness_w2.py` full-M
+> and `rf_assisted.py` F-basis) use a **time-independent RF coupling representation** during the
+> RF segment: in `robustness_w2.py`, `H = ½Ω_RF·H_rf + H_f` with `H_rf` = unit-rms-normalized
+> `I_x` on the m-block, used identically in `expm()` (unitary) and in the Lindblad RHS; in
+> `rf_assisted.py` the coupling is a separate time-independent F-basis matrix built from 6j symbols.
+> The two representations differ mathematically. There is no explicit RF carrier / time-dependent field / RF rotating-frame
 > detuning term. A resonant drive is representable as a static H only in a properly chosen
 > rotating frame with detuning terms — no such transformation is documented here. Therefore
-> **all numerical results are solutions of the static transverse-field (I_x) model**; they are
+> **all numerical results are solutions of the time-independent RF-coupling model**; they are
 > not evidence for a resonant-RF mechanism. The I=0 identity below remains exact *within this
 > model*. See issue #43 before interpreting any S/xp number physically.
 
