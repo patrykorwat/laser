@@ -12,11 +12,12 @@ Method: this document only reads code, docs, saved JSONs, ledgers and references
 No model was run, no input changed, no issue closed. Unknowns are marked unknown.
 
 > ## ⚠ MODEL-STATUS FINDING (issue #43, 2027-01-01)
-> Code audit of `w2/robustness_w2.py`: the RF segment uses a **time-independent normalized transverse coupling term (`I_x`)**
-> added to `H_f`: `H = ½Ω_RF·H_rf + H_f` (`H_rf` = unit-rms `I_x` on the m-block), identically in
-> `expm()` and the Lindblad RHS, and likewise in `rf_assisted.py` — no RF carrier, no time
-> dependence, no RF rotating-frame detuning term. (The term is normalized to unit RMS, so it is
-> a mathematical operator, not a physically calibrated field amplitude.)
+> Code audit: both W2 implementations use a **time-independent RF coupling representation** —
+> in `w2/robustness_w2.py`, `H = ½Ω_RF·H_rf + H_f` with `H_rf` = unit-rms `I_x` on the m-block,
+> identically in `expm()` and the Lindblad RHS; in `rf_assisted.py` a separate time-independent
+> F-basis (6j) coupling matrix (the two representations differ mathematically). No RF carrier,
+> no time dependence, no RF rotating-frame detuning term in either. (The full-M term is
+> unit-RMS-normalized: a mathematical operator, not a calibrated field amplitude.)
 > **Consequence: every W2 number below (including S≈2.5 and the pending S≈0.999) is a solution of
 > the time-independent RF-coupling model — NOT of a resonant RF drive.** Note the A/B distinction:
 > the RF coupling matrix itself does not depend on A/B, but `H_f` does, so the full evolution is
