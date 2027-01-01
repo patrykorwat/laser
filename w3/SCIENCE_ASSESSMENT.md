@@ -74,6 +74,13 @@ initial state converge to the stationary Pm by t ≈ 10⁶ ns (Pm: 0.34 → 4.8e
 convergence is slow (CPT pumping rate ≪ Γ at these demo inputs) but present. The vectorization
 fix (`order="F"`) is in `cpt_steady.py`; it changes no reported number.
 
+**Cross-environment caveat found by the FAST run on ATX:** dark-state rows have Pm(I>0) at the
+lstsq floor (~1e-10), and that floor is LAPACK-environment-dependent (ATX regenerated
+−8.9e-11 where the committed file has +7.64e-11), so S_ss = Pm_I0/max(Pm_Ipos, 1e-12) for those
+rows varies by orders of magnitude across machines. Robust statement: Pm(I>0) is **suppressed
+below ~1e-9**; the exact S_ss digits for dark-state rows are not reproducible and must not be
+quoted. The FAST test encodes this contract (`test_run_all_agrees_with_committed_json`).
+
 ## 6. Verdict
 
 W3 is a **well-documented steady-state model computation**: the CPT dark-state mechanism for ng>nm

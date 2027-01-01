@@ -141,13 +141,32 @@ class TestVectorizationDiagnostics(unittest.TestCase):
 
 
 class TestCommittedResultsInvariantUnderFix(unittest.TestCase):
-    """After the order='F' fix, run_all() must reproduce the committed results_w3.json exactly."""
+    """After the order='F' fix, run_all() must agree with the committed results_w3.json.
 
-    def test_run_all_matches_committed_json(self):
+    NOTE: rows with dark states (ng>nm, I>0) have Pm(I>0) at the lstsq numerical floor
+    (~1e-10), which is environment-dependent at that level (macOS vs ATX LAPACK can flip the
+    sign of the floor value, changing S_ss = Pm_I0/max(Pm_Ipos,1e-12) by orders of magnitude).
+    The robust contract is: Pm(I=0) and the ng=nm rows reproduce closely, and dark-state rows
+    stay suppressed below 1e-9 in absolute value. S_ss for dark-state rows must be read as
+    "suppressed", not as a number (see SCIENCE_ASSESSMENT.md / LIMITATIONS.md).
+    """
+
+    def test_run_all_agrees_with_committed_json(self):
         import json
-        R = cs.run_all()
-        committed = json.load(open(os.path.join(HERE, "results_w3.json")))
-        self.assertEqual(R, committed, "run_all() output differs from committed results_w3.json")
+        R = cs.run_all()["W3_cpt_steady"]
+        committed = json.load(open(os.path.join(HERE, "results_w3.json")))["W3_cpt_steady"]
+        self.assertEqual(len(R), len(committed))
+        for new, old in zip(R, committed):
+            for k in ("Jg", "Jm", "I", "ng", "nm"):
+                self.assertEqual(new[k], old[k])
+            self.assertAlmostEqual(new["Pm_I0"], old["Pm_I0"], places=6)
+            if new["ng"] > new["nm"] and new["I"] > 0:
+                # dark-state row: suppressed to the numerical floor in both runs
+                self.assertLess(abs(new["Pm_Ipos"]), 1e-9, f"dark-state Pm not suppressed: {new}")
+                self.assertLess(abs(old["Pm_Ipos"]), 1e-9)
+            else:
+                self.assertAlmostEqual(new["Pm_Ipos"], old["Pm_Ipos"], places=6)
+                self.assertAlmostEqual(new["S_ss"], old["S_ss"], places=6)
 
 
 if __name__ == "__main__":
