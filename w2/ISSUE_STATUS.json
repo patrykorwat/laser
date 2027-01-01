@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after opening #43 (W2 static-RF model status)",
+ "generated": "via gh issue list after opening #44 (W2 code-vs-docs audit)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -43,6 +43,7 @@
   "40": "CLOSED",
   "41": "CLOSED",
   "42": "CLOSED",
-  "43": "OPEN"
+  "43": "OPEN",
+  "44": "OPEN"
  }
 }

@@ -39,7 +39,7 @@ OUT = os.path.join(HERE, "results_w2_fullM.json")
 
 XF = 0.007
 Ag, Am = 0.03, 0.025                 # GHz
-_RF = {"om2pi": 0.010}               # GHz -> RF pi length = pi/Om = 100 ns
+_RF = {"om2pi": 0.010}               # GHz -> RF pi length = 1/(2f) = 50 ns at 10 MHz
 
 
 class W2:

@@ -43,7 +43,8 @@ A_m J_m·I (m-block)] and I_x^(m) is I_x projected onto the m-block.
 
 For **I = 0**: H_hfs = 0 and I_x^(m) = 0, so the RF step is the identity and the two
 optical pulses are the same unitary U₁. A π pulse on a two-level channel satisfies
-U₁² = −1, hence the final m-population is **Pm(I=0) = 0 exactly**, independent of all
+U₁² = −1, hence the final m-population is **Pm(I=0) = 0 exactly** (at zero detuning; with a
+  Doppler detuning δ ≠ 0 the residual is ~(δ/Ω)² — see README doppler_300K), independent of all
 RF parameters. This is an algebraic identity, not a numerical result; it holds in the
 scalar model and in the full M-resolved stretched model (verified numerically to
 machine precision, see `test_w2.py` and `results_w2_fullM.json`).

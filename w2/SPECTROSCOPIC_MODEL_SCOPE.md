@@ -12,8 +12,10 @@
 ## What it does NOT represent
 
 - **Electric-quadrupole hyperfine B term** — nonzero for U-235 levels (Gerstenkorn–Luc;
-  Gangrsky Z. Phys. D 42 (1997)) but absent from `hfs()`. So "full hyperfine structure of a
-  real atom" is NOT claimed; only "full M-sublevel basis with A-term hyperfine" (#25).
+  Gangrsky Z. Phys. D 42 (1997)) but `hfs()` alone has only the A term; the code adds `hq()` when `Bg`/`Bm` are provided
+  (`robustness_w2.py`, `atomic_u235.py`), so B IS implemented for the modelled levels and measured
+  for 5L6/7M7. "Full hyperfine structure of a real atom" is still NOT claimed — levels without
+  measured B remain uncovered (#25).
 - Rotational/vibrational structure (atoms: none; molecules: ignored).
 - Absolute optical transition strength: D is normalized to max element; the 591.5 nm line
   wavelength is metadata, not a Hamiltonian input; no A-coefficient/Einstein coefficient is

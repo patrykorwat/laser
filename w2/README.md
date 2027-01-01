@@ -13,6 +13,9 @@ all RF parameters. No dark interval.
 - F-only scalar model — **HISTORICAL** (`results_w2.json`, `rf_assisted.py`): Pm(I>0) up to
   **0.65** (1,2,1/2), 0.59 (2,3,5/2), 0.55 (4,5,7/2) at the optimal RF area; Pm(I=0) = 0 exactly.
   At broadband Ω these F-only values are normalization artefacts (see the model-hierarchy table in [THEORY.md](THEORY.md)).
+  Note: `rf_assisted.py` also differs from the full-M path in the RF segment itself — it evolves with
+  the 6j coupling matrix WITHOUT `H_f`, and includes a short free-evolution interval (`Utau`); see
+  [MODEL_VS_DOCS_AUDIT.md](MODEL_VS_DOCS_AUDIT.md) items 2/4.
 - Full M-resolved model — **CURRENT** (`results_w2_fullM.json`, corrected I_x RF operator):
   Pm(I>0) = **0.74–0.95** at Ω/2π = 50 GHz, Pm(I=0) = 0 exactly — see "Full-M results" below.
 
