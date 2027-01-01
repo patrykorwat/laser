@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after opening #47 (isotope phenomena map)",
+ "generated": "via gh issue list after closing #47 (isotope phenomena map delivered)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -47,6 +47,6 @@
   "44": "CLOSED",
   "45": "CLOSED",
   "46": "CLOSED",
-  "47": "OPEN"
+  "47": "CLOSED"
  }
 }
