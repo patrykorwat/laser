@@ -50,7 +50,10 @@ def steady_state(s, Om_GHz, Gamma):
         tr[0, i * d + i] = 1.0
     A = np.vstack([Lv, tr])
     b = np.zeros(d * d + 1, dtype=complex); b[-1] = 1.0
-    rho = np.linalg.lstsq(A, b, rcond=None)[0].reshape(d, d)
+    # column-major vec convention matches the superoperator (kron(I,H)-kron(H.T,I)):
+    # reshape with order="F" (issue #48; C-order would give the transpose). Pm/S_ss are
+    # transpose-invariant (diagonal projector), verified by test_steady_state_diagnostics.py.
+    rho = np.linalg.lstsq(A, b, rcond=None)[0].reshape(d, d, order="F")
     return (rho + rho.conj().T) / 2
 
 

@@ -62,6 +62,18 @@ but **not**: the residual ‖L(ρ)‖, positive-semidefiniteness of ρ, uniquene
 solution, or convergence of the dynamics to it. So "Pm(I>0) ≈ 1e-10" is a property of the computed
 stationary point, not yet a demonstrated dynamical attractor.
 
+## 5b. Diagnostics executed after this assessment (issue #48)
+
+`w3/test_steady_state_diagnostics.py` (6/6 PASS, wired into FAST CI) verified on the demo systems:
+reshape C-order vs F-order differ exactly by transpose; stationary residual ‖L·vec(ρ)‖ < 1e-8;
+trace = 1, Hermitian, PSD after the production symmetrization; **Pm and S_ss are invariant under
+the transpose** (diagonal projector), so the committed `results_w3.json` is unaffected —
+`run_all()` reproduces it bit-identically (SHA-256 `a81356dd…` matches `BASELINE.md`).
+Dark states are exactly stationary (‖L·ρ_dark‖ ≈ 8e-14) and the dynamics from the physical
+initial state converge to the stationary Pm by t ≈ 10⁶ ns (Pm: 0.34 → 4.8e-11 for (3,2,5/2)) —
+convergence is slow (CPT pumping rate ≪ Γ at these demo inputs) but present. The vectorization
+fix (`order="F"`) is in `cpt_steady.py`; it changes no reported number.
+
 ## 6. Verdict
 
 W3 is a **well-documented steady-state model computation**: the CPT dark-state mechanism for ng>nm

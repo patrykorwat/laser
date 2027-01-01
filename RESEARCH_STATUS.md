@@ -114,21 +114,30 @@ Shared by W2 and W3 (agreement between them is **not** independent confirmation 
 - W3-specific: demonstration inputs only; steady state assumes cw drive forever and a pumpable decay
   channel — `w3/LIMITATIONS.md`.
 
-## 4. Shared assumptions — why W2/W3 agreement is not independent evidence
+## 4. Shared assumptions — why cross-variant agreement is not independent evidence
 
-Both variants use the same `sim2605/sim.py` machinery (F_range, C = 6j couplings, normalized dipole),
-the same abstract (J_g,J_m,I) systems, the same broadband-drive and decay idealizations, and the same
-"I=0 vs I>0" contrast. W3's S_ss ~ 1e9 and W2's S ~ 2.5–4.7e4 come from **different mechanisms**
-(CPT dark states vs RF-phase rotation) but the same model family and assumptions; they corroborate
-the code, not the physics.
+Shared code is only partial: the F-only paths (W2 `rf_assisted.py`, W3 `cpt_steady.py`) use
+`sim2605/sim.py` (F_range, 6j couplings, c_rms-normalized drive); the full-M W1
+(`w1/full_M_model.py`) and full-M W2 (`w2/robustness_w2.py`) are **separate implementations**
+with their own Hamiltonians (uncoupled M⊗m_I basis, CG dipoles). What IS shared across variants:
+abstract (J_g,J_m,I) systems, normalized couplings (no absolute strengths), |c|² branching,
+single-channel decay, "I=0 vs I>0" contrast. W3's S_ss ~ 1e9 and W2's S ~ 2.5–4.7e4 come from
+**different mechanisms** (CPT dark states vs RF-phase rotation) but overlapping assumptions;
+agreement corroborates the assumptions' consequences, not the physics.
 
 ## 5. Model predictions vs independently validated findings
 
 - **Independently validated (external):** only the literature inputs — hyperfine constants and
   lifetimes in `w2/lifetime_validation/EVIDENCE_LEDGER.csv` (LIT-013/014/015/016/017/019 MEASUREMENT,
   transcribed from primary sources; #24/#30 closed). Everything in `results_*.json` is **model output**.
-- **Proven within the model:** the I=0 dark channel (algebraic), unitarity/trace/PSD of the
-  Liouvillian, solver accuracy, reproducibility of the code.
+- **Proven within the model — W1/W2:** the I=0 dark channel (algebraic, exact at δ=0),
+  unitarity/trace/PSD of the W2 Liouvillian (tested to ~1e-16), W2 solver accuracy vs analytic
+  benchmark (< 5e-10), parallel==serial scan, reproducibility audits (FAST PASS; FULL PASS at
+  `619c3c2`). W1: code-vs-docs audit #45 PASS, main-system tests 6/6.
+- **Proven within the model — W3 (only after issue #48 diagnostics):** steady-state residual,
+  Hermiticity/PSD, dark-state stationarity, transpose-invariance of Pm/S_ss, and convergence of
+  the dynamics to the stationary point (slow, ~10⁶ ns at demo Γ). Before #48, W3 had only
+  schema/import-safety checks — now covered by `test_steady_state_diagnostics.py` (6/6).
 - **Not validated:** any claim about a real atom/molecule, any S or xp value as a physical prediction.
 
 ## 6. Strongest unresolved objections

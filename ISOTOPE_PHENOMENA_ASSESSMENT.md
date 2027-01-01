@@ -1,3 +1,10 @@
+# ISOTOPE_PHENOMENA_ASSESSMENT.md — HISTORICAL (superseded by `ISOTOPE_PHENOMENA.md`, issue #47)
+
+> **Status: historical snapshot (pre-sel7).** The pending 233U/235U run mentioned below is
+> **COMPLETE**: `w2/results_isotope_selectivity.json` (executed at `cb85d29`) gives
+> S₂₃₅/₂₃₃ = 0.999 (Om50GHz, indistinguishable from 1) and 1.174 (OmA10, 17% model-level ratio
+> contrast; no significance claimed). See `ISOTOPE_PHENOMENA.md` for the current map.
+
 # ISOTOPE_PHENOMENA_ASSESSMENT.md — isotope phenomena vs method architectures (read-only assessment, v3)
 
 **Date:** 2027-01-01. **Baseline commit:** `50f0ff4`. **Revision v3:** adds the consolidated
