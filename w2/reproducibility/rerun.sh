@@ -46,12 +46,12 @@ if [ -n "$PY_WANT" ] && [ "$PY_VER" != "$PY_WANT" ]; then
 fi
 REQTXT="$REF/w2/reproducibility/requirements.txt"
 # #21: the audited snapshot MUST declare the complete pin set; missing entry = FAIL
-for pkg in numpy scipy; do
+for pkg in numpy scipy sympy; do
   grep -qE "^${pkg}==[0-9]" "$REQTXT" || { echo "PIN MISSING in audited snapshot: $pkg"; exit 1; }
 done
 PINS=()
-while IFS= read -r pin; do PINS+=("$pin"); done < <(grep -E '^(numpy|scipy)==' "$REQTXT" || true)
-[ "${#PINS[@]}" -eq 2 ] || { echo "INCOMPLETE pin set (${#PINS[@]} entries)"; exit 1; }
+while IFS= read -r pin; do PINS+=("$pin"); done < <(grep -E '^(numpy|scipy|sympy)==' "$REQTXT" || true)
+[ "${#PINS[@]}" -eq 3 ] || { echo "INCOMPLETE pin set (${#PINS[@]} entries)"; exit 1; }
 for pin in "${PINS[@]}"; do
   pkg="${pin%%==*}"; want="${pin#*==}"
   have="$(python3 -c "import $pkg; print($pkg.__version__)")"
@@ -111,7 +111,7 @@ man = {
     "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "python": pyver,
     "platform": platform.platform(),
-    "packages": {p: __import__(p).__version__ for p in ("numpy", "scipy")},
+    "packages": {p: __import__(p).__version__ for p in ("numpy", "scipy", "sympy")},
     "scripts": scripts,
     "total_wall_seconds": int(total),
     "host": {"loadavg_nproc_cgroup_start": host_start, "loadavg_nproc_cgroup_end": host_end},

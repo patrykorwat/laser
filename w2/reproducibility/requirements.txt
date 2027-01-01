@@ -2,3 +2,7 @@
 # Python 3.14.4, darwin-arm64
 numpy==2.4.5
 scipy==1.16.3
+# sympy is required transitively: w2 scripts import robustness_w2 -> w1/full_M_model.py
+# (from sympy.physics.wigner import clebsch_gordan). Without it every w2 model script
+# fails at import. Version below is the one present in the audited reference env.
+sympy==1.14.0

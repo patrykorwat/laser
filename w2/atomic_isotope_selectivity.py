@@ -101,8 +101,11 @@ if __name__ == "__main__":
                 log(f"selectivity {omtag}: decay {k}/{len(djobs)} done")
         p235, p233 = ds[0]["Pm"], ds[1]["Pm"]
         S = p235 / p233 if p233 > 0 else None
+        # full float precision in the JSON; rounding only in logs/tables (review: S near 1 must not
+        # lose information — a 3-dp S would be the only stored trace of a near-unity result)
         R[f"selectivity_{omtag}_at_U235_opt"] = {"rf_area": round(float(ra), 3),
-            "Pm_U235": round(p235, 6), "Pm_U233": round(p233, 6), "S_235_over_233": S and round(S, 3)}
+            "Pm_U235": float(p235), "Pm_U233": float(p233),
+            "S_235_over_233": float(S) if S is not None else None}
         log(f"[sel {omtag}] at U235-optimal rf={ra:.2f}: Pm(U235)={p235:.4f} Pm(U233)={p233:.4f} S={S and round(S,2)}")
         safe_dump_json(os.path.join(HERE, "results_isotope_selectivity.partial.json"), R, indent=1, default=float)
         log(f"checkpoint written: results_isotope_selectivity.partial.json ({len(R)} keys)")
