@@ -352,5 +352,54 @@ class TestKUncertaintyValidation(unittest.TestCase):
         self.assertGreaterEqual(up, 0.0)
 
 
+class TestBetaGuardHardening(unittest.TestCase):
+    """Review krok 9: NaN/Inf uncertainties/covariance must raise, never a silent PASS."""
+
+    def test_nan_inf_uncertainties_raise(self):
+        a, t, ut = 4.0e6, 232e-9, 1e-9
+        for bad in (float("nan"), float("inf"), float("-inf"), -1.0, "x"):
+            with self.assertRaises(ValueError):
+                C.beta_guard(a, t, u_a=bad, u_tau=ut)
+            with self.assertRaises(ValueError):
+                C.beta_guard(a, t, u_a=1e5, u_tau=bad)
+
+    def test_nan_inf_cov_raises(self):
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(ValueError):
+                C.beta_guard(4.0e6, 232e-9, u_a=1e5, u_tau=25e-9, cov=bad)
+
+    def test_bad_uncertainty_never_physical_pass(self):
+        # the exact krok-9 exploit: NaN u_A must NOT yield PASS
+        with self.assertRaises(ValueError):
+            C.beta_guard(4.0e6, 232e-9, float("nan"), 1e-9, 0.0)
+        # record level: NaN uncertainty -> skipped with reason, never PASS
+        rec = {"a_ki": {"value": 4.0e6, "uncertainty": float("nan"), "status": "measured"},
+               "tau_k": {"value": 232e-9, "uncertainty": 25e-9, "status": "measured"}}
+        res, _, _, why = C.beta_guard_record(rec)
+        self.assertEqual(res, "skipped")
+        self.assertIn("uncertainty", why)
+        # raw NaN value -> skipped
+        res, _, _, why = C.beta_guard_record({"a_ki": float("nan"), "tau_k": 232e-9})
+        self.assertEqual(res, "skipped")
+        # str value -> skipped
+        res, _, _, why = C.beta_guard_record({"a_ki": "4e6", "tau_k": 232e-9})
+        self.assertEqual(res, "skipped")
+        # NaN covariance at record level -> skipped
+        res, _, _, why = C.beta_guard_record({"a_ki": 4.0e6, "tau_k": 232e-9, "cov_A_tau": float("nan")})
+        self.assertEqual(res, "skipped")
+        self.assertIn("cov", why)
+
+    def test_valid_still_pass(self):
+        res, beta, u, why = C.beta_guard_record({"a_ki": 4.0e6, "tau_k": 232e-9,
+                                                  "u_a": 1e5, "u_tau": 25e-9})
+        # note: record-level uses uncertainty inside objects; raw u_ keys are not read by
+        # beta_guard_record — use object form for the positive case
+        rec = {"a_ki": {"value": 4.0e6, "uncertainty": 1e5, "status": "measured"},
+               "tau_k": {"value": 232e-9, "uncertainty": 25e-9, "status": "measured"}}
+        res, beta, u, why = C.beta_guard_record(rec)
+        self.assertEqual((res, why), ("PASS", None))
+        self.assertAlmostEqual(beta, 0.928, places=3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
