@@ -11,7 +11,7 @@ as a model input, not as a result.
 > `I_x` on the m-block, used identically in `expm()` (unitary) and in the Lindblad RHS; in
 > `rf_assisted.py` the coupling is a separate time-independent F-basis matrix built from 6j symbols.
 > The two representations differ mathematically. There is no explicit RF carrier / time-dependent field / RF rotating-frame
-> detuning term. A resonant drive is representable as a static H only in a properly chosen
+> detuning term. A resonant drive is representable as a time-independent H only in a properly chosen
 > rotating frame with detuning terms — no such transformation is documented here. Therefore
 > **all numerical results are solutions of the time-independent RF-coupling model**; they are
 > not evidence for a resonant-RF mechanism. The I=0 identity below remains exact *within this

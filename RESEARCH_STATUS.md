@@ -7,7 +7,7 @@ executing commit on ATX: `cb85d29` (includes the `t_eval=[T]` memory fix; the on
 `solver_steps=-1`, is metadata-only and does not affect results). Validation: 14/14 decay cases PASS
 (non-negativity + emission balance), variant-alignment check PASS. **Result (same day):** at the ²³⁵U-optimal point (RF area 5.067, τ=232 ns,
 measured Gangrsky A/B) the model gives **S₂₃₅/₂₃₃ = 0.999 (Om50GHz)** — i.e. no isotope selectivity —
-and **S₂₃₅/₂₃₃ = 1.174 (OmA10)**. Both are static-RF-coupling model outputs (see #43 caveat), not
+and **S₂₃₅/₂₃₃ = 1.174 (OmA10)**. Both are time-independent-RF-coupling model outputs (see #43 caveat), not
 resonant-RF evidence. See §1 (W2) and §7.
 
 Method: this document only reads code, docs, saved JSONs, ledgers and references already in the repo.
