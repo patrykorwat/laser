@@ -2,8 +2,9 @@
 
 Steady state of the Lindblad equation with a broadband drive (all 6j channels in phase)
 and decay m->g with branching |c|^2. For ng > nm (Jg > Jm) dark states exist and the
-I>0 population is pumped entirely into them: Pm(I>0) -> 0 while Pm(I=0) = 0.5 (saturated
-two-level) => S_ss ~ 1e9-1e11. For ng = nm there are no dark states and S_ss = 1.
+I>0 population is pumped entirely into them: Pm(I>0) is suppressed below ~1e-9 (lstsq
+numerical floor; the stored S_ss digits are not portable across LAPACK environments) while
+Pm(I=0) = 0.5 (saturated two-level). For ng = nm there are no dark states and S_ss = 1.
 No pulses at all — cw broadband light. Run from repo root: python3 w3/cpt_steady.py
 
 Importing this module performs NO calculations and writes NO files (issue #35);

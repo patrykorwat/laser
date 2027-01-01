@@ -1,16 +1,19 @@
 """Diagnostic tests for w3/cpt_steady.steady_state (issue #48, P1).
 
-Rule: test FIRST, code change SECOND. These tests quantify the vectorization question:
-the Liouvillian superoperator is built in COLUMN-major (vec) convention
-(kron(I,H)-kron(H.T,I), kron(L.conj(),L)), but the solution is reshaped with default
-C-order. Checks, on the small demo systems (cheap lstsq, no heavy compute):
-  1. stationary residual ||L(rho)|| for both reshape conventions (C and F)
-  2. trace = 1, Hermiticity, positive-semidefiniteness of the reconstructed rho
-  3. reshape(C) == reshape(F).T  (the two conventions differ by transpose)
-  4. Pm and S_ss are invariant under the transpose (diagonal projector) — so reported
-     populations do NOT depend on the convention
-  5. nullity of the Liouvillian (stationary subspace dimension; >1 when dark states exist)
-  6. short-time dynamics from the physical rho0 converge toward the stationary Pm
+Rule: test FIRST, code change SECOND. The Liouvillian superoperator is built in COLUMN-major
+vec convention (kron(I,H)-kron(H.T,I), kron(L.conj(),L)) and the solution is reshaped with
+order="F" (the pre-fix C-order gave the transpose). Six tests, on the small demo systems
+(cheap lstsq, no heavy compute):
+  1. reshape C-order == reshape F-order transpose (the convention mismatch, quantified)
+  2. residual ||L vec(rho)||, trace=1, Hermiticity, PSD of the PRODUCTION steady_state return
+  3. Pm / S_ss invariance under the transpose (diagonal projector) — reported numbers unaffected
+  4. dark states from ker(C^T) are exactly stationary (||L vec(rho_dark)|| ~ 0); SVD nullity of
+     Lv is printed as diagnostic only, not asserted
+  5. dynamics from the physical rho0 converge to the stationary Pm by t ~ 1e6 ns (slow CPT
+     pumping at the demo Gamma)
+  6. run_all() agrees with the committed results_w3.json: exact for ng=nm rows and Pm(I=0);
+     dark-state rows asserted only as suppressed below 1e-9 (lstsq floor is LAPACK-dependent,
+     so S_ss digits for those rows are not portable and must not be quoted)
 
 Run: python3 w3/test_steady_state_diagnostics.py
 """

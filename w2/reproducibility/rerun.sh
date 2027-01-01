@@ -110,7 +110,7 @@ for line in open(f"{new}/w2/reproducibility/script_status.txt"):
 man = {
     "commit_audited": sha,
     "audit_type": ("FULL (model re-run + JSON comparison)" if mode == "full"
-                   else "FAST (static/test audit only — model NOT re-run; this is NOT full reproducibility)"),
+                   else "FAST (static/test audit only — full model NOT re-run (only limited in-test W3 calculations, see note below); this is NOT full reproducibility)"),
     "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "python": pyver,
     "platform": platform.platform(),
