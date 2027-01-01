@@ -8,17 +8,20 @@ Cᵀ); optical pumping drives I>0 entirely into them, while I=0 (no dark state) 
 at Pm = 0.5. Lindblad steady state.
 
 **Model outputs** (`results_w3.json`, demonstration inputs Om/2π = 50 GHz,
-Γ = 10⁻³/ns): for ng > nm (e.g. (5,4,9/2), (3,2,5/2)):
-Pm(I>0) → ~1e-10, Pm(I=0) = 0.5 → **S_ss ≈ 6.5×10⁹ and 5.2×10⁹** respectively; for
-ng = nm (no dark states) S_ss = 1. Every number above is traceable to
-`results_w3.json` (`W3_cpt_steady` rows) or to the constants in `cpt_steady.py`.
+Γ = 10⁻³/ns): for ng > nm (e.g. (5,4,9/2), (3,2,5/2)) the excited-state population is
+**suppressed below ~1e-9** (Pm(I=0) = 0.5); for ng = nm (no dark states) S_ss = 1.
+The stored `Pm_Ipos`/`S_ss` digits for dark-state rows (~1e-10, S_ss ~ 10⁹–10¹¹) sit at the
+lstsq numerical floor and are **not portable across LAPACK environments** — quote only the
+suppression statement, not the digits (see `SCIENCE_ASSESSMENT.md` §5, `LIMITATIONS.md`).
+Every stable number above is traceable to `results_w3.json` (`W3_cpt_steady` rows) or to the
+constants in `cpt_steady.py`.
 
 ## What these results show / what they do not show
 
 **They show (within the model):** for the implemented Lindblad steady state at the
 demonstration inputs, systems with ng > nm develop CPT dark states for I > 0 and the
-steady-state excited population Pm(I>0) is suppressed to ~1e-10 while Pm(I=0) = 0.5,
-giving a steady-state selectivity S_ss of order 10⁹–10¹¹; systems with ng = nm give S_ss = 1.
+steady-state excited population Pm(I>0) is suppressed below ~1e-9 (numerical floor; exact
+digits not portable) while Pm(I=0) = 0.5; systems with ng = nm give S_ss = 1.
 
 **They do not show:** any experimental measurement, any specific atomic species or
 transition (the systems and rates are demonstration inputs — see `EVIDENCE_LEDGER.csv`),

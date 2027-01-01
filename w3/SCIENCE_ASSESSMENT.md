@@ -49,48 +49,39 @@ Inputs are demonstration values: Ω/2π = 50 GHz, Γ = 10⁻³/ns (τ = 1 µs), 
 - FAST audit (ATX, `daae1f9`): PASS incl. W3 checks. FULL re-run happens only at frozen
   milestones; W3 model is never run in CI.
 
-## 5. Solver and steady-state uniqueness — not yet validated (important caveat)
+## 5. Steady-state solution and its validation (issue #48 — now executed)
 
 `steady_state()` solves the Liouvillian system `Lv·vec(ρ)=0` plus one trace row via
-`np.linalg.lstsq` **without an initial state**. When dark states exist (ng > nm, I > 0), the
-stationary subspace can be multidimensional: any density matrix supported on the dark invariant
-subspace is stationary, and `lstsq` returns the *minimum-norm* solution among those satisfying the
-constraints — it does not by itself prove that time evolution from the physical initial state
-converges to that particular solution. Separately, the current test suite (`test_w3.py`, 17 tests)
-and validator (`check_results.py`) cover import safety, schema, and S_ss-vs-populations consistency,
-but **not**: the residual ‖L(ρ)‖, positive-semidefiniteness of ρ, uniqueness of the stationary
-solution, or convergence of the dynamics to it. So "Pm(I>0) ≈ 1e-10" is a property of the computed
-stationary point, not yet a demonstrated dynamical attractor.
+`np.linalg.lstsq` **without an initial state**; when dark states exist (ng > nm, I > 0) the
+stationary subspace can be multidimensional and `lstsq` returns the minimum-norm solution.
+After the #48 diagnostics (`test_steady_state_diagnostics.py`, 6/6 PASS, wired into FAST CI):
 
-## 5b. Diagnostics executed after this assessment (issue #48)
-
-`w3/test_steady_state_diagnostics.py` (6/6 PASS, wired into FAST CI) verified on the demo systems:
-reshape C-order vs F-order differ exactly by transpose; stationary residual ‖L·vec(ρ)‖ < 1e-8;
-trace = 1, Hermitian, PSD after the production symmetrization; **Pm and S_ss are invariant under
-the transpose** (diagonal projector), so the committed `results_w3.json` is unaffected —
-`run_all()` reproduces it bit-identically (SHA-256 `a81356dd…` matches `BASELINE.md`).
-Dark states are exactly stationary (‖L·ρ_dark‖ ≈ 8e-14) and the dynamics from the physical
-initial state converge to the stationary Pm by t ≈ 10⁶ ns (Pm: 0.34 → 4.8e-11 for (3,2,5/2)) —
-convergence is slow (CPT pumping rate ≪ Γ at these demo inputs) but present. The vectorization
-fix (`order="F"`) is in `cpt_steady.py`; it changes no reported number.
-
-**Cross-environment caveat found by the FAST run on ATX:** dark-state rows have Pm(I>0) at the
-lstsq floor (~1e-10), and that floor is LAPACK-environment-dependent (ATX regenerated
-−8.9e-11 where the committed file has +7.64e-11), so S_ss = Pm_I0/max(Pm_Ipos, 1e-12) for those
-rows varies by orders of magnitude across machines. Robust statement: Pm(I>0) is **suppressed
-below ~1e-9**; the exact S_ss digits for dark-state rows are not reproducible and must not be
-quoted. The FAST test encodes this contract (`test_run_all_agrees_with_committed_json`).
+- **Vectorization fixed:** the superoperator uses column-major vec convention, so the solution
+  is now reshaped with `order="F"` (`cpt_steady.py`). Previously C-order gave the transpose.
+  Pm/S_ss are transpose-invariant (diagonal projector), so **no reported number changed**;
+  the committed `results_w3.json` is untouched (SHA-256 `a81356dd…` matches `BASELINE.md`).
+- **Validated on the returned production ρ:** residual ‖L·vec(ρ)‖ < 1e-8, trace = 1, Hermitian,
+  PSD (min eig > −1e-8).
+- **Dark states are exactly stationary:** for ng>nm, I>0, every pure dark state from ker(Cᵀ)
+  satisfies ‖L·vec(ρ_dark)‖ ≈ 8e-14. (The SVD nullity of Lv is printed as diagnostic only.)
+- **Dynamical convergence demonstrated:** from the physical initial state, Pm(t) converges to the
+  stationary value by t ≈ 10⁶ ns (e.g. (3,2,5/2): 0.34 → 1.9e-1 → 1.6e-4 → 4.8e-11 at
+  t = 10³…10⁶ ns). Convergence is slow because the CPT pumping rate ≪ Γ at the demo inputs.
+- **Cross-environment caveat (important):** dark-state rows have Pm(I>0) at the lstsq numerical
+  floor (~1e-10), which is LAPACK-environment-dependent (ATX regenerated −8.9e-11 where the
+  committed file has +7.64e-11), so S_ss = Pm_I0/max(Pm_Ipos, 1e-12) for those rows varies by
+  orders of magnitude across machines. **Robust statement: Pm(I>0) is suppressed below ~1e-9**;
+  the exact S_ss digits for dark-state rows are not portable and must not be quoted.
 
 ## 6. Verdict
 
-W3 is a **well-documented steady-state model computation**: the CPT dark-state mechanism for ng>nm
-is mathematically real (kernel of Cᵀ) and the computed stationary point shows Pm(I>0) at the
-numerical floor. What is *not yet shown*: that the dynamics converge to that point, and anything
-about a physical system. It is **not**
-evidence about any physical system or about isotope separation feasibility: no carrier, no
-absolute strengths, no branching, no time-dependent/separation dynamics. Its value is as a
-mechanism-level model output, exactly as `README.md` ("show / do not show") and
-`LIMITATIONS.md` state.
+W3 is a **validated steady-state model computation**: the CPT dark-state mechanism for ng>nm is
+mathematically real (kernel of Cᵀ), dark states are exactly stationary, the dynamics converge to
+the stationary point (slowly at demo Γ), and the returned ρ passes residual/Hermiticity/PSD
+checks. The robust quantitative claim is *suppression of Pm(I>0) below ~1e-9* — the large S_ss
+digits are non-portable numerical ratios, not stable predictions. Nothing here is evidence about
+a physical system: no carrier, no absolute transition strength, no measured branching, no
+isotope-shift scan, no separation dynamics.
 
 ## 7. What would change the verdict (evidence gaps, no instructions)
 

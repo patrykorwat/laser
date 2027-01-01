@@ -33,7 +33,7 @@ Withdrawn/misassigned values kept as history only: LIT-006 (371.28 MHz ≠ U-235
 | W1 ns hyperfine-resolved | 2π with H_hfs during pulse, stretched σ⁺ | selectivity survives; xp baseline 58.8% @τ=1 µs, collapses at 300 K Doppler/collisions/polarization impurity (one-at-a-time budget, not an upper bound) | `w1/results_robust.json`, `results_cooling.json`; #45 |
 | W2 (time-independent RF coupling — #43) | π–RF–π same phase | abstract: Pm(I>0)=0.74–0.95, Pm(I=0)=0 exact (δ=0); atomic-U measured A/B: S≈2.5 @50 GHz/10 MHz RF, τ=232 ns | `w2/results_w2_fullM.json`, `results_atomic_U235.json`; #43/#44 |
 | W2 isotope selectivity (sel7) | same W2 sequence, ²³⁵U vs ²³³U measured A/B | **S₂₃₅/₂₃₃ = 0.999 (Om50GHz) — indistinguishable from 1; 1.174 (OmA10) — a 17% model-level ratio contrast** at the U235-optimal point; neither is evidence of physical selectivity, and no significance is claimed (no uncertainty attached) | `w2/results_isotope_selectivity.json` (executed `cb85d29`); #43 caveat applies |
-| W3 cw CPT steady state | dark states for ng>nm | Pm(I>0)~1e-10 (numerical floor), S_ss~10⁹–10¹¹ | `w3/results_w3.json`; #46 — mechanism-level only |
+| W3 cw CPT steady state | dark states for ng>nm | Pm(I>0) suppressed below ~1e-9 (stored S_ss~10⁹–10¹¹ digits are LAPACK-floor-dependent, non-portable — do not quote) | `w3/results_w3.json`; #46/#48 — mechanism-level only |
 
 ## 3. Missing / unknown (no source — do not invent)
 

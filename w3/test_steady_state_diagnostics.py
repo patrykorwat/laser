@@ -77,19 +77,19 @@ class TestVectorizationDiagnostics(unittest.TestCase):
             np.testing.assert_allclose(rho_C, rho_F.T, atol=1e-12,
                                        err_msg=f"({Jg},{Jm},{I}): C-reshape is not F-reshape.T")
 
-    def test_stationary_residual_and_physicality_both_conventions(self):
+    def test_stationary_residual_and_physicality_of_production_return(self):
+        # use the PRODUCTION function cs.steady_state (symmetrized, F-order reshape),
+        # then check the residual of the RETURNED matrix vectorized in the same F-order
         for Jg, Jm, I in self.SYSTEMS:
             s = System(Jg, Jm, I)
-            Lv, d, Pm, x = solve(s)
-            for order in ("C", "F"):
-                rho = x.reshape(d, d, order=order)
-                rho = (rho + rho.conj().T) / 2   # same symmetrization as production steady_state()
-                res = float(np.linalg.norm(Lv @ x))           # same vector either way
-                self.assertLess(res, 1e-8, f"({Jg},{Jm},{I}) order={order}: residual {res:.2e}")
-                self.assertAlmostEqual(float(np.real(np.trace(rho))), 1.0, places=8)
-                self.assertLess(float(np.abs(rho - rho.conj().T).max()), 1e-10, "not Hermitian")
-                min_eig = float(np.linalg.eigvalsh((rho + rho.conj().T) / 2).min())
-                self.assertGreater(min_eig, -1e-8, f"not PSD: min eig {min_eig:.2e}")
+            Lv, d, Pm, _ = solve(s)
+            rho = cs.steady_state(s, 50.0, 1e-3)          # production return value
+            res = float(np.linalg.norm(Lv @ rho.ravel(order="F")))
+            self.assertLess(res, 1e-8, f"({Jg},{Jm},{I}): residual of returned rho {res:.2e}")
+            self.assertAlmostEqual(float(np.real(np.trace(rho))), 1.0, places=8)
+            self.assertLess(float(np.abs(rho - rho.conj().T).max()), 1e-12, "not Hermitian")
+            min_eig = float(np.linalg.eigvalsh(rho).min())
+            self.assertGreater(min_eig, -1e-8, f"not PSD: min eig {min_eig:.2e}")
 
     def test_populations_transpose_invariant(self):
         for Jg, Jm, I in self.SYSTEMS:
@@ -102,17 +102,27 @@ class TestVectorizationDiagnostics(unittest.TestCase):
             self.assertAlmostEqual(p_C, p_F, places=12,
                                    msg=f"({Jg},{Jm},{I}): Pm depends on reshape convention!")
 
-    def test_stationary_subspace_dimension(self):
-        # nullity of Lv: 1 for unique steady state; >1 when dark states exist (ng>nm, I>0)
+    def test_dark_states_are_exactly_stationary(self):
+        # justified property: for ng>nm, I>0 the kernel of C^T gives dark states in g, and
+        # each pure dark-state density matrix must be stationary: ||Lv vec(rho_dark)|| ~ 0.
+        # (The SVD nullity of Lv is printed as diagnostic only — its value depends on how many
+        # dark directions exist and on numerical rank tolerance, so it is not asserted.)
         for Jg, Jm, I in self.SYSTEMS:
             s = System(Jg, Jm, I)
             Lv, d, _, _ = solve(s)
             sv = np.linalg.svd(Lv, compute_uv=False)
             nullity = int(np.count_nonzero(sv < 1e-8 * sv[0]))
-            ng, nm = s.ng, s.nm
-            if ng > nm and I > 0:
-                self.assertGreaterEqual(nullity, 1, f"({Jg},{Jm},{I}): expected dark stationary subspace")
-            print(f"  ({Jg},{Jm},{I}) ng={ng} nm={nm}: nullity(Lv) = {nullity}")
+            print(f"  ({Jg},{Jm},{I}) ng={s.ng} nm={s.nm}: nullity(Lv) = {nullity} (diagnostic only)")
+            if s.ng > s.nm and I > 0:
+                rankC = np.linalg.matrix_rank(s.C)
+                dark = np.linalg.svd(s.C.T)[2][rankC:].conj().T   # ng x k, kernel of C^T
+                self.assertGreater(dark.shape[1], 0)
+                for k in range(dark.shape[1]):
+                    psi = dark[:, k]
+                    rho = np.zeros((d, d), complex)
+                    rho[:s.ng, :s.ng] = np.outer(psi, psi.conj())
+                    res = float(np.linalg.norm(Lv @ rho.ravel(order="F")))
+                    self.assertLess(res, 1e-8, f"({Jg},{Jm},{I}) dark state {k}: residual {res:.2e}")
 
     def test_dynamics_converge_toward_stationary_Pm(self):
         # propagate the physical initial state rho0 under Lv for a few decay times; Pm(t)
