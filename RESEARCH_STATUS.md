@@ -3,7 +3,10 @@
 **Date:** 2027-01-01. **W3 baseline:** commit `5018ed2` (issues #34–#42 closed). **W2 HEAD at writing:**
 `cb85d29` (+ `95ad23e`). A W2 isotope-selectivity run (`atomic_isotope_selectivity.py`, 233U vs 235U on
 measured Gangrsky parameters) was **in progress on ATX** during this assessment and is NOT yet included;
-its results are pending, not assumed.
+its results are pending, not assumed. **Update (same day):** the Om50GHz variant has now completed with
+a **negative isotope-selectivity result** — S₂₃₅/₂₃₃ = 0.999 (Pm(U-235)=0.7298, Pm(U-233)=0.7309 at the
+²³⁵U-optimal RF area, τ=232 ns); OmA10 is still pending and `results_isotope_selectivity.json` is not yet
+committed. See §1 (W2) and §7.
 
 Method: this document only reads code, docs, saved JSONs, ledgers and references already in the repo.
 No model was run, no input changed, no issue closed. Unknowns are marked unknown.
@@ -32,6 +35,14 @@ No model was run, no input changed, no issue closed. Unknowns are marked unknown
   with decay, S ≈ 2.5 (Ω/2π=50 GHz, 10 MHz RF) — `w2/results_atomic_U235.json`, script `w2/atomic_u235.py`.
   Earlier wrong-assignment results (371.28 MHz = U-233; −68.3457 MHz = ⁵K₅) are **withdrawn**
   (LIT-006/LIT-011 SUPERSEDED; issues #24/#27/#30 closed on the primary PDF transcription).
+- **Isotope selectivity (²³³U vs ²³⁵U, measured Gangrsky A/B, τ=232 ns):** at the Om50GHz variant's
+  ²³⁵U-optimal RF area, Pm(U-235)=0.7298 vs Pm(U-233)=0.7309 → **S₂₃₅/₂₃₃ = 0.999** — no significant
+  isotope selectivity in this tested variant. **Scope:** this bounds only the Om50GHz variant of W2
+  (same optical/RF sequence, measured constants, decay at τ=232 ns); it does NOT rule out other
+  variants/parameters, other mechanisms, or the W2 concept in general. **Two different "S" values
+  circulate — not a contradiction:** S≈2.5 in `results_atomic_U235.json` is the *spin contrast*
+  Pm(I>0)/Pm(I=0) within ²³⁵U; S=0.999 is the *isotope contrast* Pm(²³⁵U)/Pm(²³³U) at the same τ.
+  Cross-check: Pm(U-235)=0.7298 ≈ Pm(I>0)=0.729849 of the atomic run — consistent.
 
 ### W3 (cw broadband CPT dark-state pumping) — `w3/`, frozen at `5018ed2`
 - For ng > nm (Jg > Jm), I > 0 is pumped into dark states: Pm(I>0) ~ 1e-10, Pm(I=0) = 0.5 →
@@ -115,9 +126,10 @@ the code, not the physics.
 **Does there exist a real atomic/molecular level with simultaneously (a) measured hyperfine
 constants, (b) a strong optical g→m line with known absolute strength, and (c) τ_m ≫ t_RF
 (at achievable RF frequency) — i.e. can the W2 requirement ledger be closed with measurements
-rather than assumptions?** The pending isotope-selectivity run (233U vs 235U on measured
-Gangrsky constants) directly informs this: it tests whether the measured hyperfine *contrast*
-between isotopes survives decay at the realistic τ = 232 ns. Until (a)–(c) hold for one carrier,
+rather than assumptions?** The isotope-selectivity run (233U vs 235U on measured
+Gangrsky constants) directly informs this: at Om50GHz it gives **S₂₃₅/₂₃₃ = 0.999**, i.e. the measured
+hyperfine *contrast* between ²³³U and ²³⁵U does **not** survive into selectivity in that variant at the
+realistic τ = 232 ns; OmA10 pending. Until (a)–(c) hold for one carrier,
 all S/xp numbers remain model-internal.
 
 ---
@@ -129,7 +141,7 @@ all S/xp numbers remain model-internal.
 | `w2/results_w2.json` | HISTORICAL F-only scalar | kept for history |
 | `w2/results_w2_fullM.json` | CURRENT full-M abstract model outputs | audit PASS at `619c3c2` |
 | `w2/results_atomic_U235.json` | atomic-U on measured A/B, τ=232 ns | current; S≈2.5 at 50 GHz/10 MHz RF |
-| `w2/results_isotope_selectivity.json` | 233U/235U contrast | **PENDING — run in progress on ATX, not yet committed** |
+| `w2/results_isotope_selectivity.json` | 233U/235U contrast | **Om50GHz DONE: S=0.999 (negative); OmA10 pending — JSON not yet committed** |
 | `w2/results_test_w2.json`, `w2/lifetime_validation/benchmark_results.json` | test/benchmark evidence | PASS |
 | `w3/results_w3.json` | W3 model output, demo inputs | frozen at `5018ed2`, validator PASS |
 | `w2/lifetime_validation/EVIDENCE_LEDGER.csv` | literature/assumption ledger | validated; LIT-006/011/012 superseded rows kept |
