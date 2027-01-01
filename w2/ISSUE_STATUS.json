@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after opening #48 (W3 vectorization + diagnostics)",
+ "generated": "via gh issue list after closing #48 (W3 vectorization+diagnostics delivered)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -48,6 +48,6 @@
   "45": "CLOSED",
   "46": "CLOSED",
   "47": "CLOSED",
-  "48": "OPEN"
+  "48": "CLOSED"
  }
 }
