@@ -157,6 +157,15 @@ all S/xp numbers remain model-internal.
 
 ---
 
+## Stage 5 — isotope phenomena map
+
+See **`ISOTOPE_PHENOMENA.md`** (issue #47): all isotope-specific facts split into
+LITERATURE (ledger IDs, U I vs U III ion stage kept separate), MODEL (per variant, with commit
+and #43/#45/#46 caveats — incl. sel7 S=0.999/1.174), and MISSING. Reading rules: only literature
+rows are physical data; model numbers always carry variant+commit+caveat; cross-variant agreement
+corroborates code, not physics (shared `sim2605` assumptions); device-level details stay under
+the EU 2021/821 gate.
+
 ## Appendix: inventory of evidence artifacts
 
 | Artifact | Class | Status |
