@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after opening #46 (W3 independent assessment)",
+ "generated": "via gh issue list after closing #46 (W3 assessment delivered)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -46,6 +46,6 @@
   "43": "OPEN",
   "44": "CLOSED",
   "45": "CLOSED",
-  "46": "OPEN"
+  "46": "CLOSED"
  }
 }
