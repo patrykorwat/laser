@@ -1,4 +1,4 @@
-# RESEARCH_STATUS.md — W2 + W3 scientific assessment (read-only; no simulations run)
+# RESEARCH_STATUS.md — W1 + W2 + W3 scientific assessment (stages 1–5; read-only audits, no simulations run)
 
 **Date:** 2027-01-01. **W3 baseline:** commit `5018ed2` (issues #34–#42 closed).
 **Update 2027-01-01 ~14:50 CET:** the isotope-selectivity run (`sel7`) **finished** —
@@ -20,22 +20,23 @@ No model was run, no input changed, no issue closed. Unknowns are marked unknown
 > F-basis (6j) coupling matrix (the two representations differ mathematically). No RF carrier,
 > no time dependence, no RF rotating-frame detuning term in either. (The full-M term is
 > unit-RMS-normalized: a mathematical operator, not a calibrated field amplitude.)
-> **Consequence: every W2 number below (including S≈2.5 and the pending S≈0.999) is a solution of
+> **Consequence: every W2 number below (including S≈2.5 and the sel7 S≈0.999/1.174) is a solution of
 > the time-independent RF-coupling model — NOT of a resonant RF drive.** Note the A/B distinction:
 > the RF coupling matrix itself does not depend on A/B, but `H_f` does, so the full evolution is
 > not necessarily insensitive to A/B (S≈0.999 is consistent with weak A/B dependence of the coupling,
 > not a proof of it). The results are kept and are
 > numerically valid for that Hamiltonian, but they must not be cited as physical evidence for
 > the resonant-RF mechanism. The I=0 dark-channel identity (Pm(I=0)=0) remains exact within the
-> model. W3 (separate CPT model) is unaffected by this specific issue; W1 needs a separate review.
+> model. W3 (separate CPT model) is unaffected by this specific issue; W1 was audited independently (#45, `w1/MODEL_VS_DOCS_AUDIT.md`) and shows no analogous RF-carrier issue.
 
 ---
 
 ## 1. What the computations already show
 
 ### W2 (RF-assisted π–RF–π, same phase) — `w2/`
-- **Algebraic anchor (model-independent):** for I=0 the RF operator is identically zero, so
-  U_RF = 1 and two same-phase π pulses give Pm(I=0) = 0 **exactly**, for any RF parameters.
+- **Algebraic anchor (model-level identity, exact at zero detuning δ=0):** for I=0 the RF operator
+  is identically zero, so U_RF = 1 and two same-phase π pulses give Pm(I=0) = 0 **exactly** for any
+  RF parameters at δ=0 (with Doppler δ≠0 the residual is ~(δ/Ω)², ~1.7e-5 at 300 K).
   Verified numerically to 0.0 in both scalar and full-M models — `w2/test_w2.py`,
   `w2/results_w2_fullM.json`, `w2/THEORY.md` §2. This is a mathematical identity, not a measurement.
 - **Full-M unitary selectivity on abstract systems:** Pm(I>0) = 0.74–0.95 at Ω/2π = 50 GHz
@@ -152,7 +153,9 @@ constants, (b) a strong optical g→m line with known absolute strength, and (c)
 rather than assumptions?** The isotope-selectivity run (233U vs 235U on measured
 Gangrsky constants) directly informs this: at Om50GHz it gives **S₂₃₅/₂₃₃ = 0.999**, i.e. the measured
 hyperfine *contrast* between ²³³U and ²³⁵U does **not** survive into selectivity in that variant at the
-realistic τ = 232 ns; OmA10 pending. Until (a)–(c) hold for one carrier,
+realistic τ = 232 ns. OmA10 gives **S₂₃₅/₂₃₃ = 1.174** — a 17% model-level ratio contrast, not
+  evidence of physical selectivity and not assessed for significance (no uncertainty attached).
+  Until (a)–(c) hold for one carrier,
 all S/xp numbers remain model-internal.
 
 ---

@@ -18,7 +18,7 @@ assumption inputs), **MISSING/UNKNOWN** (no source). Sources: ledger claim IDs; 
 | U-233 ⁵L₆ A / B | 131.33(10) / 3074.3(4.8) MHz | LIT-019, Gangrsky 1997 |
 | U-233 ⁷M₇ A / B | +371.28(13) / 1980.1(6.1) MHz | LIT-018, Gangrsky 1997 (ratio −2.1790(10) cross-checked) |
 | U I ⁷M₇ ~16900 cm⁻¹ radiative lifetime | 232 ± 25 ns | LIT-016, Ramanujam PRL 39, 1192 (1977) |
-| U III isotope shifts ²³⁸U–²³⁵U (591.313 / 586.045 / 610.497 nm) | 921(3) / 417 / 392 mK(?) | LIT-009/020/021, JOSA B 6, 2289 (1989) — **U III ion, NOT U I** (#26: never mix ionization stages) |
+| U III isotope shifts ²³⁸U–²³⁵U: 591.313 nm / 586.045 nm / 610.497 nm | 921(3) / 417(6) / 392(12) mK (= 27.61(9) / 12.50(18) / 11.75(36) GHz total; normalized 9.20(3) / 4.17(6) / 3.92(12) GHz per unit ΔA; MS+FS not decomposed) | LIT-009/020/021, JOSA B 6, 2289 (1989) — **U III ion, NOT U I** (#26: never mix ionization stages) |
 | U I high-lying lifetimes | various ns | LIT-002/003/004/010 (NIST ASD, Appl. Phys. B 109 (2013)) |
 | FeH A(⁵⁷Fe) ≈ −136 MHz (QC computation), τ≈17 ns (TDA) | COMPUTATION, not measurement | CALC-001, `w1/mol_pipeline.py` |
 
@@ -32,7 +32,7 @@ Withdrawn/misassigned values kept as history only: LIT-006 (371.28 MHz ≠ U-235
 | W1 ps broadband 2π | single pulse, F-only vs full-M | F-only Pm(I>0)=0.43–0.65, xp≈99.36% — **refuted at full-M** (impulsive: nuclear spin spectator, zero selectivity) | `w1/results_fullM.json`; audit #45 |
 | W1 ns hyperfine-resolved | 2π with H_hfs during pulse, stretched σ⁺ | selectivity survives; xp baseline 58.8% @τ=1 µs, collapses at 300 K Doppler/collisions/polarization impurity (one-at-a-time budget, not an upper bound) | `w1/results_robust.json`, `results_cooling.json`; #45 |
 | W2 (time-independent RF coupling — #43) | π–RF–π same phase | abstract: Pm(I>0)=0.74–0.95, Pm(I=0)=0 exact (δ=0); atomic-U measured A/B: S≈2.5 @50 GHz/10 MHz RF, τ=232 ns | `w2/results_w2_fullM.json`, `results_atomic_U235.json`; #43/#44 |
-| W2 isotope selectivity (sel7) | same W2 sequence, ²³⁵U vs ²³³U measured A/B | **S₂₃₅/₂₃₃ = 0.999 (Om50GHz), 1.174 (OmA10)** at U235-optimal point — no isotope selectivity in this model | `w2/results_isotope_selectivity.json` (executed `cb85d29`); #43 caveat applies |
+| W2 isotope selectivity (sel7) | same W2 sequence, ²³⁵U vs ²³³U measured A/B | **S₂₃₅/₂₃₃ = 0.999 (Om50GHz) — indistinguishable from 1; 1.174 (OmA10) — a 17% model-level ratio contrast** at the U235-optimal point; neither is evidence of physical selectivity, and no significance is claimed (no uncertainty attached) | `w2/results_isotope_selectivity.json` (executed `cb85d29`); #43 caveat applies |
 | W3 cw CPT steady state | dark states for ng>nm | Pm(I>0)~1e-10 (numerical floor), S_ss~10⁹–10¹¹ | `w3/results_w3.json`; #46 — mechanism-level only |
 
 ## 3. Missing / unknown (no source — do not invent)
@@ -47,6 +47,10 @@ Withdrawn/misassigned values kept as history only: LIT-006 (371.28 MHz ≠ U-235
 
 1. Only §1 rows may be quoted as physical data, with their ledger ID and ion stage (U I vs U III).
 2. §2 numbers must carry their variant, commit, and model caveat (#43 for W2, F-only/full-M split for W1, steady-state for W3).
-3. W1/W2/W3 share `sim2605` machinery and abstract-system assumptions — cross-variant agreement
-   corroborates code, not physics.
+3. Shared code is only partial: the F-only paths (W1 `rf_assisted`-era scalars, W2 `rf_assisted.py`,
+   all of W3) use `sim2605/sim.py`; the full-M W1 (`w1/full_M_model.py`) and full-M W2
+   (`w2/robustness_w2.py`) are **separate implementations** with their own Hamiltonians. Shared
+   assumptions (abstract systems, normalized couplings, |c|² branching) still mean cross-variant
+   agreement corroborates the code, not the physics — but the shared-code claim must not be
+   overstated across different implementations.
 4. Device-level parameters stay under the EU 2021/821 export-control gate (`w2/TECHNICAL_FEASIBILITY.md` policy; `w1/DEVICE_BUILD.md` not for public release without review).

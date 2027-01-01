@@ -37,8 +37,10 @@ Inputs are demonstration values: Ω/2π = 50 GHz, Γ = 10⁻³/ns (τ = 1 µs), 
   (Γ ≳ kHz–MHz); the separation step must act within τ_m — none of this is modeled.
 - Isotope selectivity is **not** what W3 computes: the contrast is I=0 vs I>0 dark states; an
   isotope shift would enter only as a detuning of the drive, which is not scanned here — unknown.
-- Shared machinery with W1/W2 (`sim2605`, abstract systems, normalized couplings): agreement
-  between variants would corroborate the code, not the physics (shared assumptions).
+- W3 uses the `sim2605` F-basis machinery directly; the full-M W1 (`w1/full_M_model.py`) and full-M W2
+  (`w2/robustness_w2.py`) are separate implementations — shared *assumptions* (abstract systems,
+  normalized couplings), not shared code, across variants; agreement would corroborate the
+  assumptions' consequences, not the physics.
 
 ## 4. Reproducibility status
 
@@ -47,16 +49,31 @@ Inputs are demonstration values: Ω/2π = 50 GHz, Γ = 10⁻³/ns (τ = 1 µs), 
 - FAST audit (ATX, `daae1f9`): PASS incl. W3 checks. FULL re-run happens only at frozen
   milestones; W3 model is never run in CI.
 
-## 5. Verdict
+## 5. Solver and steady-state uniqueness — not yet validated (important caveat)
 
-W3 is a **correctly computed, well-documented steady-state model result**: CPT dark-state
-suppression of I>0 for ng>nm is real within the model and numerically confirmed. It is **not**
+`steady_state()` solves the Liouvillian system `Lv·vec(ρ)=0` plus one trace row via
+`np.linalg.lstsq` **without an initial state**. When dark states exist (ng > nm, I > 0), the
+stationary subspace can be multidimensional: any density matrix supported on the dark invariant
+subspace is stationary, and `lstsq` returns the *minimum-norm* solution among those satisfying the
+constraints — it does not by itself prove that time evolution from the physical initial state
+converges to that particular solution. Separately, the current test suite (`test_w3.py`, 17 tests)
+and validator (`check_results.py`) cover import safety, schema, and S_ss-vs-populations consistency,
+but **not**: the residual ‖L(ρ)‖, positive-semidefiniteness of ρ, uniqueness of the stationary
+solution, or convergence of the dynamics to it. So "Pm(I>0) ≈ 1e-10" is a property of the computed
+stationary point, not yet a demonstrated dynamical attractor.
+
+## 6. Verdict
+
+W3 is a **well-documented steady-state model computation**: the CPT dark-state mechanism for ng>nm
+is mathematically real (kernel of Cᵀ) and the computed stationary point shows Pm(I>0) at the
+numerical floor. What is *not yet shown*: that the dynamics converge to that point, and anything
+about a physical system. It is **not**
 evidence about any physical system or about isotope separation feasibility: no carrier, no
 absolute strengths, no branching, no time-dependent/separation dynamics. Its value is as a
 mechanism-level model output, exactly as `README.md` ("show / do not show") and
 `LIMITATIONS.md` state.
 
-## 6. What would change the verdict (evidence gaps, no instructions)
+## 7. What would change the verdict (evidence gaps, no instructions)
 
 - a real transition with measured hyperfine constants and absolute strength for a ng>nm system;
 - measured branching ratios and a measured τ_m for the m state;
