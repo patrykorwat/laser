@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after closing #48 (W3 vectorization+diagnostics delivered)",
+ "generated": "synced with GitHub tracker in Krok-0 commit (after #29 CLOSED and creation of #49-#56; splits: #49 FIX + #56 data-blocker, #50 data + #53 fix, #51 fix + #54 data-blocker, #52 data + #55 fix). Policy: ISSUE_POLICY.md",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -29,7 +29,7 @@
   "26": "OPEN",
   "27": "CLOSED",
   "28": "OPEN",
-  "29": "OPEN",
+  "29": "CLOSED",
   "30": "CLOSED",
   "31": "CLOSED",
   "32": "CLOSED",
@@ -48,6 +48,14 @@
   "45": "CLOSED",
   "46": "CLOSED",
   "47": "CLOSED",
-  "48": "CLOSED"
+  "48": "CLOSED",
+  "49": "OPEN",
+  "50": "OPEN",
+  "51": "OPEN",
+  "52": "OPEN",
+  "53": "OPEN",
+  "54": "OPEN",
+  "55": "OPEN",
+  "56": "OPEN"
  }
 }

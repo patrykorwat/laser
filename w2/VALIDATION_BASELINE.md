@@ -33,6 +33,6 @@ no resonant carrier in code; same in `rf_assisted.py`). Provenance classes descr
 ## Known open items (tracked as GitHub issues)
 
 - #3 (P0) CLOSED: run_full_lindblad() covers decay in all three segments (results_w2_fullM.json -> decay_all_segments); RF-only scope of W2.run documented in robustness_w2.py docstring.
-- #6 (P1) OPEN: literature review (`lifetime_validation/LITERATURE_REVIEW.md`, `EVIDENCE_LEDGER.csv`) found no candidate with all W2 requirements; 17.2 ns = FeH TDA computation, 1 µs = model assumption. Atomic-U candidate (7M7 16900 cm-1) identified but not validated (#24 closed #25 open #26 open #27 closed #28 open #29 open #30 closed).
+- #6 (P1) OPEN: literature review (`lifetime_validation/LITERATURE_REVIEW.md`, `EVIDENCE_LEDGER.csv`) found no candidate with all W2 requirements; 17.2 ns = FeH TDA computation, 1 µs = model assumption. Atomic-U candidate (7M7 16900 cm-1) identified but not validated (#24 closed #25 open #26 open #27 closed #28 open #29 closed #30 closed).
 
 Any published number must cite the commit and the class above.
