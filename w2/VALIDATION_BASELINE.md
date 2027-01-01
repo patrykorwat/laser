@@ -14,6 +14,12 @@
 - Environment: Python 3.14.4, numpy==2.4.5, scipy==1.16.3 (darwin-arm64).
 - Reproducibility audit of the frozen SHA: PASS (see `reproducibility/last_audit_manifest.json`).
 
+## Model-status caveat (issue #43)
+
+All W2 artifacts below are outputs of the **static transverse-field (I_x) RF model**
+(time-independent RF Hamiltonian; no resonant carrier in code). Provenance classes describe
+*which model produced the numbers*, not physical validation of a resonant RF mechanism.
+
 ## Result provenance classes (never mix)
 
 | Class | Files | Meaning |

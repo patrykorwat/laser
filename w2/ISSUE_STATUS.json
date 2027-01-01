@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after closing W3 issues #34-#42 (commit 5018ed2)",
+ "generated": "via gh issue list after opening #43 (W2 static-RF model status)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -42,6 +42,7 @@
   "39": "CLOSED",
   "40": "CLOSED",
   "41": "CLOSED",
-  "42": "CLOSED"
+  "42": "CLOSED",
+  "43": "OPEN"
  }
 }

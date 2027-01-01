@@ -66,6 +66,12 @@ The unitary and decay branches now use the **same Hamiltonian during RF** (H_hfs
   RF operator is off-diagonal (I_x), unitarity 1.8e-15, decay segment trace/Hermiticity/PSD
   (2.6e-16 / 2.3e-16 / −2e-9), regression vs `results_w2_fullM.json`.
 
+> **MODEL STATUS (issue #43):** all W2 results in this folder are outputs of the **static
+> transverse-field (I_x) RF model** (time-independent H in both unitary and Lindblad
+> branches — see `THEORY.md` model-status note). They are valid for that Hamiltonian but are
+> **not evidence for a resonant RF drive**; S/xp values must not be cited as confirming the
+> resonant mechanism. The I=0 dark channel (Pm(I=0)=0 exactly) holds within the model.
+
 **Bottom line:** with the corrected RF operator, W2's selectivity survives broadband pulses
 and 300 K Doppler in the full-M stretched model; the open requirements are a metastable
 m state with τ_m ≫ 50 ns RF pulse, and — as with W1 — a real carrier molecule (none

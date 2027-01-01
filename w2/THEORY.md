@@ -5,6 +5,16 @@ independent hypothesis. It deliberately does **not** import quantum numbers, lif
 transition strengths or purity targets from W1; where a number is shared it is listed
 as a model input, not as a result.
 
+> **MODEL STATUS (issue #43, 2027-01-01):** the RF segment in `robustness_w2.py` is
+> implemented as a **time-independent Hamiltonian** `H = ½Ω_RF·H_rf + H_f` with
+> `H_rf` = unit-rms `I_x` on the m-block, used identically in `expm()` (unitary) and in the
+> Lindblad RHS. There is no explicit RF carrier / time-dependent field / RF rotating-frame
+> detuning term. A resonant drive is representable as a static H only in a properly chosen
+> rotating frame with detuning terms — no such transformation is documented here. Therefore
+> **all numerical results are solutions of the static transverse-field (I_x) model**; they are
+> not evidence for a resonant-RF mechanism. The I=0 identity below remains exact *within this
+> model*. See issue #43 before interpreting any S/xp number physically.
+
 ## 1. Mechanism (definition)
 
 Sequence on an abstract atom/molecule with electronic angular momenta J_g (ground) and
