@@ -60,7 +60,7 @@ mass-shift coefficient, because dividing the total shift by ΔA does not decompo
 - **Theory basis:** H_hfs = A I·J + B·[3(I·J)² + …] / [2I(2I−1)J(2J−1)]; implemented in `sim2605/sim.py` (`hq()` for B). Standard, solid.
 - **Experimental evidence (MEASUREMENT):** Gangrsky et al., Z. Phys. D 42, 1–4 (1997) Table 1, transcribed from the primary PDF (#24/#30 closed): A/B for ²³⁵U, ²³³U in ⁵L°₆ and ⁷M₇ — LIT-013/014/015/017/018/019; ²³⁵U ⁷L₆ — LIT-022; Childs et al., Opt. Lett. 4, 35 (1979) — LIT-008/013; improved A for U II from Sci. Rep. 2024 (LIT-023). Wrong-assignment rows LIT-006/LIT-011 are WITHDRAWN (history only).
 - **Limitations:** measured for few levels of two isotopes only (#25 open); in W2/W3 models A/B are *inputs*, so model selectivity is not independent evidence for the physics.
-- **Open questions:** A/B for other U I levels on a g→m line; B coverage (#25); ²³³U/²³⁵U ratio consistency (checked: 371.28/−170.39 = −2.1785 vs published −2.1790(10)).
+- **Open questions:** A/B for other U I levels on a g→m line; B coverage (#25); ²³³U/²³⁵U ratio consistency (checked: 371.28/−170.39 = −2.1790, matching the published −2.1790(10) within input rounding).
 
 ### Class B — Mass shift (normal + specific), spin-independent
 

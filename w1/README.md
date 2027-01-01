@@ -9,7 +9,7 @@ single channel has c=1, so U = e^{−iπσx} = −I → Pm(I=0) = 0 exactly at a
 the 6j spread makes per-channel areas ≠ 2π → population trapped in m.
 
 > [!WARNING]
-> **Numbers below are F-only reduced-model results (superseded).** Full M-resolved model: Pm(I>0) ≈ Pm(I=0) for ps pulses (no selectivity); ns hyperfine-resolved 2π pulse with decay: xp ≲ 3% (τ_rad = 17 ns), ≲ 59% (τ = 1 µs) as an in-model upper bound; Doppler (σ_D ≥ 0.16 GHz) alone reduces it to ~1%. See [MODEL_VALIDITY_AUDIT.md](MODEL_VALIDITY_AUDIT.md).
+> **Numbers below are F-only reduced-model results (superseded).** Full M-resolved model: Pm(I>0) ≈ Pm(I=0) for ps pulses (no selectivity); ns hyperfine-resolved 2π pulse with decay: xp ≲ 3% (τ_rad = 17 ns), ≲ 59% (τ = 1 µs) at the unperturbed baseline point — a baseline value, **not an upper bound** (combined perturbations give 46.6–46.7%, see [VALIDATION.md](VALIDATION.md)); Doppler (σ_D ≥ 0.16 GHz) alone reduces it to ~1%. See [MODEL_VALIDITY_AUDIT.md](MODEL_VALIDITY_AUDIT.md).
 
 **F-only model numbers** (`results_single.json`, `results_separation.json`, `results_mol.json`):
 Pm(I>0) = 0.43–0.65 at 2π (0.5545 for ²³⁵U-like 4,5,7/2; flat for Ω/2π ≳ 5 GHz);
