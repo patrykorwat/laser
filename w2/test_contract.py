@@ -280,5 +280,77 @@ class TestLedgerBetaGuard(unittest.TestCase):
                 self.assertEqual(errs, [], (a_unit, t_unit))
 
 
+class TestSchemaEnumConsistency(unittest.TestCase):
+    """Review krok 7 pkt 1: validator schema must equal contract enums (single source)."""
+
+    def test_schema_enums_match_contract(self):
+        self.assertEqual(C.SCHEMA_ENUMS["rf_coupling_mode"], set(C.RF_MODES))
+        self.assertIn("static_transverse_coupling", C.SCHEMA_ENUMS["rf_coupling_mode"])
+        self.assertNotIn("static_transverse", C.SCHEMA_ENUMS["rf_coupling_mode"])
+        self.assertEqual(C.SCHEMA_ENUMS["b_state"], set(C.B_STATES))
+        self.assertEqual(C.SCHEMA_ENUMS["applicability"], set(C.APPLICABILITY))
+
+    def test_validator_uses_schema_enums(self):
+        src = open(os.path.join(HERE, "reproducibility", "check_results_consistency.py"),
+                   encoding="utf-8").read()
+        self.assertIn("_C.SCHEMA_ENUMS[\"rf_coupling_mode\"]", src)
+        self.assertNotIn('"static_transverse", "resonant_rwa"', src)
+
+
+class TestBetaGuardRecord(unittest.TestCase):
+    """Integration tests for the record-level guard used by check_results_consistency."""
+
+    def test_raw_numbers(self):
+        res, beta, u, why = C.beta_guard_record({"a_ki": 4.0e6, "tau_k": 232e-9})
+        self.assertIsNone(why)
+        self.assertGreater(beta, 0)
+
+    def test_object_with_uncertainty_uses_1sigma(self):
+        rec = {"a_ki": {"value": 4.5e6, "uncertainty": 2.25e6, "status": "measured"},
+               "tau_k": {"value": 232e-9, "uncertainty": 25e-9, "status": "measured"}}
+        res, beta, u, why = C.beta_guard_record(rec)
+        self.assertIsNone(why)
+        self.assertEqual(res, "WARN")              # beta=1.044, 1-sigma band -> WARN not FAIL
+        self.assertIsNotNone(u)
+
+    def test_unknown_status_skipped_with_reason(self):
+        rec = {"a_ki": {"value": None, "status": "unknown"}, "tau_k": 232e-9}
+        res, _, _, why = C.beta_guard_record(rec)
+        self.assertEqual(res, "skipped")
+        self.assertIn("unknown", why)
+
+    def test_no_keys_skipped(self):
+        res, _, _, why = C.beta_guard_record({"foo": 1})
+        self.assertEqual(res, None)
+        self.assertIn("no Aki/tau", why)
+
+
+class TestKUncertaintyValidation(unittest.TestCase):
+    """Review krok 7 pkt 3: K-path must reject bad uncertainties and use covariance."""
+
+    def test_negative_or_nan_u_raise(self):
+        t_rf = 50e-9
+        with self.assertRaises(ValueError):
+            C.tau_over_t_rf(1e-6, t_rf, u_tau_s=-1.0)
+        with self.assertRaises(ValueError):
+            C.tau_over_t_rf(1e-6, t_rf, u_tau_s=float("nan"))
+        with self.assertRaises(ValueError):
+            C.tau_over_t_rf(1e-6, t_rf, u_t_rf_s=-1e-12)
+        with self.assertRaises(ValueError):
+            C.tau_over_t_rf(1e-6, t_rf, u_t_rf_s=float("nan"))
+
+    def test_k_covariance_changes_u(self):
+        t_rf = 50e-9
+        tau = 150 * t_rf                            # v=150, K=100
+        u_tau, u_t = 10 * t_rf, 2 * t_rf
+        _, _, u0 = C.tau_over_t_rf(tau, t_rf, u_tau, u_t, cov_tau_t=0.0)
+        # Var(v) has -2*(tau/t^3)*cov: POSITIVE cov(tau,t) reduces u(v), negative raises it
+        _, _, up = C.tau_over_t_rf(tau, t_rf, u_tau, u_t, cov_tau_t=+5 * t_rf * t_rf)
+        _, _, un = C.tau_over_t_rf(tau, t_rf, u_tau, u_t, cov_tau_t=-5 * t_rf * t_rf)
+        self.assertLess(up, u0)
+        self.assertGreater(un, u0)
+        self.assertGreaterEqual(up, 0.0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

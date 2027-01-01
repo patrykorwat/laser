@@ -84,6 +84,11 @@ def tau_over_t_rf(tau_s, t_rf_s, u_tau_s=0.0, u_t_rf_s=0.0, k=K_DEFAULT,
     if u_tau_s is None or u_t_rf_s is None:
         # u unknown: never PASS; hard FAIL only if v < K
         return ("FAIL" if v < k else "conditional"), v, None
+    for uu, name in ((u_tau_s, "u_tau_s"), (u_t_rf_s, "u_t_rf_s")):
+        if isinstance(uu, float) and (math.isnan(uu) or uu < 0):
+            raise ValueError("%s must be >= 0 and not NaN" % name)
+    if isinstance(cov_tau_t, float) and math.isnan(cov_tau_t):
+        raise ValueError("cov_tau_t is NaN")
     u = _u_v(tau_s, u_tau_s, t_rf_s, u_t_rf_s, cov_tau_t)
     if v - u >= k:
         verdict = "PASS"
@@ -272,6 +277,49 @@ def aggregate_applicability(statuses):
     if s & {"conditional", "unknown", "INCONCLUSIVE", "indeterminate"}:
         return "conditional"
     return "applicable"
+
+
+SCHEMA_ENUMS = {
+    "assumption": {"measured", "scan", "model", "unknown"},
+    "convention": {"air", "vacuum", "n/a"},
+    "b_state": set(B_STATES),
+    "rf_coupling_mode": set(RF_MODES),
+    "applicability": set(APPLICABILITY),
+    "closed_cycle": {True, False},
+}
+
+
+def _num(x):
+    """Accept a raw number or a {"value","uncertainty","status"} object.
+    Returns (value, uncertainty); unknown/stable/None-value -> (None, None)."""
+    if isinstance(x, dict):
+        if x.get("status") in ("unknown", "stable") or x.get("value") is None:
+            return None, None
+        return x.get("value"), x.get("uncertainty")
+    return x, None
+
+
+def beta_guard_record(rec):
+    """(h.v) Apply the beta guard to ONE record dict (used by check_results_consistency).
+    Accepts raw numbers or {value, uncertainty, status} objects; covariance via
+    "cov_A_tau". Returns (result, beta, u_beta, skipped_reason)."""
+    if not isinstance(rec, dict):
+        return None, None, None, "not a dict"
+    a_raw = rec.get("a_ki", rec.get("Aki", rec.get("aki")))
+    t_raw = rec.get("tau_k", rec.get("tau_total", rec.get("tau")))
+    if a_raw is None and t_raw is None:
+        return None, None, None, "no Aki/tau keys"
+    a, ua = _num(a_raw)
+    t, ut = _num(t_raw)
+    if a_raw is not None and a is None:
+        return "skipped", None, None, "Aki status unknown/stable/non-numeric"
+    if t_raw is not None and t is None:
+        return "skipped", None, None, "tau status unknown/stable/non-numeric"
+    if a is None or t is None:
+        return "skipped", None, None, "missing Aki or tau value"
+    cov = rec.get("cov_A_tau", 0.0) or 0.0
+    res, beta, u = beta_guard(a, t, ua, ut, cov)
+    return res, beta, u, None
 
 
 def scan_forbidden_patterns(text):

@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 W2 = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.abspath(W2))
 from pipeline_utils import check_variant_alignment
+import contract as _C
 RTOL_ROUND = 2e-5
 
 
@@ -78,13 +79,13 @@ for tag, d in (fm.get("decay_all_segments") or {}).items():
 def check_contract_schema(tag, rec):
     if not isinstance(rec, dict):
         return
-    for key, allowed in (("assumption", {"measured", "scan", "model", "unknown"}),
+    for key, allowed in (("assumption", _C.SCHEMA_ENUMS["assumption"]),
                          ("source", None),  # LIT-\d{3} | "scan" | "unknown"
-                         ("convention", {"air", "vacuum", "n/a"}),
-                         ("b_state", {"measured_nonzero", "measured_zero", "unknown"}),
-                         ("rf_coupling_mode", {"static_transverse", "resonant_rwa"}),
-                         ("applicability", {"applicable", "conditional", "invalid"}),
-                         ("closed_cycle", {True, False})):
+                         ("convention", _C.SCHEMA_ENUMS["convention"]),
+                         ("b_state", _C.SCHEMA_ENUMS["b_state"]),
+                         ("rf_coupling_mode", _C.SCHEMA_ENUMS["rf_coupling_mode"]),
+                         ("applicability", _C.SCHEMA_ENUMS["applicability"]),
+                         ("closed_cycle", _C.SCHEMA_ENUMS["closed_cycle"])):
         if key not in rec:
             continue
         v = rec[key]
@@ -127,28 +128,30 @@ walk_records(fm, "results_w2_fullM.json")
 # Finds records carrying both an Aki-like and a tau-like key and applies
 # contract.beta_guard; records with tau_total & tau_rad get tau_total_le_tau_rad
 # (1-sigma Delta/u(Delta) rule). Prints the checked-pair count (0 = none present).
-import sys as _sys
-_sys.path.insert(0, W2)
-import contract as _C
-
 beta_pairs = 0
+beta_skipped = []
 
 
 def check_beta_in_record(tag, rec):
     global beta_pairs
     if not isinstance(rec, dict):
         return
-    a = rec.get("a_ki", rec.get("Aki", rec.get("aki")))
-    t = rec.get("tau_k", rec.get("tau_total", rec.get("tau")))
-    if a is not None and t is not None and isinstance(a, (int, float)) and isinstance(t, (int, float)):
-        beta_pairs += 1
-        res, beta, _ = _C.beta_guard(a, t)
-        if res == "FAIL":
-            errs.append(f"{tag}: beta guard FAIL: Aki*tau = {beta:.4g} > 1")
+    # unified record-level guard: raw numbers or {value, uncertainty, status} objects,
+    # uncertainties and covariance propagated (1-sigma rule of the #43 contract)
+    if any(k in rec for k in ("a_ki", "Aki", "aki", "tau_k", "tau_total", "tau")):
+        res, beta, u, why = _C.beta_guard_record(rec)
+        if why:
+            beta_skipped.append(f"{tag}: {why}")
+        else:
+            beta_pairs += 1
+            if res == "FAIL":
+                errs.append(f"{tag}: beta guard FAIL: Aki*tau = {beta:.4g} > 1 beyond 1 sigma")
     tt, tr = rec.get("tau_total"), rec.get("tau_rad")
-    if isinstance(tt, (int, float)) and isinstance(tr, (int, float)):
+    ttv, ttu = _C._num(tt)
+    trv, tru = _C._num(tr)
+    if isinstance(ttv, (int, float)) and isinstance(trv, (int, float)):
         beta_pairs += 1
-        res = _C.tau_total_le_tau_rad(tt, rec.get("u_tau_total"), tr, rec.get("u_tau_rad"))
+        res = _C.tau_total_le_tau_rad(ttv, ttu, trv, tru, rec.get("cov_tau", 0.0) or 0.0)
         if res == "FAIL":
             errs.append(f"{tag}: tau_total > tau_rad beyond 1 sigma")
 
@@ -167,7 +170,12 @@ walk_beta(au, "results_atomic_U235.json")
 if iso is not None:
     walk_beta(iso, "results_isotope_selectivity.json")
 walk_beta(fm, "results_w2_fullM.json")
-print(f"beta_guard(results): {beta_pairs} pairs checked")
+# 0 pairs = quarantine #56 active (no Aki LIT-* rows): informational, NOT a physical PASS
+print(f"beta_guard(results): {beta_pairs} pairs checked, {len(beta_skipped)} records skipped"
+      + (" (0 pairs = quarantine #56 active, no Aki data — informational, not a physical PASS)"
+         if beta_pairs == 0 else ""))
+for s in beta_skipped:
+    print(f"beta_guard skipped: {s}")
 
 if errs:
     print(f"RESULTS CONSISTENCY: FAIL ({len(errs)} problems in {checked} cases)")

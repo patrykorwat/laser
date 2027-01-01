@@ -84,6 +84,8 @@ for s in $SCRIPTS; do
   meas="$(grep '^MEASURED' "$NEW/w2/${s//\//_}.log" | tail -1)"
   wall="$(echo "$meas" | sed -n 's/.*wall=\([0-9.]*\).*/\1/p')"; cpu="$(echo "$meas" | sed -n 's/.*cpu=\([0-9.]*\).*/\1/p')"
   echo "$s $st ${wall:-0} ${cpu:-0}" >> "$STATUSFILE"
+  # durable per-script evidence in the MAIN log: beta-guard counters + unittest summaries
+  grep -E 'beta_guard|Ran [0-9]+ tests|VALIDATION: (PASS|FAIL)|CONSISTENCY: (PASS|FAIL)|ALL: (PASS|FAIL)|selftest' "$NEW/w2/${s//\//_}.log" 2>/dev/null | sed "s|^|[$s] |"
 done
 TOTAL=$(( $(date +%s) - T0 ))
 HOST_METRICS_END="$(cat /proc/loadavg 2>/dev/null || echo 'n/a') | nproc=$(nproc 2>/dev/null || echo '?') | cgroup_cpu_max=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo 'n/a')"
