@@ -1,5 +1,5 @@
 {
- "generated": "via gh issue list after closing #44 (audit delivered in 00be5c2)",
+ "generated": "via gh issue list after opening #45 (W1 independent audit)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -44,6 +44,7 @@
   "41": "CLOSED",
   "42": "CLOSED",
   "43": "OPEN",
-  "44": "CLOSED"
+  "44": "CLOSED",
+  "45": "OPEN"
  }
 }
