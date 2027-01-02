@@ -260,5 +260,36 @@ class TestTauCoverageAllDecayPaths53(unittest.TestCase):
         self.assertEqual(C.validate_schema_record({"note": "old record without keys"}), [])         # backward compat
 
 
+class TestClosedCycleFlags55(unittest.TestCase):
+    """#55: closed-cycle assumption exported explicitly (flag in artifacts + docs);
+    closed_cycle=true + eta_loss="unknown" => applicability=conditional until #52."""
+
+    def test_model_assumption_flags(self):
+        import contract as C
+        f = C.model_assumption_flags()
+        self.assertEqual(f["closed_cycle"], True)
+        self.assertEqual(f["eta_loss"], "unknown")
+        self.assertEqual(f["applicability"], "conditional")
+        self.assertEqual(C.validate_schema_record(f), [])          # schema-valid
+
+    def test_export_torus_carries_flags(self):
+        import atomic_u235 as au
+        import atomic_isotope_selectivity as ais
+        p1 = au.build_params()
+        p2 = ais.build_params()
+        for p in (p1, p2):
+            self.assertEqual(p["closed_cycle"], True)
+            self.assertEqual(p["eta_loss"], "unknown")
+            self.assertEqual(p["applicability"], "conditional")
+
+    def test_closed_cycle_true_is_not_proof_of_zero_loss(self):
+        # invariant per contract: the flag alone must not upgrade applicability
+        import contract as C
+        f = C.model_assumption_flags()
+        self.assertNotEqual(f["applicability"], "applicable")
+        agg = C.aggregate_applicability([f["applicability"], "valid"])
+        self.assertEqual(agg, "conditional")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

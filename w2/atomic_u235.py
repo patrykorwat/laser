@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
 sys.path.insert(0, HERE)
 os.chdir(HERE)
 import robustness_w2 as rw
+import contract
 from pipeline_utils import safe_dump_json
 
 AgU = -0.060559                    # GHz, LIT-013 MEASUREMENT
@@ -77,7 +78,8 @@ def build_params():
             "tau_ns": TAU, "tau_source": "LIT-016 PRL 39 1192 MEASUREMENT",
             "tau": {"value": TAU * 1e-9, "uncertainty": 25e-9, "status": "measured"},
             "b_state_ground": rw.b_state_of(BgU), "b_state_excited": rw.b_state_of(BmU),
-            **LINE_PROVENANCE}
+            **LINE_PROVENANCE,
+            **contract.model_assumption_flags()}
 
 
 if __name__ == "__main__":

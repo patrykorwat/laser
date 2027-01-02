@@ -240,6 +240,10 @@ if __name__ == "__main__":
     except ValueError:
         Pool = get_context().Pool
     R = {}
+    # #55: explicit closed-cycle model assumption in the exported artifact
+    # (contract aneks v2.1 pkt 6 — closed_cycle=true + eta_loss="unknown" => conditional)
+    import contract as _contract
+    R["model_assumptions"] = _contract.model_assumption_flags()
     systems = [(4, 5, 3.5), (1, 2, 0.5), (2, 3, 2.5), (1, 2, 8.5), (4, 5, 0)]
     ras = [float(x) for x in np.linspace(0.2, 2 * np.pi, 16)]
     # (a) unitary full-M RF-area scan, broadband optical pi (Om/2pi = 50 GHz) and Om/A=10

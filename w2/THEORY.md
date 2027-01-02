@@ -145,3 +145,19 @@ states; optical pumping into the stretched state is assumed, not shown.
 - `robustness_w2.py` — full-M unitary + decay-during-RF + Doppler → `results_w2_fullM.json`
 - `test_w2.py` — analytic/unit test anchors → `results_test_w2.json`
 - `README.md` — overview and corrected numbers
+
+## Explicit model assumptions (issue #55, contract #43 aneks v2.1 pkt 6)
+
+- **Closed cycle:** the W2 Lindblad decay contains only the 3 m→g jump operators and no
+  loss channel. This is now an EXPLICIT model assumption, exported as
+  `closed_cycle: true` + `eta_loss: "unknown"` in results (`model_assumptions` block /
+  params), never an implicit consequence of incomplete data. `closed_cycle: true` is
+  NOT a verified fact of zero loss — per the #43 contract it forces
+  `applicability: "conditional"` until #52 (measured branching ratios) closes.
+- **eta_loss semantics:** fractional population lost OUTSIDE the modeled g↔m cycle per
+  full optical–RF–optical sequence in the considered process; `"unknown"` while #52 open.
+- **B states (#51):** `b_state_ground`/`b_state_excited` ∈ {measured_nonzero,
+  measured_zero, unknown}; unmeasured B is `unknown`, never silently `0.0`.
+- **τ metadata (#53):** every decay row carries a contract `tau` object
+  {value[s], uncertainty, status ∈ measured/scan/model/unknown/stable} + `tau_source`;
+  scanned τ (17.2 ns / 1 µs / 10⁶ µs) is `status: "scan"`, never a bare number.

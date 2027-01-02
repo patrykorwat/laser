@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(HERE))          # for pipeline_utils
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "w1"))
 os.chdir(HERE)
 import robustness_w2 as rw
+import contract
 from pipeline_utils import safe_dump_json, aggregate_scan, selectivity_rf_area
 from multiprocessing import get_context
 try:
@@ -57,7 +58,8 @@ def build_params():
         bstates[f"{iso}_b_state_excited"] = rw.b_state_of(pp.get("Bm"))
     return {**{f"{iso}_{k}": v for iso, pp in ISOTOPES.items() for k, v in pp.items()},
             **bstates,
-            "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"}
+            "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)",
+            **contract.model_assumption_flags()}
 
 
 if __name__ == "__main__":

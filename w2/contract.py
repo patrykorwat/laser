@@ -351,6 +351,19 @@ def beta_guard_record(rec):
     return res, beta, u, None
 
 
+def model_assumption_flags():
+    """#55 / contract aneks v2.1 pkt 6: the closed-cycle assumption exported EXPLICITLY.
+    closed_cycle=true is a MODEL ASSUMPTION, never proof of zero loss; combined with
+    eta_loss="unknown" it forces applicability=conditional until #52 closes.
+    eta_loss semantics (#55): fractional population lost OUTSIDE the modeled g<->m
+    cycle per full optical-RF-optical sequence in the considered process."""
+    return {"closed_cycle": True,
+            "eta_loss": "unknown",
+            "applicability": "conditional",
+            "assumption_note": "closed_cycle=true is a model assumption (#55), not a verified fact; "
+                               "forces applicability=conditional until #52 (branching data) closes"}
+
+
 def validate_schema_record(rec):
     """Contract schema validation for ONE record dict (moved here from
     check_results_consistency so it is directly unit-testable). Returns error list.
