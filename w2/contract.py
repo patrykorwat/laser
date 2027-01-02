@@ -163,20 +163,20 @@ def beta_guard(a_ki, tau_k, u_a=None, u_tau=None, cov=0.0):
     if a_ki < 0 or tau_k <= 0:
         raise ValueError("A_ki >= 0 and tau_k > 0 required")
     beta = a_ki * tau_k
+    # hardening (review krok 9/10): validate whatever is PRESENT, BEFORE the None branch —
+    # None = explicit "unknown", but it must not mask an invalid other input
+    if not isinstance(cov, (int, float)) or isinstance(cov, bool) or not math.isfinite(cov):
+        raise ValueError("cov must be a finite number")
+    for uu, name in ((u_a, "u_a"), (u_tau, "u_tau")):
+        if uu is not None and (not isinstance(uu, (int, float)) or isinstance(uu, bool)
+                               or not math.isfinite(uu) or uu < 0):
+            raise ValueError("%s must be a finite, non-negative number" % name)
     if u_a is None or u_tau is None:
         if beta > FLOAT_TOL:
             return "FAIL", beta, None
         if beta > 1.0:
             return "WARN_NO_UNCERTAINTY", beta, None
         return "unknown", beta, None
-    # hardening (review krok 9): uncertainties and covariance must be finite, >= 0;
-    # NaN/Inf must raise, never silently classify (NaN would yield PASS below)
-    for uu, name in ((u_a, "u_a"), (u_tau, "u_tau")):
-        if not isinstance(uu, (int, float)) or isinstance(uu, bool) \
-                or not math.isfinite(uu) or uu < 0:
-            raise ValueError("%s must be a finite, non-negative number" % name)
-    if not isinstance(cov, (int, float)) or isinstance(cov, bool) or not math.isfinite(cov):
-        raise ValueError("cov must be a finite number")
     if abs(cov) > u_a * u_tau:
         raise ValueError("Cauchy-Schwarz violation: |cov| > u_A*u_tau")
     var = (tau_k * u_a) ** 2 + (a_ki * u_tau) ** 2 + 2.0 * a_ki * tau_k * cov
@@ -310,7 +310,7 @@ def _num(x):
         v, u = x.get("value"), x.get("uncertainty")
         if _is_bad_number(v):
             return None, None
-        if u is not None and _is_bad_number(u):
+        if u is not None and (_is_bad_number(u) or u < 0):
             return v, None          # keep value; record-level detects the bad uncertainty
         return v, u
     if x is None or _is_bad_number(x):
@@ -336,6 +336,8 @@ def beta_guard_record(rec):
         return "skipped", None, None, "tau unknown/stable/NaN/Inf/non-numeric"
     if a is None or t is None:
         return "skipped", None, None, "missing Aki or tau value"
+    if a < 0 or t <= 0:
+        return "skipped", None, None, "non-physical value (A<0 or tau<=0)"
     # bad uncertainty on an otherwise valid value must skip, not reach beta_guard
     if (a_raw is not None and ua is None and isinstance(a_raw, dict) and a_raw.get("uncertainty") is not None) \
             or (t_raw is not None and ut is None and isinstance(t_raw, dict) and t_raw.get("uncertainty") is not None):

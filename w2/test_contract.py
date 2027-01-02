@@ -401,5 +401,46 @@ class TestBetaGuardHardening(unittest.TestCase):
         self.assertAlmostEqual(beta, 0.928, places=3)
 
 
+class TestBetaGuardBlockersK10(unittest.TestCase):
+    """Review krok 10: None must not mask invalid inputs; record-level negative
+    uncertainty -> skipped with reason (not exception)."""
+
+    def test_none_does_not_mask_bad_other_uncertainty(self):
+        with self.assertRaises(ValueError):
+            C.beta_guard(4.0e6, 232e-9, u_a=None, u_tau=float("nan"))
+        with self.assertRaises(ValueError):
+            C.beta_guard(4.0e6, 232e-9, u_a=float("nan"), u_tau=None)
+
+    def test_none_does_not_mask_bad_cov(self):
+        with self.assertRaises(ValueError):
+            C.beta_guard(4.0e6, 232e-9, u_a=None, u_tau=None, cov=float("nan"))
+        with self.assertRaises(ValueError):
+            C.beta_guard(4.0e6, 232e-9, u_a=1e5, u_tau=None, cov=float("inf"))
+
+    def test_both_none_still_unknown_path(self):
+        res, beta, u = C.beta_guard(4.0e6, 232e-9, u_a=None, u_tau=None)
+        self.assertEqual(res, "unknown")          # genuine unknown stays unknown
+        self.assertAlmostEqual(beta, 0.928, places=3)
+
+    def test_record_negative_uncertainty_skipped_not_raised(self):
+        rec = {"a_ki": {"value": 4.0e6, "uncertainty": -1.0, "status": "measured"},
+               "tau_k": {"value": 232e-9, "uncertainty": 25e-9, "status": "measured"}}
+        res, _, _, why = C.beta_guard_record(rec)
+        self.assertEqual(res, "skipped")
+        self.assertIn("uncertainty", why)
+
+    def test_record_negative_value_skipped(self):
+        res, _, _, why = C.beta_guard_record({"a_ki": 4.0e6, "tau_k": -232e-9})
+        self.assertEqual(res, "skipped")
+        self.assertIn("non-physical", why)
+
+    def test_positive_case_preserved(self):
+        rec = {"a_ki": {"value": 4.0e6, "uncertainty": 1e5, "status": "measured"},
+               "tau_k": {"value": 232e-9, "uncertainty": 25e-9, "status": "measured"}}
+        res, beta, _, why = C.beta_guard_record(rec)
+        self.assertEqual((res, why), ("PASS", None))
+        self.assertAlmostEqual(beta, 0.928, places=3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
