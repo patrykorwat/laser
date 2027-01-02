@@ -1,5 +1,5 @@
 {
- "generated": "Krok-0 sync + registry extension (blockers/children with class enums, enforced by validate_ledger.check_status_registry). Verified at 33ecca5. Policy: ISSUE_POLICY.md",
+ "generated": "Krok-0 sync + registry extension (blockers/children with class enums, enforced by validate_ledger.check_status_registry). Verified at 33ecca5. Policy: ISSUE_POLICY.md | #43 CLOSED per konsensus krok 10 (commit c78c948, diff attached in issue #43 closing comment)",
  "issues": {
   "1": "CLOSED",
   "2": "CLOSED",
@@ -43,7 +43,7 @@
   "40": "CLOSED",
   "41": "CLOSED",
   "42": "CLOSED",
-  "43": "OPEN",
+  "43": "CLOSED",
   "44": "CLOSED",
   "45": "CLOSED",
   "46": "CLOSED",
