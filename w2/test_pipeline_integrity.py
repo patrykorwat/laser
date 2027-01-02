@@ -178,5 +178,52 @@ class TestBStates51(unittest.TestCase):
         self.assertIn("unknown", C.SCHEMA_ENUMS["b_state"])
 
 
+class TestTauMetadata53(unittest.TestCase):
+    """#53: scanned tau must carry contract metadata — never a bare number."""
+
+    def test_tau_meta_scan(self):
+        import robustness_w2 as rw
+        m = rw.tau_meta(17.2)
+        self.assertEqual(m["tau"]["status"], "scan")
+        self.assertEqual(m["assumption"], "scan")
+        self.assertEqual(m["tau_source"], "scan")
+        self.assertAlmostEqual(m["tau"]["value"], 17.2e-9)
+
+    def test_tau_meta_measured(self):
+        import robustness_w2 as rw
+        m = rw.tau_meta(232.0, source="LIT-016")
+        self.assertEqual(m["tau"]["status"], "measured")
+        self.assertEqual(m["tau_source"], "LIT-016")
+
+    def test_export_torus_params(self):
+        # review krok 13 (nieblokujące): integration test on the REAL export path
+        import atomic_u235 as au
+        import atomic_isotope_selectivity as ais
+        import contract as C
+        p1 = au.build_params()
+        self.assertEqual(p1["b_state_ground"], "measured_nonzero")
+        self.assertEqual(p1["b_state_excited"], "measured_nonzero")
+        self.assertEqual(p1["tau"]["status"], "measured")
+        self.assertEqual(p1["line_nm"], 591.5385)
+        p2 = ais.build_params()
+        self.assertEqual(p2["U235_b_state_ground"], "measured_nonzero")
+        self.assertEqual(p2["U233_b_state_excited"], "measured_nonzero")
+        for k, v in p1.items():
+            if "b_state" in k:
+                self.assertIn(v, C.SCHEMA_ENUMS["b_state"])
+        for k, v in p2.items():
+            if "b_state" in k:
+                self.assertIn(v, C.SCHEMA_ENUMS["b_state"])
+
+    def test_b_state_rejects_bool_nan(self):
+        import robustness_w2 as rw
+        with self.assertRaises(ValueError):
+            rw.b_state_of(False)          # bool is not a measurement (Gemini uwaga)
+        with self.assertRaises(ValueError):
+            rw.b_state_of(float("nan"))
+        with self.assertRaises(ValueError):
+            rw.b_state_of(float("inf"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

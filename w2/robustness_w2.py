@@ -25,7 +25,7 @@ Two decay scopes exist and must not be confused:
 See lifetime_validation/lindblad_validation.md (issue #3) and results_w2_fullM.json ->
 decay_all_segments for the comparison of the two scopes.
 """
-import os, sys, json
+import os, sys, json, math
 import numpy as np
 from scipy.linalg import expm
 from scipy.integrate import solve_ivp
@@ -46,10 +46,24 @@ def b_state_of(B):
     """#51 / contract (f): three DISJOINT B states.
     None -> "unknown" (unmeasured; NEVER exported as 0.0),
     explicit 0.0 -> "measured_zero" (exact zero, documented assumption),
-    nonzero -> "measured_nonzero"."""
+    nonzero -> "measured_nonzero". bool/NaN/Inf are not measurements -> ValueError."""
     if B is None:
         return "unknown"
+    if isinstance(B, bool) or not isinstance(B, (int, float)) \
+            or (isinstance(B, float) and not math.isfinite(B)):
+        raise ValueError("B must be a finite real number or None, got %r" % (B,))
     return "measured_zero" if B == 0 else "measured_nonzero"
+
+
+def tau_meta(tau_ns, source="scan"):
+    """#53 / contract (f,g): every tau is exported with metadata — a scanned tau is
+    NEVER a bare number indistinguishable from a measurement.
+    Returns contract-schema fields: tau object {value[s], uncertainty, status} +
+    tau_source + assumption enum."""
+    status = "measured" if source != "scan" else "scan"
+    return {"tau": {"value": tau_ns * 1e-9, "uncertainty": None, "status": status},
+            "tau_source": source,
+            "assumption": status}
 
 
 class W2:
@@ -258,11 +272,11 @@ if __name__ == "__main__":
     R["decay_during_RF"] = {}
     for tau_ns in [17.2, 1e3, 1e6]:
         p, l, ne = w2.run(ra, tau=tau_ns, with_decay=True)
-        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6) + 0.0, n_emit_expected_RF=round(ne, 4))
+        R["decay_during_RF"][str(tau_ns)] = dict(Pm=round(p, 5), loss=round(l, 6) + 0.0, n_emit_expected_RF=round(ne, 4), **tau_meta(tau_ns))
         print(f"(b) tau={tau_ns} ns: Pm(I>0)={p:.4f} loss={l:.2e} n_emit_expected_RF={ne:.4f}")
     w20 = W2(4, 5, 0, Om_GHz=50.0)
     p0, l0, ne0 = w20.run(ra, tau=17.2, with_decay=True)
-    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6) + 0.0, n_emit_expected_RF=round(ne0, 4))
+    R["decay_during_RF"]["I0_tau17.2"] = dict(Pm=round(p0, 8), loss=round(l0, 6) + 0.0, n_emit_expected_RF=round(ne0, 4), **tau_meta(17.2))
     print(f"(b) I=0 tau=17.2 ns: Pm={p0:.2e} loss={l0:.2e} n_emit_expected_RF={ne0:.4f}")
     # (c) Doppler 300 K at the optimum
     p_d = doppler_avg(W2(4, 5, 3.5, Om_GHz=50.0), ra, 0.163)
@@ -273,14 +287,14 @@ if __name__ == "__main__":
     print(f"(c) Doppler 300 K: Pm(I>0)={p_d:.4f} Pm(I=0)={p_d0:.2e} S={S and round(S,1)} xp={xp and round(100*xp,2)}%")
     # (b') I=0 with decay at long tau, and faster RF (100 MHz -> 10 ns pi) at tau=17.2 ns
     _p0, _l0, _ne0 = w20.run(ra, tau=1e6, with_decay=True)
-    R["decay_during_RF"]["I0_tau1e6"] = dict(Pm=round(_p0, 8), n_emit_expected_RF=round(_ne0, 6))
+    R["decay_during_RF"]["I0_tau1e6"] = dict(Pm=round(_p0, 8), n_emit_expected_RF=round(_ne0, 6), **tau_meta(1e6))
     print(f"(b') I=0 tau=1e6 ns: Pm={R['decay_during_RF']['I0_tau1e6']['Pm']:.2e}")
     _RF["om2pi"] = 0.100   # 100 MHz -> 10 ns RF pi
     for tau_ns in [17.2, 1e3]:
         p, _, ne = w2.run(ra, tau=tau_ns, with_decay=True)
         p0, _, ne0 = w20.run(ra, tau=tau_ns, with_decay=True)
         R["decay_RF100MHz"] = R.get("decay_RF100MHz", {})
-        R["decay_RF100MHz"][str(tau_ns)] = dict(Pm_Igt0=round(p, 5), Pm_I0=round(p0, 5))
+        R["decay_RF100MHz"][str(tau_ns)] = dict(Pm_Igt0=round(p, 5), Pm_I0=round(p0, 5), **tau_meta(tau_ns))
         print(f"(b'') RF 100 MHz tau={tau_ns}: Pm(I>0)={p:.4f} Pm(I=0)={p0:.4f}")
     _RF["om2pi"] = 0.010
     # (c') Doppler 300 K at the Om/A=10 optima
@@ -325,7 +339,8 @@ if __name__ == "__main__":
                       xp=xp and round(xp, 5),
                       solver_nfev=full_i1["solver_nfev"], solver_steps=full_i1["solver_steps"]),
             rf_only_decay=dict(Pm_Igt0=round(rf_i1, 6), Pm_I0=round(rf_i0, 8),
-                               n_emit_RF=round(ne_rf, 5), n_emit_RF_I0=round(ne0_rf, 6)))
+                               n_emit_RF=round(ne_rf, 5), n_emit_RF_I0=round(ne0_rf, 6)),
+            **tau_meta(tau_ns))
         print(f"(#3) {tag} tau={tau_ns}: full-Lindblad Pm(I>0)={full_i1['Pm']:.4f} "
               f"Pm(I=0)={full_i0['Pm']:.2e} n_emit_opt={full_i1['n_emit_optical']:.4f} | "
               f"RF-only Pm(I>0)={rf_i1:.4f} Pm(I=0)={rf_i0:.2e}")

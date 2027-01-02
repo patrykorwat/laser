@@ -95,6 +95,10 @@ def check_contract_schema(tag, rec):
                 errs.append(f"{tag}: bad source {v!r}")
         elif v not in allowed:
             errs.append(f"{tag}: {key}={v!r} not in enum {sorted(map(str, allowed))}")
+    # #51: any b_state* field must be in the contract enum
+    for key, v in rec.items():
+        if "b_state" in key and v not in _C.SCHEMA_ENUMS["b_state"]:
+            errs.append(f"{tag}: {key}={v!r} not in b_state enum")
     for key in ("eta_loss", "tau", "tau_rad"):
         if key in rec and isinstance(rec[key], dict):
             q = rec[key]

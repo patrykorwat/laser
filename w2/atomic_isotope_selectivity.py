@@ -49,14 +49,19 @@ def decay_point(args):
               f"({time.time()-t_start:.0f}s)", flush=True)
     return rw.run_full_lindblad(w, float(ra), TAU, progress=prog)
 
+def build_params():
+    """Export-torus params dict (testable without running the simulation) — #51."""
+    bstates = {}
+    for iso, pp in ISOTOPES.items():
+        bstates[f"{iso}_b_state_ground"] = rw.b_state_of(pp.get("Bg"))
+        bstates[f"{iso}_b_state_excited"] = rw.b_state_of(pp.get("Bm"))
+    return {**{f"{iso}_{k}": v for iso, pp in ISOTOPES.items() for k, v in pp.items()},
+            **bstates,
+            "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"}
+
+
 if __name__ == "__main__":
-    _bstates = {}
-    for _iso, _pp in ISOTOPES.items():
-        _bstates[f"{_iso}_b_state_ground"] = rw.b_state_of(_pp.get("Bg"))
-        _bstates[f"{_iso}_b_state_excited"] = rw.b_state_of(_pp.get("Bm"))
-    R = {"params": {**{f"{iso}_{k}": v for iso, pp in ISOTOPES.items() for k, v in pp.items()},
-                     **_bstates,
-                    "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"},
+    R = {"params": build_params(),
          "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
     nproc = min(2, os.cpu_count() or 4)   # Pool(2): ~2GB/worker; more workers thrash the 14GB host (shared with other tenants)
