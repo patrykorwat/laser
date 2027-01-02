@@ -27,6 +27,24 @@ TAU = 232.0                        # ns, LIT-016 MEASUREMENT
 AmU_SCAN = [-0.18, -0.17039, -0.16]   # GHz; -0.17039 = LIT-015 MEASUREMENT A(7M7,235U)=-170.39(5) MHz (center)
 XF = rw.XF
 
+# #49: provenance of the optical line used in this script (pinned per NIST Handbook
+# "Persistent Lines of Neutral Uranium (U I)"): 5915.385 A (air) = 591.5385 nm air,
+# lower 5L6 J=6 (ground, 0 cm-1) -> upper 7M7 J=7 (16900.386 cm-1); vacuum approx
+# 591.698 nm (1e7/16900.386 cm-1); air-vs-vacuum difference ~0.16 nm ~ 140 GHz —
+# material as a transition identifier (Doppler/detuning). The NIST Aki is a
+# COMPILATION value (refs PKE80/M00) — candidate only, NOT in EVIDENCE_LEDGER while
+# #56 is open (quarantine); single-line Aki vs sum over 7M7 channels is unresolved (#56).
+LINE_PROVENANCE = {
+    "line_nm": 591.5385,
+    "line_convention": "air",
+    "line_vacuum_nm": 591.698,
+    "air_vacuum_shift_note": "air->vac ~0.16 nm ~ 140 GHz at 591.5 nm",
+    "lower_level": "5L6 J=6, 0 cm-1 (ground)",
+    "upper_level": "7M7 J=7, 16900.386 cm-1",
+    "line_source": "NIST Handbook Persistent Lines of U I, refs PKE80/M00 (compilation; primary-source Aki pending #56)",
+    "line_note": "dipole normalized to max element (#26); single-line Aki vs sum over 7M7 channels unresolved (#56)",
+}
+
 def unitary_point(args):
     I, omtag, ra, am = args
     kw = dict(Om_GHz=50.0) if omtag == "Om50GHz" else dict(Om_over_A=10.0)
@@ -45,7 +63,7 @@ if __name__ == "__main__":
                     "Bg_GHz": BgU, "Bg_source": "LIT-014 MEASUREMENT 4104.15(20) MHz", "Bm_GHz": BmU, "Bm_source": "LIT-017 MEASUREMENT 2630.5(5.6) MHz",
                     "Am_GHz_scan": AmU_SCAN, "Am_source": "LIT-015 MEASUREMENT -170.39(5) MHz (Gangrsky 1997 Table 1)",
                     "tau_ns": TAU, "tau_source": "LIT-016 PRL 39 1192 MEASUREMENT",
-                    "line_nm": 591.5, "line_note": "U I line; dipole normalized to max element (#26)"},
+                    **LINE_PROVENANCE},
          "note": "results written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
     nproc = min(8, os.cpu_count() or 4)

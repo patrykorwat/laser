@@ -107,5 +107,25 @@ class TestVariantAlignment(unittest.TestCase):
         self.assertEqual(check_variant_alignment({"params": {}, "note": "old file"}), [])
 
 
+class TestLineProvenance49(unittest.TestCase):
+    """#49: the optical line metadata must pin 591.5385 nm (air) to 5L6->7M7 with an
+    explicit air/vac convention and must NOT smuggle a compiled Aki into the ledger."""
+
+    def test_line_provenance_pinned(self):
+        import atomic_u235 as au
+        lp = au.LINE_PROVENANCE
+        self.assertEqual(lp["line_nm"], 591.5385)
+        self.assertEqual(lp["line_convention"], "air")
+        self.assertAlmostEqual(lp["line_vacuum_nm"], 591.698, places=3)
+        self.assertIn("7M7", lp["upper_level"])
+        self.assertIn("16900.386", lp["upper_level"])
+        self.assertIn("5L6", lp["lower_level"])
+        # air/vac difference must be quantified (transition identifier)
+        self.assertIn("140 GHz", lp["air_vacuum_shift_note"])
+        # quarantine: compiled NIST Aki must stay out of the ledger while #56 is open
+        self.assertIn("#56", lp["line_source"])
+        self.assertNotIn("Aki", {k for k in lp if k == "aki"})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
