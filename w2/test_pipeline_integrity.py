@@ -116,15 +116,30 @@ class TestLineProvenance49(unittest.TestCase):
         lp = au.LINE_PROVENANCE
         self.assertEqual(lp["line_nm"], 591.5385)
         self.assertEqual(lp["line_convention"], "air")
-        self.assertAlmostEqual(lp["line_vacuum_nm"], 591.698, places=3)
+        # vacuum wavelength from level energy 1e7/16900.386 cm-1, 4 places (review krok 11)
+        self.assertAlmostEqual(lp["line_vacuum_nm"], 1e7 / 16900.386, places=4)
         self.assertIn("7M7", lp["upper_level"])
         self.assertIn("16900.386", lp["upper_level"])
         self.assertIn("5L6", lp["lower_level"])
-        # air/vac difference must be quantified (transition identifier)
+        # air/vac difference quantified as systematic-error risk, NOT a detuning
         self.assertIn("140 GHz", lp["air_vacuum_shift_note"])
+        self.assertIn("NOT a physical detuning", lp["air_vacuum_shift_note"])
+        # NIST references split into separate fields
+        self.assertIn("LA-8251-MS", lp["aki_ref_pke80"])
+        self.assertIn("ApJS 130, 403", lp["aki_ref_m00"])
+        self.assertIn("wavelength_air", lp["line_wavelength_source"])
         # quarantine: compiled NIST Aki must stay out of the ledger while #56 is open
         self.assertIn("#56", lp["line_source"])
-        self.assertNotIn("Aki", {k for k in lp if k == "aki"})
+
+    def test_no_aki_in_ledger_while_56_open(self):
+        # review krok 11 bloker 3: the quarantine is a fact about the LEDGER, not just a note
+        import csv
+        with open(os.path.join(HERE, "lifetime_validation", "EVIDENCE_LEDGER.csv"),
+                  encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        active = [r for r in rows if r["evidence_type"] not in ("WRONG_ASSIGNMENT", "SUPERSEDED", "MISSING")]
+        aki_rows = [r for r in active if "Aki" in r["parameter"] or "Einstein A" in r["parameter"]]
+        self.assertEqual(aki_rows, [], "active Aki rows in ledger while #56 open: %r" % aki_rows)
 
 
 if __name__ == "__main__":

@@ -123,6 +123,18 @@ if iso is not None:
     walk_records(iso, "results_isotope_selectivity.json")
 walk_records(fm, "results_w2_fullM.json")
 
+# #49 review krok 11 bloker 4: old committed results carry the ROUNDED line_nm=591.5;
+# the pinned value is 591.5385 nm (air). Accept the old value only as a documented
+# rounding of the same transition — no silent divergence, no re-run of results.
+_params = au.get("params", {}) if isinstance(au, dict) else {}
+_lnm = _params.get("line_nm")
+if _lnm is not None:
+    if abs(float(_lnm) - 591.5385) > 0.05:
+        errs.append(f"results_atomic_U235.json: params.line_nm={_lnm} diverges from pinned 591.5385 nm (air) by >0.05 nm")
+    # 591.5 is the rounded predecessor of the same 5L6->7M7 transition: accepted, documented
+    elif float(_lnm) != 591.5385:
+        print(f"note: committed results carry rounded line_nm={_lnm} (pinned: 591.5385 nm air, same transition; #49)")
+
 
 # --- #43 contract point (h.v): PHYSICAL beta guard on RESULTS (not only ledger) ---
 # Finds records carrying both an Aki-like and a tau-like key and applies

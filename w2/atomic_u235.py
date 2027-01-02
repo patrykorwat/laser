@@ -28,20 +28,30 @@ AmU_SCAN = [-0.18, -0.17039, -0.16]   # GHz; -0.17039 = LIT-015 MEASUREMENT A(7M
 XF = rw.XF
 
 # #49: provenance of the optical line used in this script (pinned per NIST Handbook
-# "Persistent Lines of Neutral Uranium (U I)"): 5915.385 A (air) = 591.5385 nm air,
-# lower 5L6 J=6 (ground, 0 cm-1) -> upper 7M7 J=7 (16900.386 cm-1); vacuum approx
-# 591.698 nm (1e7/16900.386 cm-1); air-vs-vacuum difference ~0.16 nm ~ 140 GHz —
-# material as a transition identifier (Doppler/detuning). The NIST Aki is a
-# COMPILATION value (refs PKE80/M00) — candidate only, NOT in EVIDENCE_LEDGER while
-# #56 is open (quarantine); single-line Aki vs sum over 7M7 channels is unresolved (#56).
+# "Persistent Lines of Neutral Uranium (U I)"): wavelength_air 5915.385 A = 591.5385 nm,
+# lower 5L6 J=6 (ground, 0 cm-1) -> upper 7M7 J=7 (16900.386 cm-1).
+# Vacuum wavelength from the level energy: 1e7/16900.386 = 591.7025 nm (4 places).
+# Cross-check: air value x n_air (~1.0002765) = 591.7020 nm; residual ~0.0005 nm
+# (~0.4 GHz) vs the energy route = rounding of the NIST air wavelength vs level energy.
+# The air-vs-vac difference (~0.164 nm ~ 140 GHz) is NOT a physical detuning (photon
+# frequency is invariant air<->vac) — it is the systematic-error RISK when mixing
+# air and vacuum conventions in one pipeline.
+# The NIST Aki (0.045e8 s-1, refs PKE80/M00) is a COMPILATION value — candidate only,
+# NOT in EVIDENCE_LEDGER while #56 is open (quarantine); single-line Aki vs sum over
+# 7M7 channels is unresolved (#56).
 LINE_PROVENANCE = {
     "line_nm": 591.5385,
     "line_convention": "air",
-    "line_vacuum_nm": 591.698,
-    "air_vacuum_shift_note": "air->vac ~0.16 nm ~ 140 GHz at 591.5 nm",
+    "line_vacuum_nm": 591.7025,                 # = 1e7/16900.386 cm-1, 4 places
+    "line_vacuum_from_energy_note": "1e7/16900.386 = 591.7025 nm; air x n_air ~ 591.7020 nm; residual ~0.0005 nm ~ 0.4 GHz = rounding of NIST air value vs level energy",
+    "air_vacuum_shift_note": "air->vac ~0.164 nm ~ 140 GHz at 591.5 nm — systematic-error risk when mixing conventions, NOT a physical detuning (photon frequency invariant)",
     "lower_level": "5L6 J=6, 0 cm-1 (ground)",
     "upper_level": "7M7 J=7, 16900.386 cm-1",
-    "line_source": "NIST Handbook Persistent Lines of U I, refs PKE80/M00 (compilation; primary-source Aki pending #56)",
+    "line_wavelength_source": "NIST Handbook 'Persistent Lines of Neutral Uranium (U I)', wavelength_air = 5915.385 A (column: air wavelength, Angstrom)",
+    "aki_value_compilation": "0.045e8 s-1 (NIST persistent-lines table, units 1e8 s-1)",
+    "aki_ref_pke80": "Palmer, Keller, Engleman Jr., LA-8251-MS (1980)",
+    "aki_ref_m00": "Morton, ApJS 130, 403 (2000) — compilation",
+    "line_source": "NIST Handbook Persistent Lines of U I (compilation; primary-source Aki pending #56)",
     "line_note": "dipole normalized to max element (#26); single-line Aki vs sum over 7M7 channels unresolved (#56)",
 }
 
