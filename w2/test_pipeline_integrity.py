@@ -234,9 +234,7 @@ class TestTauCoverageAllDecayPaths53(unittest.TestCase):
         import re
         src = open(os.path.join(HERE, "robustness_w2.py"), encoding="utf-8").read()
         lines = src.splitlines()
-        sites = [i for i, ln in enumerate(lines) if re.search(r'R\["decay[^"]*"\]', ln) and "= dict(" in ln or
-                 (re.search(r'R\["decay[^"]*"\]', ln) and "= dict(" in ln)]
-        # decay_all_segments row spans multiple lines — catch its assignment line too
+        # decay_all_segments row spans multiple lines — assignment line matched, window covers the dict(
         sites = [i for i, ln in enumerate(lines) if 'R["decay' in ln and "=" in ln and "dict(" in ln]
         self.assertGreaterEqual(len(sites), 5, "expected >=5 decay write sites, found %d" % len(sites))
         for i in sites:
@@ -289,6 +287,21 @@ class TestClosedCycleFlags55(unittest.TestCase):
         self.assertNotEqual(f["applicability"], "applicable")
         agg = C.aggregate_applicability([f["applicability"], "valid"])
         self.assertEqual(agg, "conditional")
+
+    def test_flags_reach_robustness_artifact(self):
+        # export-torus assertion (GPT krok 15): flags must land in the RESULTS artifact
+        # of robustness_w2 (model_assumptions), not only in the two build_params dicts
+        src = open(os.path.join(HERE, "robustness_w2.py"), encoding="utf-8").read()
+        self.assertIn('R["model_assumptions"]', src)
+        self.assertIn("model_assumption_flags()", src)
+
+    def test_eta_loss_object_form_allowed(self):
+        # Gemini krok 15: eta_loss may also be a qty object {value, uncertainty, status}
+        import contract as C
+        rec = {"eta_loss": {"value": None, "uncertainty": None, "status": "unknown"}}
+        self.assertEqual(C.validate_schema_record(rec), [])
+        self.assertTrue(C.validate_schema_record({"eta_loss": 1.5}))          # out of [0,1]
+        self.assertTrue(C.validate_schema_record({"eta_loss": "yes"}))
 
 
 if __name__ == "__main__":

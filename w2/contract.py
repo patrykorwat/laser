@@ -401,9 +401,12 @@ def validate_schema_record(rec):
             elif q["uncertainty"] is not None and _is_bad_number(q["uncertainty"]) or \
                     (q["uncertainty"] is not None and q["uncertainty"] < 0):
                 errs.append(f"{key}.uncertainty invalid: {q['uncertainty']!r}")
-    if "eta_loss" in rec and not (rec["eta_loss"] == "unknown"
-                                   or isinstance(rec["eta_loss"], (int, float))):
-        errs.append(f"eta_loss must be float in [0,1] or 'unknown', got {rec['eta_loss']!r}")
+    if "eta_loss" in rec and not isinstance(rec["eta_loss"], dict):
+        # dict form is validated by the qty-object loop above; here only scalar/"unknown"
+        if not (rec["eta_loss"] == "unknown"
+                or (isinstance(rec["eta_loss"], (int, float)) and not isinstance(rec["eta_loss"], bool)
+                    and 0 <= rec["eta_loss"] <= 1)):
+            errs.append(f"eta_loss must be float in [0,1], 'unknown', or a qty object, got {rec['eta_loss']!r}")
     return errs
 
 
