@@ -293,8 +293,10 @@ class TestSchemaEnumConsistency(unittest.TestCase):
     def test_validator_uses_schema_enums(self):
         src = open(os.path.join(HERE, "reproducibility", "check_results_consistency.py"),
                    encoding="utf-8").read()
-        self.assertIn("_C.SCHEMA_ENUMS[\"rf_coupling_mode\"]", src)
+        # after the refactor the validator delegates to contract.validate_schema_record
+        self.assertIn("_C.validate_schema_record", src)
         self.assertNotIn('"static_transverse", "resonant_rwa"', src)
+        self.assertNotIn('"measured_nonzero", "measured_zero"', src)
 
 
 class TestBetaGuardRecord(unittest.TestCase):

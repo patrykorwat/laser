@@ -77,39 +77,9 @@ for tag, d in (fm.get("decay_all_segments") or {}).items():
 # Backward compatible: records WITHOUT the new keys (all pre-#43 results) stay valid.
 # Records WITH the keys must use the closed enums and the unknown-object format.
 def check_contract_schema(tag, rec):
-    if not isinstance(rec, dict):
-        return
-    for key, allowed in (("assumption", _C.SCHEMA_ENUMS["assumption"]),
-                         ("source", None),  # LIT-\d{3} | "scan" | "unknown"
-                         ("convention", _C.SCHEMA_ENUMS["convention"]),
-                         ("b_state", _C.SCHEMA_ENUMS["b_state"]),
-                         ("rf_coupling_mode", _C.SCHEMA_ENUMS["rf_coupling_mode"]),
-                         ("applicability", _C.SCHEMA_ENUMS["applicability"]),
-                         ("closed_cycle", _C.SCHEMA_ENUMS["closed_cycle"])):
-        if key not in rec:
-            continue
-        v = rec[key]
-        if allowed is None:
-            import re as _re
-            if not (v == "scan" or v == "unknown" or _re.fullmatch(r"LIT-\d{3}", str(v))):
-                errs.append(f"{tag}: bad source {v!r}")
-        elif v not in allowed:
-            errs.append(f"{tag}: {key}={v!r} not in enum {sorted(map(str, allowed))}")
-    # #51: any b_state* field must be in the contract enum
-    for key, v in rec.items():
-        if "b_state" in key and v not in _C.SCHEMA_ENUMS["b_state"]:
-            errs.append(f"{tag}: {key}={v!r} not in b_state enum")
-    for key in ("eta_loss", "tau", "tau_rad"):
-        if key in rec and isinstance(rec[key], dict):
-            q = rec[key]
-            if set(q) != {"value", "uncertainty", "status"}:
-                errs.append(f"{tag}: {key} object must have exactly value/uncertainty/status, got {sorted(q)}")
-            elif q["status"] not in {"measured", "scan", "model", "unknown", "stable"}:
-                errs.append(f"{tag}: {key}.status={q['status']!r} not in qty enum")
-            elif q["status"] == "unknown" and q["value"] is not None:
-                errs.append(f"{tag}: {key} status unknown but value not null")
-    if "eta_loss" in rec and not (rec["eta_loss"] == "unknown" or isinstance(rec["eta_loss"], (int, float))):
-        errs.append(f"{tag}: eta_loss must be float in [0,1] or 'unknown', got {rec['eta_loss']!r}")
+    # schema logic lives in contract.validate_schema_record (unit-tested directly)
+    for e in _C.validate_schema_record(rec):
+        errs.append(f"{tag}: {e}")
 
 
 def walk_records(obj, tag):

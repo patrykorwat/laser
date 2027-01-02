@@ -351,6 +351,49 @@ def beta_guard_record(rec):
     return res, beta, u, None
 
 
+def validate_schema_record(rec):
+    """Contract schema validation for ONE record dict (moved here from
+    check_results_consistency so it is directly unit-testable). Returns error list.
+    Optional keys: records without contract keys (pre-#43 results) are valid.
+    A scan record with uncertainty=None is ALLOWED (schema permits it)."""
+    import re as _re
+    errs = []
+    if not isinstance(rec, dict):
+        return errs
+    for key, allowed in (("assumption", SCHEMA_ENUMS["assumption"]),
+                         ("convention", SCHEMA_ENUMS["convention"]),
+                         ("b_state", SCHEMA_ENUMS["b_state"]),
+                         ("rf_coupling_mode", SCHEMA_ENUMS["rf_coupling_mode"]),
+                         ("applicability", SCHEMA_ENUMS["applicability"]),
+                         ("closed_cycle", SCHEMA_ENUMS["closed_cycle"])):
+        if key in rec and rec[key] not in allowed:
+            errs.append(f"{key}={rec[key]!r} not in enum {sorted(map(str, allowed))}")
+    if "source" in rec:
+        v = rec["source"]
+        if not (v == "scan" or v == "unknown" or _re.fullmatch(r"LIT-\d{3}", str(v))):
+            errs.append(f"bad source {v!r}")
+    for key, v in rec.items():
+        if "b_state" in key and v not in SCHEMA_ENUMS["b_state"]:
+            errs.append(f"{key}={v!r} not in b_state enum")
+    for key in ("eta_loss", "tau", "tau_rad"):
+        if key in rec and isinstance(rec[key], dict):
+            q = rec[key]
+            if set(q) != {"value", "uncertainty", "status"}:
+                errs.append(f"{key} object must have exactly value/uncertainty/status, got {sorted(q)}")
+            elif q["status"] not in QTY_STATUS:
+                errs.append(f"{key}.status={q['status']!r} not in qty enum")
+            elif q["status"] == "unknown" and q["value"] is not None:
+                errs.append(f"{key} status unknown but value not null")
+            # uncertainty=None is allowed (scan rows); bad uncertainty types are not
+            elif q["uncertainty"] is not None and _is_bad_number(q["uncertainty"]) or \
+                    (q["uncertainty"] is not None and q["uncertainty"] < 0):
+                errs.append(f"{key}.uncertainty invalid: {q['uncertainty']!r}")
+    if "eta_loss" in rec and not (rec["eta_loss"] == "unknown"
+                                   or isinstance(rec["eta_loss"], (int, float))):
+        errs.append(f"eta_loss must be float in [0,1] or 'unknown', got {rec['eta_loss']!r}")
+    return errs
+
+
 def scan_forbidden_patterns(text):
     """(g) silent-zero patterns: fillna(0...), `or 0.0`, `or 0` (int), .get(<phys>, 0.0/0),
     nan_to_num(...) defaults. Returns list of (lineno, line)."""

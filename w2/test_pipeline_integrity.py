@@ -225,5 +225,40 @@ class TestTauMetadata53(unittest.TestCase):
             rw.b_state_of(float("inf"))
 
 
+class TestTauCoverageAllDecayPaths53(unittest.TestCase):
+    """#53 warunek zamknięcia (GPT krok 14): test must detect REMOVAL of tau_meta
+    from ANY decay write path — not just test the helper. Source-level guard +
+    schema validation of a representative scan record with uncertainty=None."""
+
+    def test_every_decay_write_site_has_tau_meta(self):
+        import re
+        src = open(os.path.join(HERE, "robustness_w2.py"), encoding="utf-8").read()
+        lines = src.splitlines()
+        sites = [i for i, ln in enumerate(lines) if re.search(r'R\["decay[^"]*"\]', ln) and "= dict(" in ln or
+                 (re.search(r'R\["decay[^"]*"\]', ln) and "= dict(" in ln)]
+        # decay_all_segments row spans multiple lines — catch its assignment line too
+        sites = [i for i, ln in enumerate(lines) if 'R["decay' in ln and "=" in ln and "dict(" in ln]
+        self.assertGreaterEqual(len(sites), 5, "expected >=5 decay write sites, found %d" % len(sites))
+        for i in sites:
+            window = "\n".join(lines[i:i + 14])     # dict( spans several lines
+            self.assertIn("tau_meta(", window,
+                          "decay write site at line %d lacks tau_meta — metadata removed" % (i + 1))
+
+    def test_scan_record_with_uncertainty_none_passes_schema(self):
+        import robustness_w2 as rw
+        import contract as C
+        rec = {"Pm": 0.5, **rw.tau_meta(17.2)}
+        self.assertIsNone(rec["tau"]["uncertainty"])          # allowed for scan rows
+        self.assertEqual(C.validate_schema_record(rec), [])     # schema permits it
+
+    def test_schema_rejects_bad_tau_object(self):
+        import contract as C
+        self.assertTrue(C.validate_schema_record({"tau": {"value": 1e-7, "status": "scan"}}))       # missing uncertainty key
+        self.assertTrue(C.validate_schema_record({"tau": {"value": 1e-7, "uncertainty": None, "status": "bogus"}}))
+        self.assertTrue(C.validate_schema_record({"tau": {"value": 1e-7, "uncertainty": -1.0, "status": "scan"}}))
+        self.assertTrue(C.validate_schema_record({"b_state_ground": "zero"}))                      # bad enum
+        self.assertEqual(C.validate_schema_record({"note": "old record without keys"}), [])         # backward compat
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
