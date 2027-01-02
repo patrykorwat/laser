@@ -42,8 +42,20 @@ Ag, Am = 0.03, 0.025                 # GHz
 _RF = {"om2pi": 0.010}               # GHz -> RF pi length = 1/(2f) = 50 ns at 10 MHz
 
 
+def b_state_of(B):
+    """#51 / contract (f): three DISJOINT B states.
+    None -> "unknown" (unmeasured; NEVER exported as 0.0),
+    explicit 0.0 -> "measured_zero" (exact zero, documented assumption),
+    nonzero -> "measured_nonzero"."""
+    if B is None:
+        return "unknown"
+    return "measured_zero" if B == 0 else "measured_nonzero"
+
+
 class W2:
-    def __init__(self, Jg, Jm, I, Om_over_A=None, Om_GHz=50.0, delta=0.0, Ag=Ag, Am=Am, Bg=0.0, Bm=0.0):
+    def __init__(self, Jg, Jm, I, Om_over_A=None, Om_GHz=50.0, delta=0.0, Ag=Ag, Am=Am, Bg=None, Bm=None):
+        # #51: Bg/Bm default None = UNMEASURED (b_state "unknown"), never a silent 0.0.
+        # Numerical behavior is unchanged: hq(J,I,0) == 0, so skipping hq for None is identical.
         self.Jg, self.Jm, self.I = Jg, Jm, I
         self.Ag, self.Am = Ag, Am
         self.Bg, self.Bm = Bg, Bm
@@ -58,10 +70,13 @@ class W2:
         Hf = np.zeros((self.N, self.N), complex)
         if I > 0:
             from quadrupole import hq
-            Hf[:self.ng, :self.ng] = 2 * np.pi * (hfs(Jg, I, self.Ag) + (hq(Jg, I, self.Bg) if self.Bg else 0))
-            Hf[self.ng:, self.ng:] = 2 * np.pi * (hfs(Jm, I, self.Am) + (hq(Jm, I, self.Bm) if self.Bm else 0))
+            Hf[:self.ng, :self.ng] = 2 * np.pi * (hfs(Jg, I, self.Ag) + (hq(Jg, I, self.Bg) if self.Bg is not None else 0))
+            Hf[self.ng:, self.ng:] = 2 * np.pi * (hfs(Jm, I, self.Am) + (hq(Jm, I, self.Bm) if self.Bm is not None else 0))
         self.Pm = np.zeros((self.N, self.N)); self.Pm[self.ng:, self.ng:] = np.eye(self.nm)
         self.Hf = Hf - 2 * np.pi * delta * self.Pm
+        # #51: export the three disjoint B states alongside the Hamiltonian
+        self.b_state_ground = b_state_of(self.Bg)
+        self.b_state_excited = b_state_of(self.Bm)
         # Rabi frequency must be POSITIVE: Om_over_A is a ratio to |A_g| (A_g can be
         # negative, e.g. -60.559 MHz for U-235 ground). Negative Om would give t_pi < 0
         # and integrate the Lindblad equation BACKWARD in time (breaks positivity of rho).

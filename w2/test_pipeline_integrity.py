@@ -142,5 +142,41 @@ class TestLineProvenance49(unittest.TestCase):
         self.assertEqual(aki_rows, [], "active Aki rows in ledger while #56 open: %r" % aki_rows)
 
 
+class TestBStates51(unittest.TestCase):
+    """#51: three disjoint B states; unmeasured (None) is "unknown", never silently 0.0;
+    numerical behavior unchanged (hq(J,I,0)==0)."""
+
+    def test_three_disjoint_states(self):
+        import robustness_w2 as rw
+        self.assertEqual(rw.b_state_of(None), "unknown")
+        self.assertEqual(rw.b_state_of(0.0), "measured_zero")
+        self.assertEqual(rw.b_state_of(4.10415), "measured_nonzero")
+        states = {rw.b_state_of(x) for x in (None, 0.0, 4.10415)}
+        self.assertEqual(len(states), 3)                    # disjoint
+        self.assertNotEqual(rw.b_state_of(None), "measured_zero")  # None != 0
+
+    def test_default_is_unknown_not_zero(self):
+        import robustness_w2 as rw
+        w = rw.W2(6, 7, 3.5)                                 # no Bg/Bm passed
+        self.assertIsNone(w.Bg)
+        self.assertEqual(w.b_state_ground, "unknown")
+        self.assertEqual(w.b_state_excited, "unknown")
+
+    def test_hf_numerically_unchanged_none_vs_zero(self):
+        import numpy as np
+        import robustness_w2 as rw
+        w_none = rw.W2(6, 7, 3.5)                            # Bg=None (unknown)
+        w_zero = rw.W2(6, 7, 3.5, Bg=0.0, Bm=0.0)            # explicit measured_zero
+        self.assertEqual(w_zero.b_state_ground, "measured_zero")
+        self.assertTrue(np.array_equal(w_none.Hf, w_zero.Hf))  # identical Hamiltonian
+
+    def test_unknown_never_exported_as_number(self):
+        import contract as C
+        a = C.to_artifact(None, status="unknown")
+        self.assertIsNone(a["value"])                        # not 0.0
+        self.assertEqual(a["status"], "unknown")
+        self.assertIn("unknown", C.SCHEMA_ENUMS["b_state"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

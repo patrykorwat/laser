@@ -73,6 +73,7 @@ if __name__ == "__main__":
                     "Bg_GHz": BgU, "Bg_source": "LIT-014 MEASUREMENT 4104.15(20) MHz", "Bm_GHz": BmU, "Bm_source": "LIT-017 MEASUREMENT 2630.5(5.6) MHz",
                     "Am_GHz_scan": AmU_SCAN, "Am_source": "LIT-015 MEASUREMENT -170.39(5) MHz (Gangrsky 1997 Table 1)",
                     "tau_ns": TAU, "tau_source": "LIT-016 PRL 39 1192 MEASUREMENT",
+                    "b_state_ground": rw.b_state_of(BgU), "b_state_excited": rw.b_state_of(BmU),
                     **LINE_PROVENANCE},
          "note": "results written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))

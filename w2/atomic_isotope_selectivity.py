@@ -50,7 +50,12 @@ def decay_point(args):
     return rw.run_full_lindblad(w, float(ra), TAU, progress=prog)
 
 if __name__ == "__main__":
+    _bstates = {}
+    for _iso, _pp in ISOTOPES.items():
+        _bstates[f"{_iso}_b_state_ground"] = rw.b_state_of(_pp.get("Bg"))
+        _bstates[f"{_iso}_b_state_excited"] = rw.b_state_of(_pp.get("Bm"))
     R = {"params": {**{f"{iso}_{k}": v for iso, pp in ISOTOPES.items() for k, v in pp.items()},
+                     **_bstates,
                     "tau_ns": TAU, "sources": "Gangrsky Z. Phys. D 42 (1997) Table 1 (LIT-013..018); Ramanujam PRL 39 1192 (LIT-016)"},
          "note": "written by this script only; reproducible via reproducibility/rerun.sh <SHA>"}
     ras = list(np.linspace(0.2, 2 * np.pi, 16))
